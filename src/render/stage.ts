@@ -1,4 +1,4 @@
-/** Draws the world. It reads the state it is given and never changes it. */
+/** The canvas, the light and the place the run happens in. */
 import {
   AmbientLight,
   BoxGeometry,
@@ -9,15 +9,17 @@ import {
   InstancedMesh,
   Matrix4,
   Mesh,
+  type Object3D,
   MeshBasicMaterial,
   MeshLambertMaterial,
   PlaneGeometry,
   Scene,
   SphereGeometry,
+  Vector3,
   WebGLRenderer,
 } from 'three';
-import { LANE_WIDTH } from '../sim/world.ts';
-import { chaseCamera, fitCamera } from './camera.ts';
+import { LANE_WIDTH } from '../sim/rules.ts';
+import { chaseCamera, fitCamera, pixelsPerMetre } from './camera.ts';
 
 const DUSK = 0x3a2466;
 const LAWN = 0x2f6b4f;
@@ -42,11 +44,12 @@ export interface DrawCost {
 }
 
 export class Stage {
-  /** What is on screen, by name, for the debug overlay. */
-  readonly counts: Record<string, number>;
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly camera = chaseCamera();
+  private readonly point = new Vector3();
+  private width = 1;
+  private height = 1;
   private readonly lane: InstancedMesh[];
 
   /** Throws if the browser cannot draw in 3D. */
@@ -65,7 +68,10 @@ export class Stage {
     const bulbs = lights(sides);
     this.lane = [dashes, posts, bulbs];
     this.scene.add(...this.lane);
-    this.counts = { dashes: dashes.count, posts: posts.count, bulbs: bulbs.count };
+  }
+
+  add(thing: Object3D): void {
+    this.scene.add(thing);
   }
 
   get cost(): DrawCost {
@@ -82,13 +88,31 @@ export class Stage {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MOST_PIXELS));
     this.renderer.setSize(width, height, false);
     fitCamera(this.camera, width, height);
+    this.width = width;
+    this.height = height;
   }
 
-  /** `walked` is in metres and may fall between two steps. */
-  draw(walked: number): void {
+  /** Pixels a metre takes up beside the crew. */
+  get metre(): number {
+    return pixelsPerMetre(this.camera, this.height);
+  }
+
+  /** Where a place in the scene is in the window, in pixels from the top left. */
+  onScreen(x: number, y: number, z: number): { x: number; y: number } {
+    const point = this.point.set(x, y, z).project(this.camera);
+    return { x: ((point.x + 1) / 2) * this.width, y: ((1 - point.y) / 2) * this.height };
+  }
+
+  /** `walked` is in metres and may fall between two steps. `shake` moves the camera by up to that many metres. */
+  draw(walked: number, shake: number): void {
     // The crew stays at 0 and the lane slides past, so numbers stay small however long the run is.
     for (const part of this.lane) part.position.z = walked % REPEAT;
+    const { x, y } = this.camera.position;
+    this.camera.position.x += (Math.random() - 0.5) * 2 * shake;
+    this.camera.position.y += (Math.random() - 0.5) * 2 * shake;
     this.renderer.render(this.scene, this.camera);
+    this.camera.position.x = x;
+    this.camera.position.y = y;
   }
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "gatecrasher",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Gatecrasher - a gate-running crowd shooter about getting into parties uninvited",
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "smoke": "playwright test",
     "typecheck": "tsc --noEmit",
-    "icons": "node tools/icons.ts"
+    "icons": "node tools/icons.ts",
+    "bots": "node tools/bots.ts"
   },
   "dependencies": {
     "three": "^0.188.0"

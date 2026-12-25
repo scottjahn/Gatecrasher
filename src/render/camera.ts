@@ -1,6 +1,6 @@
 /** Where the camera is, and how it keeps the whole lane in view on any window shape. */
 import { PerspectiveCamera } from 'three';
-import { LANE_WIDTH } from '../sim/world.ts';
+import { LANE_WIDTH } from '../sim/rules.ts';
 
 const HEIGHT = 9;
 const BEHIND = 11;
@@ -19,6 +19,11 @@ const SMALLEST = 0.42;
 /** The vertical field of view in degrees for a window of this width / height. */
 export function fieldOfView(aspect: number): number {
   return (Math.atan(Math.max(halfLane / aspect, SMALLEST)) * 360) / Math.PI;
+}
+
+/** How many pixels a metre takes up beside the crew, in a window this high. */
+export function pixelsPerMetre(camera: PerspectiveCamera, height: number): number {
+  return height / 2 / (Math.tan((camera.fov * Math.PI) / 360) * crewDepth);
 }
 
 export function chaseCamera(): PerspectiveCamera {

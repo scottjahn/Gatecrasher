@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { chaseCamera, fitCamera } from '../src/render/camera.ts';
-import { LANE_WIDTH } from '../src/sim/world.ts';
+import { LANE_WIDTH } from '../src/sim/rules.ts';
 
 const windows: [string, number, number][] = [
   ['a narrow phone', 360, 800],

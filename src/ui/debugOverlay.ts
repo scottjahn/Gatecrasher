@@ -17,7 +17,7 @@ export class DebugOverlay {
   private readonly button = document.createElement('button');
   private readonly frames = new FrameTimes();
   private readonly work = new FrameTimes();
-  private open = true;
+  private open = false;
   private shownAt = -Infinity;
 
   constructor(parent: HTMLElement) {

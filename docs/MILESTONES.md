@@ -98,8 +98,8 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 ### M0: Foundation
 
 - [x] Vite, TypeScript (strict), Vitest and one Playwright smoke test
-- [ ] GitHub Actions: type check, test and build, then deploy to Pages; a failing test stops the deploy
-- [ ] GitHub Pages switched on for the repo (your step, in the repo settings)
+- [x] GitHub Actions: type check, test and build, then deploy to Pages; a failing test stops the deploy
+- [x] GitHub Pages switched on for the repo (your step, in the repo settings)
 - [x] Web manifest, placeholder icons, service worker with its own cache prefix
 - [x] Fixed-step loop with rendering separated from simulation
 - [x] Debug overlay: fps, frame time, draw calls, entity counts
@@ -108,12 +108,12 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 
 ### M1: Grey-box core loop
 
-- [ ] Relative drag steering, plus mouse and keyboard
-- [ ] Crew that marches, holds formation and auto-fires
-- [ ] Gate pairs: add, subtract, multiply, divide; shooting a gate raises its value
-- [ ] One enemy type in hordes; contact trades one for one
-- [ ] One simple boss, win and lose screens, instant restart
-- [ ] Unit tests for gate maths, collisions and same-seed-same-result
+- [x] Relative drag steering, plus mouse and keyboard
+- [x] Crew that marches, holds formation and auto-fires
+- [x] Gate pairs: add, subtract, multiply, divide; shooting a gate raises its value
+- [x] One enemy type in hordes; contact trades one for one
+- [x] One simple boss, win and lose screens, instant restart
+- [x] Unit tests for gate maths, collisions and same-seed-same-result
 
 **Exit (go/no-go):** at least three of five people start another run without being asked. If they don't, change the core and repeat M1. No art or menus until this passes.
 
