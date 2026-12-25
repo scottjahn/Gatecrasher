@@ -1,0 +1,68 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #3a2466;
+  color: #fff6e0;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  /* Dragging steers the crew, so it must never scroll, zoom or select anything. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.debug {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  left: calc(8px + env(safe-area-inset-left));
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(20 10 40 / 0.72);
+  color: inherit;
+  font: 12px/1.45 ui-monospace, Consolas, monospace;
+  text-align: left;
+  white-space: pre;
+}
+
+.update {
+  position: absolute;
+  right: 16px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 16px;
+  max-width: 360px;
+  min-height: 48px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 12px;
+  background: #ffd23f;
+  color: #2a1a4a;
+  font: inherit;
+  font-weight: 700;
+}
+
+.sorry {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+}

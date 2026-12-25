@@ -97,12 +97,12 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 
 ### M0: Foundation
 
-- [ ] Vite, TypeScript (strict), Vitest and one Playwright smoke test
+- [x] Vite, TypeScript (strict), Vitest and one Playwright smoke test
 - [ ] GitHub Actions: type check, test and build, then deploy to Pages; a failing test stops the deploy
 - [ ] GitHub Pages switched on for the repo (your step, in the repo settings)
-- [ ] Web manifest, placeholder icons, service worker with its own cache prefix
-- [ ] Fixed-step loop with rendering separated from simulation
-- [ ] Debug overlay: fps, frame time, draw calls, entity counts
+- [x] Web manifest, placeholder icons, service worker with its own cache prefix
+- [x] Fixed-step loop with rendering separated from simulation
+- [x] Debug overlay: fps, frame time, draw calls, entity counts
 
 **Exit:** the game installs from `scottjahn.github.io/Gatecrasher` onto an Android phone, opens full screen, and opens again in airplane mode.
 

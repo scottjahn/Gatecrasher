@@ -1,0 +1,15 @@
+import { defineConfig } from 'vitest/config';
+import manifest from './package.json' with { type: 'json' };
+import { offlineCopy } from './pwa/offlineCopy.ts';
+
+/** Shown in the debug overlay, so a phone can tell which build it is running. */
+const build = `${manifest.version} ${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}`;
+
+export default defineConfig({
+  // Relative asset paths, so the build works under GitHub Pages' /Gatecrasher/ or in any other folder.
+  base: './',
+  plugins: [offlineCopy()],
+  define: { __BUILD__: JSON.stringify(build) },
+  build: { chunkSizeWarningLimit: 800 },
+  test: { include: ['tests/**/*.test.ts'] },
+});
