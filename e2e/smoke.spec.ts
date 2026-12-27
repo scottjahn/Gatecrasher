@@ -67,3 +67,34 @@ test('opens, installs and plays offline', async ({ page, context }) => {
 
   expect(problems.filter((problem) => !problem.includes('ERR_INTERNET_DISCONNECTED'))).toEqual([]);
 });
+
+test('comes back after Android takes its graphics away', async ({ page }) => {
+  await page.goto('./');
+  await running(page);
+  // Taken away and given back by the browser's own switch for testing this.
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>('#stage')!.getContext('webgl2')!;
+    const graphics = gl.getExtension('WEBGL_lose_context')!;
+    graphics.loseContext();
+    setTimeout(() => graphics.restoreContext(), 300);
+  });
+  await expect(page.getByText('One moment…')).toBeVisible();
+  await expect(page.getByText('Drag to go on')).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+  const middle = () => page.screenshot({ clip: { x: width / 2 - 50, y: height * 0.7, width: 100, height: height * 0.3 } });
+  const still = await middle();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText('Drag to go on')).toBeHidden();
+  // The lane moves again, so the picture is really being drawn.
+  await expect.poll(async () => (await middle()).equals(still)).toBe(false);
+});
+
+test('the stress test runs and reports', async ({ page }) => {
+  await page.goto('./#stress=0.1');
+  await expect(page.getByText(/Stress test: 0:0\d left/)).toBeVisible();
+  const report = page.getByRole('dialog', { name: 'Stress test report' });
+  await expect(report).toBeVisible({ timeout: 25_000 });
+  await expect(report).toContainText(/ 1 +\d+\.\d +\d+\.\d/);
+  await report.getByRole('button', { name: 'Back to the game' }).click();
+  await expect(page.getByText('Drag to steer')).toBeVisible();
+});

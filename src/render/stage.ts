@@ -35,9 +35,6 @@ const FAR = 120;
 const REPEAT = 24;
 const POST_GAP = 6;
 const DASH_GAP = 4;
-/** Phones claim up to 4 pixels to a point; past 2 nobody sees it, but the graphics chip pays for it. */
-const MOST_PIXELS = 2;
-
 export interface DrawCost {
   calls: number;
   triangles: number;
@@ -48,6 +45,9 @@ export class Stage {
   private readonly scene = new Scene();
   private readonly camera = chaseCamera();
   private readonly point = new Vector3();
+  /** Used again for every answer of `onScreen`. */
+  private readonly place = { x: 0, y: 0 };
+  private mostPixels = 2;
   private width = 1;
   private height = 1;
   private readonly lane: InstancedMesh[];
@@ -74,6 +74,11 @@ export class Stage {
     this.scene.add(thing);
   }
 
+  /** Gets everything ready to draw, also what is still out of sight, so that nothing holds up the game when it appears. */
+  prepare(): void {
+    this.renderer.compile(this.scene, this.camera);
+  }
+
   get cost(): DrawCost {
     const { calls, triangles } = this.renderer.info.render;
     return { calls, triangles };
@@ -85,11 +90,24 @@ export class Stage {
 
   resize(width: number, height: number): void {
     if (width === 0 || height === 0) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MOST_PIXELS));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.mostPixels));
     this.renderer.setSize(width, height, false);
     fitCamera(this.camera, width, height);
     this.width = width;
     this.height = height;
+  }
+
+  /** Phones have up to 4 real pixels to a point. Drawing fewer is the surest way to help a slow graphics chip. */
+  limitPixels(most: number): void {
+    this.mostPixels = most;
+    this.resize(this.width, this.height);
+  }
+
+  /** The name of the graphics chip, as far as the browser tells. */
+  get chip(): string {
+    const gl = this.renderer.getContext();
+    const names = gl.getExtension('WEBGL_debug_renderer_info');
+    return String(gl.getParameter(names ? names.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   }
 
   /** Pixels a metre takes up beside the crew. */
@@ -100,7 +118,9 @@ export class Stage {
   /** Where a place in the scene is in the window, in pixels from the top left. */
   onScreen(x: number, y: number, z: number): { x: number; y: number } {
     const point = this.point.set(x, y, z).project(this.camera);
-    return { x: ((point.x + 1) / 2) * this.width, y: ((1 - point.y) / 2) * this.height };
+    this.place.x = ((point.x + 1) / 2) * this.width;
+    this.place.y = ((1 - point.y) / 2) * this.height;
+    return this.place;
   }
 
   /** `walked` is in metres and may fall between two steps. `shake` moves the camera by up to that many metres. */

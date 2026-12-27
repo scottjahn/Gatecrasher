@@ -76,10 +76,14 @@ export class GatePanels {
     this.panels.find((panel) => panel.gate === gate)?.bump();
   }
 
-  draw({ gates }: World, walked: number, seconds: number): void {
+  draw({ gates, nextGate }: World, walked: number, seconds: number): void {
     // A gate keeps its panel until it is behind the crew, so that its sum is written only when it changes.
-    for (const panel of this.panels) if (panel.gate && !gates.includes(panel.gate)) panel.gate = null;
-    for (let i = 0; i < Math.min(gates.length, PANELS); i++) {
+    const last = Math.min(gates.length, nextGate + PANELS);
+    for (const panel of this.panels) {
+      const place = panel.gate ? gates.indexOf(panel.gate, nextGate) : -1;
+      if (place < 0 || place >= last) panel.gate = null;
+    }
+    for (let i = nextGate; i < last; i++) {
       if (this.panels.some(({ gate }) => gate === gates[i])) continue;
       const free = this.panels.find(({ gate }) => gate === null);
       if (free) free.gate = gates[i];

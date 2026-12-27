@@ -1,6 +1,6 @@
 /** The words and numbers over a run: crew size, how far it is, the boss's health, and how it ended. */
 import { BOSS_STOP } from '../sim/rules.ts';
-import type { RunEvent, World } from '../sim/world.ts';
+import type { World } from '../sim/world.ts';
 
 const BOSS_NAME = 'Angry Dad';
 
@@ -70,10 +70,11 @@ export class Hud {
     this.again.focus({ preventScroll: true });
   }
 
-  take(events: RunEvent[]): void {
-    for (const event of events) {
-      if (event.type === 'gate') this.change(event.after - event.before);
-      else if (event.type === 'slam' && event.lost) this.change(-event.lost);
+  /** Takes in what happened in the last step. */
+  take({ events, happened }: World): void {
+    for (let i = 0; i < happened; i++) {
+      const { type, before, after } = events[i];
+      if (type === 'gate' || (type === 'slam' && after < before)) this.change(after - before);
     }
   }
 

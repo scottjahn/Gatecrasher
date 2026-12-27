@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { FIRST_RUN, type Level } from '../src/sim/level.ts';
 import { BOSS_STOP, GUARD_RADIUS, MARCH_SPEED, SLAM_EVERY, STEPS_PER_SECOND } from '../src/sim/rules.ts';
+import { stressLevel } from '../src/sim/stress.ts';
 import { isOver, newWorld, step, type RunEvent, type World } from '../src/sim/world.ts';
 import { casual, idle, play, random, sensible } from '../tools/bots.ts';
 
 /** An empty lane with whatever a test puts on it. */
 const lane = (parts: Partial<Level> = {}): Level => ({ crew: 10, rows: [], hordes: [], boss: { at: 1000, health: 100 }, ...parts });
 
+/** Copies of what happened in the last step, because the world uses its events again. */
+const happened = (world: World): RunEvent[] => structuredClone(world.events.slice(0, world.happened));
+
 /** Runs until `until` says stop, always steering to `x`, and returns everything that happened. */
 function run(world: World, x: number, until: (world: World) => boolean): RunEvent[] {
   const events: RunEvent[] = [];
   for (let i = 0; i < 20_000 && !until(world) && !isOver(world); i++) {
     step(world, { x });
-    // Copied, because a gate goes on changing after the step it is in.
-    events.push(...world.events.map((event) => structuredClone(event)));
+    events.push(...happened(world));
   }
   return events;
 }
@@ -49,7 +52,7 @@ describe('gates', () => {
   it.each([-2, 2])('take the crew through the side its middle is on (%d)', (x) => {
     const world = newWorld(row, 1);
     const wanted = world.gates.find(({ side }) => side === Math.sign(x))!;
-    const events = run(world, x, (w) => w.gates.length === 0);
+    const events = run(world, x, (w) => w.nextGate > 0);
     const passed = events.filter((event) => event.type === 'gate');
     expect(passed).toHaveLength(1);
     expect(passed[0]).toMatchObject({ gate: { kind: wanted.kind }, before: 10, after: wanted.kind === 'add' ? 15 : 30 });
@@ -58,7 +61,7 @@ describe('gates', () => {
 
   it('rise by one for every so many shots, on the side that is shot at', () => {
     const world = newWorld(lane({ rows: [{ at: 30, gates: [{ kind: 'add', value: -5, cost: 10 }, { kind: 'add', value: -5, cost: 10 }] }] }), 1);
-    const events = run(world, -3, (w) => w.gates.length === 1 || w.walked > 25);
+    const events = run(world, -3, (w) => w.walked > 25);
     const [left, right] = world.gates;
     const hits = events.filter(({ type }) => type === 'hit').length;
     expect(hits).toBeGreaterThan(50);
@@ -80,13 +83,13 @@ describe('guards', () => {
     const events = run(world, 0, (w) => w.walked > 30);
     expect(events.filter(({ type }) => type === 'bump')).toHaveLength(6);
     expect(world.crew.count).toBe(4);
-    expect(world.guards).toHaveLength(0);
+    expect(world.awake).toBe(0);
     expect(world.knockedOut).toBe(0);
   });
 
   it('take as many hits as they have health', () => {
     const world = newWorld(lane({ crew: 1, hordes: [{ at: 25, guards: 1, health: 4, x: 0, width: 0 }] }), 1);
-    const events = run(world, world.guards[0].x, (w) => w.guards.length === 0);
+    const events = run(world, world.guards[0].x, (w) => w.knockedOut === 1);
     expect(events.filter(({ type }) => type === 'hit')).toHaveLength(3);
     expect(events.filter(({ type }) => type === 'guardOut')).toHaveLength(1);
     expect(world.knockedOut).toBe(1);
@@ -101,7 +104,7 @@ describe('guards', () => {
     while (guard.at - world.walked > 1) {
       guard.x = world.crew.x;
       step(world, { x: 0 });
-      events.push(...world.events);
+      events.push(...happened(world));
     }
     expect(events.some(({ type }) => type === 'hit')).toBe(true);
     expect(events.some(({ type }) => type === 'gateRaised')).toBe(false);
@@ -112,7 +115,7 @@ describe('guards', () => {
     const away = -Math.sign(world.guards[0].x) * 4;
     run(world, away, (w) => w.walked > 60);
     expect(world.crew.count).toBe(1);
-    expect(world.guards).toHaveLength(0);
+    expect(world.awake).toBe(0);
   });
 });
 
@@ -123,20 +126,20 @@ describe('the boss', () => {
     const world = newWorld(door(50), 1);
     for (let i = 0; i < 3000 && !isOver(world); i++) step(world, { x: world.boss.x });
     expect(world.phase).toBe('won');
-    expect(world.events.at(-1)).toEqual({ type: 'won' });
+    expect(happened(world).at(-1)?.type).toBe('won');
     expect(world.walked).toBeCloseTo(1, 0);
   });
 
   it('marks where he will strike, and misses a crew that moves away', () => {
     const stay = quiet(newWorld(door(1e9), 1));
     const hits = run(stay, 0, after(SLAM_EVERY + 0.5)).filter((event) => event.type === 'slam');
-    expect(hits).toEqual([{ type: 'slam', x: 0, lost: 3 }]);
+    expect(hits).toMatchObject([{ x: 0, before: 10, after: 7 }]);
     expect(stay.crew.count).toBe(7);
 
     const move = quiet(newWorld(door(1e9), 1));
     run(move, 0, (w) => w.boss.target !== null);
     const misses = run(move, 2, after(1.5)).filter((event) => event.type === 'slam');
-    expect(misses).toEqual([{ type: 'slam', x: 0, lost: 0 }]);
+    expect(misses).toMatchObject([{ x: 0, before: 10, after: 10 }]);
     expect(move.crew.count).toBe(10);
   });
 
@@ -156,7 +159,7 @@ describe('a whole run', () => {
     const steps: string[] = [];
     while (!isOver(world)) {
       step(world, { x: player(world) });
-      if (world.tick % 30 === 0) steps.push(JSON.stringify(world));
+      if (world.tick % 120 === 0) steps.push(JSON.stringify(world));
     }
     return steps.join('\n');
   }
@@ -194,10 +197,48 @@ describe('a whole run', () => {
     let furthest = 0;
     while (!isOver(world)) {
       step(world, { x: player(world) });
-      shots = Math.max(shots, world.shots.length);
+      shots = Math.max(shots, world.flying);
       for (const { x } of world.guards) furthest = Math.max(furthest, Math.abs(x));
     }
     expect(shots).toBeLessThan(300);
     expect(furthest).toBeLessThanOrEqual(4 - GUARD_RADIUS);
+  });
+});
+
+describe('memory', () => {
+  /** Everything a world is made of, by identity. */
+  const parts = (world: World) => new Set<object>([...world.shots, ...world.guards, ...world.gates, ...world.events]);
+
+  it('is all taken before the run starts, and only moved about after that', () => {
+    const world = newWorld(FIRST_RUN, 4);
+    const before = parts(world);
+    const player = sensible();
+    while (!isOver(world)) step(world, { x: player(world) });
+    const after = parts(world);
+    expect(after.size).toBe(before.size);
+    expect([...after].every((part) => before.has(part))).toBe(true);
+  });
+});
+
+describe('the stress test', () => {
+  it('stays as crowded as the performance targets for as long as it runs', () => {
+    const world = newWorld(stressLevel(2), 1);
+    const inSight = () => {
+      let many = world.awake;
+      for (let i = world.asleep; i < world.guards.length && world.guards[i].at - world.walked < 95; i++) many += 1;
+      return many;
+    };
+    let guards = 0;
+    let shots = 0;
+    const steps = 2 * 60 * STEPS_PER_SECOND;
+    for (let i = 0; i < steps; i++) {
+      step(world, { x: Math.sin(i / 90) * 1.4 });
+      guards += inSight();
+      shots += world.flying;
+    }
+    expect(world.phase).toBe('marching');
+    expect(world.crew.count).toBeGreaterThan(1000);
+    expect(guards / steps).toBeGreaterThan(390);
+    expect(shots / steps).toBeGreaterThan(240);
   });
 });

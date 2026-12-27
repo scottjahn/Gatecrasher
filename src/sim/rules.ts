@@ -23,11 +23,15 @@ export const MOST_THROWERS = 40;
 export const SHOT_SPEED = 45;
 export const SHOT_RADIUS = 0.18;
 export const RANGE = 32;
+/** Shots in the air at once. */
+export const MOST_SHOTS = 320;
 
 export const GUARD_RADIUS = 0.36;
 export const GUARD_SPEED = 1.5;
 /** Guards stand still until the crew is this near, then come for it. */
 export const GUARD_WAKES = 46;
+/** Guards on their way at once. More than that wait their turn. */
+export const MOST_AWAKE = 1024;
 /** Inside this distance guards also move sideways towards the crew. */
 export const GUARD_CHASES = 15;
 export const GUARD_SIDE_SPEED = 2.4;

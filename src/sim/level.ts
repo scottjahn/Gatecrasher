@@ -28,6 +28,8 @@ export interface Level {
   rows: GateRow[];
   hordes: HordeSpec[];
   boss: { at: number; health: number };
+  /** Members that throw one by one, if it is not the usual number. */
+  throwers?: number;
 }
 
 const plus = (value: number, cost: number): GateSpec => ({ kind: 'add', value, cost });

@@ -1,5 +1,5 @@
 /** Players made of code, for tuning. `npm run bots` lets each play many runs and prints how they went. */
-import { footprint } from '../src/sim/formation.ts';
+import { halfLength } from '../src/sim/formation.ts';
 import { through } from '../src/sim/gates.ts';
 import { FIRST_RUN, type Level } from '../src/sim/level.ts';
 import { next, type Rng } from '../src/sim/rng.ts';
@@ -24,13 +24,13 @@ export const random = (seed: number): Bot => {
 
 /** Takes the gate that is better right now, shoots what is in front of it on that side, and dodges the boss. */
 export const sensible = (): Bot => (world) => {
-  const { gates, guards, crew, walked, boss, phase } = world;
+  const { gates, nextGate, guards, awake, crew, walked, boss, phase } = world;
   if (phase === 'boss') {
     if (boss.target === null) return boss.x;
     const away = SLAM_HALF_WIDTH + 0.3;
     return boss.target > 0 ? boss.target - away : boss.target + away;
   }
-  const row = gates.slice(0, 2).filter(({ at }) => at === gates[0].at);
+  const row = gates.slice(nextGate, nextGate + 2).filter(({ at }) => at === gates[nextGate].at);
   let side = 0;
   if (row.length && row[0].at - walked < RANGE) {
     const worth = (which: number) => {
@@ -39,9 +39,12 @@ export const sensible = (): Bot => (world) => {
     };
     side = worth(-1) > worth(1) ? -1 : 1;
   }
-  const front = -footprint(crew.count).halfLength;
-  const target = guards.find((guard) => guard.at - walked > front && guard.at - walked < RANGE && (side === 0 || Math.sign(guard.x) === side));
-  return target ? target.x : side * 2;
+  const front = -halfLength(crew.count);
+  for (let i = 0; i < awake; i++) {
+    const { x, at } = guards[i];
+    if (at - walked > front && at - walked < RANGE && (side === 0 || Math.sign(x) === side)) return x;
+  }
+  return side * 2;
 };
 
 /** The sensible player with human hands: it looks up twice a second and never lands quite where it meant to. */
@@ -69,18 +72,18 @@ export interface Result {
 export function play(level: Level, seed: number, bot: Bot): Result {
   const world = newWorld(level, seed);
   const along: number[] = [];
-  let rows = world.gates.length;
+  let passed = 0;
   let most = 0;
   let mostShots = 0;
   let count = world.crew.count;
   while (!isOver(world) && world.tick < STEPS_PER_SECOND * 300) {
     const { phase } = world;
     step(world, { x: bot(world) });
-    if (world.gates.length < rows || (phase === 'marching' && world.phase === 'boss')) along.push(count);
-    rows = world.gates.length;
+    if (world.nextGate > passed || (phase === 'marching' && world.phase === 'boss')) along.push(count);
+    passed = world.nextGate;
     count = world.crew.count;
     most = Math.max(most, count);
-    mostShots = Math.max(mostShots, world.shots.length);
+    mostShots = Math.max(mostShots, world.flying);
   }
   return { won: world.phase === 'won', seconds: world.tick / STEPS_PER_SECOND, crew: count, most, along, mostShots };
 }

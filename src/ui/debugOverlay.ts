@@ -11,24 +11,37 @@ export interface FrameReport {
   counts: Record<string, number>;
   /** Screen size in CSS pixels, and how many real pixels each one gets. */
   size: string;
+  quality: string;
 }
 
 export class DebugOverlay {
   private readonly button = document.createElement('button');
+  private readonly stress = document.createElement('button');
   private readonly frames = new FrameTimes();
   private readonly work = new FrameTimes();
   private open = false;
   private shownAt = -Infinity;
 
-  constructor(parent: HTMLElement) {
+  constructor(parent: HTMLElement, startStress: () => void) {
     this.button.type = 'button';
     this.button.className = 'debug';
     this.button.setAttribute('aria-label', 'Debug numbers');
-    this.button.addEventListener('click', () => {
-      this.open = !this.open;
-      this.shownAt = -Infinity;
+    this.button.addEventListener('click', () => this.toggle());
+    this.stress.type = 'button';
+    this.stress.className = 'debug-stress';
+    this.stress.textContent = 'Stress test, 15 min';
+    this.stress.hidden = true;
+    this.stress.addEventListener('click', () => {
+      this.toggle();
+      startStress();
     });
-    parent.append(this.button);
+    parent.append(this.button, this.stress);
+  }
+
+  private toggle(): void {
+    this.open = !this.open;
+    this.stress.hidden = !this.open;
+    this.shownAt = -Infinity;
   }
 
   /** `length` is the time since the last frame, `work` how much of it the game used. Both in milliseconds. */
@@ -40,7 +53,7 @@ export class DebugOverlay {
     this.button.textContent = this.text(report());
   }
 
-  private text({ tick, cost, counts, size }: FrameReport): string {
+  private text({ tick, cost, counts, size, quality }: FrameReport): string {
     const { average, worst } = this.frames;
     const fps = `${average ? Math.round(1000 / average) : 0} fps`;
     if (!this.open) return fps;
@@ -52,6 +65,7 @@ export class DebugOverlay {
       ...Object.entries(counts).map(([name, count]) => `${name} ${count}`),
       `step ${tick}`,
       size,
+      `quality ${quality}`,
       `build ${__BUILD__}`,
     ].join('\n');
   }

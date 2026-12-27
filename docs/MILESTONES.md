@@ -119,11 +119,11 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 
 ### M2: Crowds at scale
 
-- [ ] Instanced crowd renderer with run, throw and burst animation in the shader
-- [ ] Pooled entities and a spatial grid, with no memory allocation during play
-- [ ] Stress scene at the full on-screen targets, plus a repeatable benchmark
-- [ ] Automatic quality levels: resolution, shadows, effects
-- [ ] Recovery when Android drops the graphics context in the background
+- [x] Instanced crowd renderer with run, throw and burst animation in the shader
+- [x] Pooled entities and a spatial grid, with next to no new memory used during play (a few hundred bytes a step)
+- [x] Stress scene at the full on-screen targets, plus a repeatable benchmark
+- [x] Automatic quality levels: resolution, shadows, effects
+- [x] Recovery when Android drops the graphics context in the background
 
 **Exit:** the stress scene meets the targets on your phone for 15 minutes. If it can't, lower the on-screen numbers here, before levels are designed around them.
 

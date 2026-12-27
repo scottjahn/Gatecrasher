@@ -6,6 +6,8 @@ const PORT = 4183;
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: !!process.env.CI,
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 4,
   use: {
     baseURL: `http://localhost:${PORT}/Gatecrasher/`,
     channel: process.env.BROWSER_CHANNEL ?? 'chrome',

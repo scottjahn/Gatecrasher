@@ -1,26 +1,30 @@
-/** Everything that moves in a run, as boxes. It reads the world it is given and never changes it. */
-import { BoxGeometry, Color, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry } from 'three';
+/** Everything that moves in a run. It reads the world it is given and never changes it. */
+import { BoxGeometry, type Color, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry } from 'three';
+import { crewFigure, guardFigure } from '../art/figure.ts';
 import { forwards, shown, sideways } from '../sim/formation.ts';
 import {
   BOSS_RADIUS,
   GUARD_SPEED,
-  GUARD_WAKES,
   MOST_SHOWN,
   SHOT_SPEED,
   SLAM_HALF_WIDTH,
   SLAM_WARNING,
   STEPS_PER_SECOND,
 } from '../sim/rules.ts';
-import type { RunEvent, World } from '../sim/world.ts';
+import type { World } from '../sim/world.ts';
 import { Confetti } from './confetti.ts';
-import { Crowd } from './crowd.ts';
+import { Figures } from './figures.ts';
 import { GatePanels } from './gatePanels.ts';
+import { Shots } from './shots.ts';
 
-const CREW_COLORS = [0xffd23f, 0xffa94d, 0x4de1c1, 0xff8fab, 0x9bc1ff];
-const GUARD = 0x2b2540;
+const CREW_COLORS = [0xffd23f, 0xff8a3d, 0x2fd6b3, 0xff5d8f, 0x6f9dff];
 const BOSS = 0xb03a2e;
 /** How far up the lane anything is drawn. Beyond this the fog hides it. */
 const SIGHT = 95;
+const MOST_GUARDS = 512;
+/** Guards that are bursting at once, and how many seconds it takes. */
+const MOST_BURSTING = 96;
+const BURST = 0.45;
 const STRIP_LENGTH = 40;
 
 /** What the screen shows: the world, and how far it is on the way from one step to the next. */
@@ -34,27 +38,30 @@ export interface Moment {
 
 export class RunView {
   readonly group = new Group();
+  readonly confetti = new Confetti();
   /** How hard the camera should shake just now, in metres. */
   shake = 0;
-  private readonly crew = new Crowd(MOST_SHOWN, 0.36, 0.95, 0.3);
-  private readonly guards = new Crowd(420, 0.6, 1.25, 0.42, GUARD);
-  private readonly shots = new Crowd(320, 0.14, 0.14, 0.5, 0xfff6e0);
-  private readonly confetti = new Confetti();
+  private readonly crew = new Figures(crewFigure(), MOST_SHOWN, CREW_COLORS, 0.24);
+  private readonly guards = new Figures(guardFigure(), MOST_GUARDS + MOST_BURSTING, [0xffffff], 0.4);
+  private readonly shots = new Shots();
   private readonly gates = new GatePanels();
   private readonly boss = new Mesh(new BoxGeometry(BOSS_RADIUS * 2, 3.4, 1.5).translate(0, 1.7, 0), new MeshLambertMaterial({ color: BOSS }));
   private readonly strip = new Mesh(new PlaneGeometry(SLAM_HALF_WIDTH * 2, STRIP_LENGTH), new MeshBasicMaterial({ color: 0xff2e4d, transparent: true, depthWrite: false }));
-  /** Where each member is drawn, on its way to its place in the crowd: sideways, forwards and size. */
-  private readonly members = new Float32Array(MOST_SHOWN * 3);
+  /** Where each member is drawn, on its way to its place in the crowd: sideways, forwards, size, and its throw. */
+  private readonly members = new Float32Array(MOST_SHOWN * 4);
   private membersShown = 0;
+  private threw = 0;
+  /** Guards that are bursting: sideways, metres up the lane, seconds left, and place in their stride. */
+  private readonly bursting = new Float32Array(MOST_BURSTING * 4);
+  private nextBurst = 0;
   private time = 0;
   private flash = 0;
   private warned = 0;
 
   constructor() {
-    for (let i = 0; i < MOST_SHOWN; i++) this.crew.paint(i, CREW_COLORS[i % CREW_COLORS.length]);
     this.strip.rotation.x = -Math.PI / 2;
     this.strip.position.set(0, 0.02, -STRIP_LENGTH / 2 + 8);
-    this.group.add(this.crew.mesh, this.guards.mesh, this.shots.mesh, this.confetti.crowd.mesh, this.gates.group, this.boss, this.strip);
+    this.group.add(this.crew.group, this.guards.group, this.shots.mesh, this.confetti.mesh, this.gates.group, this.boss, this.strip);
   }
 
   /** What is on screen, by name, for the debug overlay. */
@@ -62,21 +69,31 @@ export class RunView {
     return { crew: this.crew.count, guards: this.guards.count, shots: this.shots.count };
   }
 
+  set shadows(on: boolean) {
+    this.crew.shadows = on;
+    this.guards.shadows = on;
+  }
+
   /** Forgets the last run. */
   reset(): void {
     this.membersShown = 0;
+    this.threw = 0;
     this.shake = 0;
     this.flash = 0;
     this.warned = 0;
+    this.bursting.fill(0);
+    this.confetti.clear();
   }
 
-  take(events: RunEvent[]): void {
-    for (const event of events) {
-      if (event.type === 'guardOut') this.confetti.burst(event.x, event.at, 6);
-      else if (event.type === 'bump') this.confetti.burst(event.x, event.at, 4);
-      else if (event.type === 'gateRaised') this.gates.bump(event.gate);
-      else if (event.type === 'hit') this.flash = 1;
-      else if (event.type === 'slam') this.shake = 0.35;
+  /** Takes in what happened in the last step. */
+  take({ events, happened }: World): void {
+    for (let i = 0; i < happened; i++) {
+      const { type, x, at, gate } = events[i];
+      if (type === 'guardOut') this.burst(x, at, 6);
+      else if (type === 'bump') this.burst(x, at, 4);
+      else if (type === 'gateRaised' && gate) this.gates.bump(gate);
+      else if (type === 'hit') this.flash = 1;
+      else if (type === 'slam') this.shake = 0.35;
     }
   }
 
@@ -86,11 +103,21 @@ export class RunView {
     this.shake = Math.max(0, this.shake - seconds);
     this.flash = Math.max(0, this.flash - seconds * 12);
     this.drawCrew(moment, seconds);
-    this.drawGuards(moment);
+    this.drawGuards(moment, seconds);
     this.drawShots(moment);
     this.drawBoss(world, walked, seconds);
     this.gates.draw(world, walked, seconds);
     this.confetti.draw(walked, seconds);
+  }
+
+  private burst(x: number, at: number, pieces: number): void {
+    const b = this.nextBurst * 4;
+    this.nextBurst = (this.nextBurst + 1) % MOST_BURSTING;
+    this.bursting[b] = x;
+    this.bursting[b + 1] = at;
+    this.bursting[b + 2] = BURST;
+    this.bursting[b + 3] = x * 7 + at;
+    this.confetti.burst(x, at, pieces);
   }
 
   private drawCrew({ world, crewX }: Moment, seconds: number): void {
@@ -98,9 +125,13 @@ export class RunView {
     const { members, time } = this;
     const many = shown(count);
     const close = 1 - Math.exp(-10 * seconds);
+    // Everyone whose turn it was since the last frame swings an arm.
+    for (let turn = Math.max(this.threw, world.throwing.next - many); turn < world.throwing.next; turn++) members[(turn % many) * 4 + 3] = 1;
+    this.threw = world.throwing.next;
+
     this.crew.begin();
     for (let i = 0; i < many; i++) {
-      const m = i * 3;
+      const m = i * 4;
       const x = sideways(i, count);
       const z = -forwards(i, count);
       if (i >= this.membersShown) {
@@ -112,22 +143,25 @@ export class RunView {
       members[m] += (x - members[m]) * close;
       members[m + 1] += (z - members[m + 1]) * close;
       members[m + 2] += (1 - members[m + 2]) * close;
-      const hop = Math.abs(Math.sin(time * 9 + i * 1.7)) * 0.14;
-      this.crew.put(crewX + members[m], hop, members[m + 1], members[m + 2]);
+      members[m + 3] = Math.max(0, members[m + 3] - seconds * 5);
+      this.crew.put(crewX + members[m], members[m + 1], members[m + 2], time * 10 + i * 1.7, 0.75, members[m + 3]);
     }
     this.membersShown = many;
     this.crew.end();
   }
 
-  private drawGuards({ world, walked, between }: Moment): void {
+  private drawGuards({ world, walked, between }: Moment, seconds: number): void {
+    const { guards, awake, asleep } = world;
+    const { bursting, time } = this;
     const back = ((1 - between) * GUARD_SPEED) / STEPS_PER_SECOND;
     this.guards.begin();
-    for (const { id, x, at } of world.guards) {
-      const ahead = at - walked;
-      if (ahead > SIGHT) continue;
-      const awake = ahead < GUARD_WAKES;
-      const hop = awake ? Math.abs(Math.sin(this.time * 7 + id * 2.3)) * 0.1 : 0;
-      this.guards.put(x, hop, -(ahead + (awake ? back : 0)));
+    for (let i = 0; i < awake; i++) this.guards.put(guards[i].x, walked - guards[i].at - back, 1, time * 7 + guards[i].id * 2.3, 0.6);
+    // Those further off stand and wait.
+    for (let i = asleep; i < guards.length && guards[i].at - walked < SIGHT; i++) this.guards.put(guards[i].x, walked - guards[i].at, 1, 0, 0);
+    for (let b = 0; b < bursting.length; b += 4) {
+      if (bursting[b + 2] <= 0) continue;
+      bursting[b + 2] -= seconds;
+      this.guards.put(bursting[b], walked - bursting[b + 1], 1, bursting[b + 3], 0.6, 0, Math.min(1, 1 - bursting[b + 2] / BURST));
     }
     this.guards.end();
   }
@@ -135,7 +169,7 @@ export class RunView {
   private drawShots({ world, walked, between }: Moment): void {
     const back = ((1 - between) * SHOT_SPEED) / STEPS_PER_SECOND;
     this.shots.begin();
-    for (const { x, at } of world.shots) this.shots.put(x, 0.6, walked - at + back);
+    for (let i = 0; i < world.flying; i++) this.shots.put(world.shots[i].x, walked - world.shots[i].at + back);
     this.shots.end();
   }
 

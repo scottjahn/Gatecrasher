@@ -1,58 +1,89 @@
-/** What is left of a guard. Only for show, so it may use real chance. */
-import { Crowd } from './crowd.ts';
+/**
+ * What is left of a guard. Only for show, so it may use real chance. Each piece is sent to the graphics chip once, when
+ * it is thrown, and the shader works out where it is from its age.
+ */
+import { BoxGeometry, Color, InstancedBufferAttribute, type InstancedBufferGeometry, Mesh, MeshBasicMaterial } from 'three';
+import { changing, copiesOf, patch } from './instances.ts';
 
 const COLORS = [0xffd23f, 0xff5d8f, 0x4de1c1, 0x7aa8ff, 0xfff6e0];
-const MOST = 320;
-const LASTS = 0.7;
-const GRAVITY = 14;
+const MOST = 600;
+const LASTS = 0.75;
 
-interface Piece {
-  x: number;
-  y: number;
-  at: number;
-  dx: number;
-  dy: number;
-  dz: number;
-  left: number;
-}
+const DECLARE = /* glsl */ `
+  attribute vec4 origin; // sideways, metres up the lane, when it was thrown, and how it is turned
+  attribute vec4 push;   // speed sideways, up and forwards, and how long it lasts
+  uniform float now;
+  uniform float walked;
+`;
+
+const PLACE = /* glsl */ `
+  float age = now - origin.z;
+  float size = clamp((1.0 - age / push.w) * 4.0, 0.0, 1.0);
+  float angle = origin.w + age * 11.0;
+  float c = cos(angle);
+  float s = sin(angle);
+  vec3 transformed = vec3(position.x * c - position.y * s, position.x * s + position.y * c, position.z) * size;
+  transformed += vec3(origin.x + push.x * age, max(0.05, 0.8 + push.y * age - 7.0 * age * age), walked - origin.y - push.z * age);
+`;
 
 export class Confetti {
-  readonly crowd = new Crowd(MOST, 0.16, 0.16, 0.05);
-  private readonly pieces: Piece[] = Array.from({ length: MOST }, () => ({ x: 0, y: 0, at: 0, dx: 0, dy: 0, dz: 0, left: 0 }));
+  readonly mesh: Mesh<InstancedBufferGeometry>;
+  /** Pieces thrown for each one asked for, from 0 to 1. */
+  amount = 1;
+  private readonly origin = changing(MOST, 4);
+  private readonly push = changing(MOST, 4);
+  private readonly uniforms = { now: { value: 0 }, walked: { value: 0 } };
   private next = 0;
+  private owed = 0;
 
   constructor() {
-    for (let i = 0; i < MOST; i++) this.crowd.paint(i, COLORS[i % COLORS.length]);
+    const tint = new InstancedBufferAttribute(new Float32Array(MOST * 3), 3);
+    const color = new Color();
+    for (let i = 0; i < MOST; i++) color.setHex(COLORS[i % COLORS.length]).toArray(tint.array, i * 3);
+    this.mesh = new Mesh(
+      copiesOf(new BoxGeometry(0.17, 0.17, 0.04), { origin: this.origin, push: this.push, color: tint }),
+      patch(new MeshBasicMaterial({ vertexColors: true }), { declare: DECLARE, place: PLACE, uniforms: this.uniforms }),
+    );
+    this.mesh.frustumCulled = false;
+    this.mesh.geometry.instanceCount = MOST;
+    this.clear();
+  }
+
+  clear(): void {
+    for (let i = 0; i < MOST; i++) {
+      this.origin.array[i * 4 + 2] = -1e3;
+      this.push.array[i * 4 + 3] = 1;
+    }
+    this.origin.needsUpdate = true;
+    this.push.needsUpdate = true;
   }
 
   burst(x: number, at: number, many: number): void {
-    for (let i = 0; i < many; i++) {
+    // Whole pieces only, and the fractions are saved up for the next burst.
+    this.owed += many * this.amount;
+    for (; this.owed >= 1; this.owed -= 1) {
       // The oldest piece makes way when all are in the air.
-      const piece = this.pieces[this.next];
+      const p = this.next * 4;
       this.next = (this.next + 1) % MOST;
-      piece.x = x;
-      piece.y = 0.7;
-      piece.at = at;
-      piece.dx = (Math.random() - 0.5) * 5;
-      piece.dy = 2 + Math.random() * 4;
-      piece.dz = Math.random() * 5;
-      piece.left = LASTS * (0.6 + Math.random() * 0.4);
+      const origin = this.origin.array;
+      const push = this.push.array;
+      origin[p] = x;
+      origin[p + 1] = at;
+      origin[p + 2] = this.uniforms.now.value;
+      origin[p + 3] = Math.random() * 6;
+      push[p] = (Math.random() - 0.5) * 5;
+      push[p + 1] = 2 + Math.random() * 4;
+      push[p + 2] = Math.random() * 5;
+      push[p + 3] = LASTS * (0.6 + Math.random() * 0.4);
+      this.origin.addUpdateRange(p, 4);
+      this.push.addUpdateRange(p, 4);
+      this.origin.needsUpdate = true;
+      this.push.needsUpdate = true;
     }
   }
 
   draw(walked: number, seconds: number): void {
-    this.crowd.begin();
-    for (const piece of this.pieces) {
-      piece.left -= seconds;
-      if (piece.left > 0) {
-        piece.x += piece.dx * seconds;
-        piece.at += piece.dz * seconds;
-        piece.dy -= GRAVITY * seconds;
-        piece.y = Math.max(0, piece.y + piece.dy * seconds);
-      }
-      // Pieces that are gone keep their place at no size, so that the colours do not jump about.
-      this.crowd.put(piece.x, piece.y, walked - piece.at, piece.left > 0 ? Math.min(1, piece.left * 4) : 0);
-    }
-    this.crowd.end();
+    this.uniforms.now.value += seconds;
+    this.uniforms.walked.value = walked;
   }
 }
