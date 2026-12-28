@@ -12,7 +12,8 @@ export default defineConfig({
   base: './',
   plugins: [levelCheck(), manifestLink(), offlineCopy()],
   define: { __BUILD__: JSON.stringify(build) },
-  build: { chunkSizeWarningLimit: 800 },
+  // three.js is free to use as long as its licence comes along.
+  build: { chunkSizeWarningLimit: 800, license: { fileName: 'licences.txt' } },
   // The machines at GitHub are slow, and the bots keep all their processors busy.
   test: { include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
 });

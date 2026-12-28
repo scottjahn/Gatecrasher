@@ -35,6 +35,13 @@ export class Copies {
     this.say('');
   }
 
+  /** One more button beside them, which can answer in the same line. */
+  add(label: string, press: () => void): HTMLButtonElement {
+    const button = makeButton(this.part, 'small', label, press);
+    this.words.before(button);
+    return button;
+  }
+
   /** `found` is a save that can be used now. */
   say(words: string, found: Save | null = null): void {
     this.words.textContent = words;

@@ -105,7 +105,7 @@ select:focus-visible {
   animation: breathe 1s ease-in-out infinite alternate;
 }
 
-.titled :is(.progress, .crew, .intro, .hint, .menu-button, .debug, .update) {
+.titled :is(.progress, .crew, .intro, .hint, .menu-button, .debug) {
   display: none;
 }
 
@@ -1083,19 +1083,68 @@ kbd {
   font-size: 13px;
 }
 
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  justify-content: center;
+  margin: 6px 0 -18px;
+  color: #c9bce6;
+  font-size: 13px;
+  line-height: 32px;
+}
+
+.credits a {
+  color: inherit;
+}
+
+.credits a:focus-visible {
+  outline: 3px solid var(--cream);
+}
+
+.offer {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 16px;
+  background: rgb(47 214 179 / 0.2);
+}
+
+.offer p {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.offer .small {
+  flex: none;
+  padding: 0 16px;
+  background: var(--mint);
+  color: var(--ink);
+}
+
 .build[aria-pressed='true'] {
   color: var(--mint);
 }
 
-.playing .update {
+/* It starts the game anew, so it is only there when no run can be lost, and gets some room of its own. */
+#game:not(.at-home) .update {
   display: none;
+}
+
+.at-home:has(> .update) .home {
+  padding-bottom: 60px;
 }
 
 .update {
   position: absolute;
   z-index: 2;
   right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(6px + env(safe-area-inset-bottom));
   left: 16px;
   max-width: 360px;
   min-height: 48px;
@@ -1111,10 +1160,14 @@ kbd {
   position: absolute;
   inset: 0;
   display: grid;
+  gap: 10px;
   place-content: center;
+  justify-items: center;
   margin: 0;
   padding: 24px;
   text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 /* Low windows have less room under the crew. */

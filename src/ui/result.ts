@@ -1,5 +1,6 @@
 /** How a run went, and where to go from here. */
-import { BOSS_NAMES, LEADER_WORDS, RESULT, starsOfThree } from '../words.ts';
+import { BOSS_NAMES, INSTALL, LEADER_WORDS, RESULT, starsOfThree } from '../words.ts';
+import type { Way } from '../platform/install.ts';
 import type { Reward } from '../progress/rewards.ts';
 import { BOSS_STOP } from '../sim/rules.ts';
 import type { World } from '../sim/world.ts';
@@ -28,6 +29,8 @@ export interface Ending {
   more: boolean;
   /** Whether the player could buy something now. */
   rich: boolean;
+  /** How the game can be installed, if this is the moment to say so. */
+  install: Way;
 }
 
 export class Result {
@@ -41,8 +44,12 @@ export class Result {
   private readonly again: HTMLButtonElement;
   private readonly tell: HTMLButtonElement;
   private readonly upgrades: HTMLButtonElement;
+  private readonly offer: HTMLElement;
+  private readonly offerWords: HTMLElement;
+  private readonly install: HTMLButtonElement;
+  private way: Way = null;
 
-  constructor(parent: HTMLElement, go: Record<'again' | 'onward' | 'upgrades' | 'map', () => void> & { tell: () => Promise<string> }) {
+  constructor(parent: HTMLElement, go: Record<'again' | 'onward' | 'upgrades' | 'map' | 'install', () => void> & { tell: () => Promise<string> }) {
     this.panel = make('section', 'panel result', parent);
     this.panel.setAttribute('role', 'dialog');
     this.panel.setAttribute('aria-label', RESULT.name);
@@ -54,6 +61,14 @@ export class Result {
     this.line = make('p', 'line', past);
     this.facts = make('dl', 'facts', past);
     this.tip = make('p', 'tip', next);
+    this.offer = make('div', 'offer', next);
+    this.offerWords = make('p', '', this.offer);
+    this.install = makeButton(this.offer, 'small', '', () => {
+      this.offer.hidden = this.way === 'button';
+      this.offerWords.textContent = INSTALL.steps;
+      this.install.hidden = true;
+      go.install();
+    });
     this.onward = makeButton(next, 'big', RESULT.next, go.onward);
     this.again = makeButton(next, 'big', RESULT.again, go.again);
     const others = make('div', 'others', next);
@@ -67,7 +82,7 @@ export class Result {
     this.panel.hidden = true;
   }
 
-  show({ world, kind, reward, biggest, goals, tip, more, rich }: Ending): void {
+  show({ world, kind, reward, biggest, goals, tip, more, rich, install }: Ending): void {
     const won = world.phase === 'won';
     const stars = reward?.stars ?? 0;
     this.panel.classList.toggle('won', won);
@@ -82,12 +97,18 @@ export class Result {
     this.fact(RESULT.knockedOut, world.knockedOut);
     if (reward) this.fact(RESULT.coins, reward.coins, true);
     this.tip.textContent = this.advice(won, stars, reward, goals, tip, kind, more);
-    this.tip.hidden = !this.tip.textContent;
+    // One of them is enough to read.
+    this.tip.hidden = !this.tip.textContent || !!install;
     this.onward.hidden = !won || !more;
     this.again.classList.toggle('quiet', !this.onward.hidden);
     this.tell.hidden = kind !== 'daily' || !won;
     this.tell.textContent = RESULT.tell;
     this.upgrades.classList.toggle('dot', rich);
+    this.offer.hidden = !install;
+    this.offerWords.textContent = INSTALL.offer;
+    this.install.textContent = install === 'steps' ? INSTALL.how : INSTALL.button;
+    this.install.hidden = false;
+    this.way = install;
     this.panel.hidden = false;
     this.panel.scrollTop = 0;
     // Enter or the space bar then starts the next run.

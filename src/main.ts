@@ -1,11 +1,14 @@
 import './style.css';
 import { Game } from './game.ts';
 import { keepOnDevice } from './platform/offline.ts';
+import { troubles } from './platform/troubles.ts';
 import { WEAPONS, type WeaponName } from './sim/rules.ts';
 import { offerUpdate } from './ui/updateButton.ts';
-import { APP } from './words.ts';
+import { APP, REPORT } from './words.ts';
+import { make, makeButton } from './ui/make.ts';
 
 const root = document.querySelector<HTMLElement>('#game')!;
+troubles.listen();
 
 try {
   const game = new Game(root, document.querySelector<HTMLCanvasElement>('#stage')!);
@@ -26,10 +29,16 @@ try {
   window.addEventListener('hashchange', follow);
 } catch (error) {
   console.error(error);
-  const message = document.createElement('p');
-  message.className = 'sorry';
-  message.textContent = APP.noGraphics;
-  root.append(message);
+  const sorry = make('div', 'sorry', root);
+  const words = make('p', '', sorry);
+  words.textContent = APP.noGraphics;
+  const copy = makeButton(sorry, 'small', REPORT.copy, () => {
+    // Whoever cannot copy it can still read it out.
+    navigator.clipboard.writeText(troubles.report()).then(
+      () => (copy.textContent = APP.copied),
+      () => (words.textContent = troubles.report()),
+    );
+  });
 }
 
 // The dev server has no offline copy to keep.

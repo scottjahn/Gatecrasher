@@ -122,6 +122,24 @@ export const MENU = {
   leave: 'To the map',
   version: (version: string) => `Version ${version}`,
   versionTitle: 'Shows numbers for testing',
+  madeBy: 'Made by Scott Jahn',
+  licences: 'Licences',
+  issues: 'Report issue',
+};
+
+export const INSTALL = {
+  button: 'Install',
+  /** After a win. */
+  offer: 'Play from your home screen, also offline.',
+  /** For iPhones and iPads, where the app does not see what was saved in the browser. */
+  how: 'How?',
+  steps: 'Open the browser’s Share menu and choose “Add to Home Screen”. Your stars stay here: take them along with “Keep a copy” in the settings.',
+};
+
+export const REPORT = {
+  copy: 'Copy report',
+  copied: 'Copied: what has gone wrong lately. Paste it into a message to whoever can help. The game sends nothing by itself.',
+  kept: (name: string) => `Saved as ${name}. The game sends nothing by itself.`,
 };
 
 export const COPIES = {
@@ -168,4 +186,5 @@ export const RESULT = {
 export const APP = {
   update: 'New version ready. Tap to update.',
   noGraphics: 'Gatecrasher needs 3D graphics (WebGL), and this browser has them switched off or missing.',
+  copied: 'Copied',
 };

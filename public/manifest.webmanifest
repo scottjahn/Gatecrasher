@@ -12,6 +12,14 @@
   "background_color": "#3a2466",
   "theme_color": "#3a2466",
   "categories": ["games"],
+  "screenshots": [
+    { "src": "pictures/backyard.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "A crew of misfits on the way to a barbecue" },
+    { "src": "pictures/club.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "The DJ guards the door of the nightclub" },
+    { "src": "pictures/yacht.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Two gates on the way to the yacht" },
+    { "src": "pictures/mansion.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Guests and guards in a spotlight at the mansion" },
+    { "src": "pictures/map.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "The map of all parties" },
+    { "src": "pictures/wide.jpg", "sizes": "1920x1080", "type": "image/jpeg", "form_factor": "wide", "label": "A windy day on the way to the yacht" }
+  ],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

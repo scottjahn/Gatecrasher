@@ -57,6 +57,11 @@ export class Home {
     return !this.screen.hidden;
   }
 
+  /** Whether there is nowhere to go back to from here. */
+  get atMap(): boolean {
+    return this.open && this.at === 'map';
+  }
+
   close(): void {
     this.screen.hidden = true;
   }

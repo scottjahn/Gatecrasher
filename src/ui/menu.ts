@@ -1,8 +1,10 @@
 /** The button in the corner, and the panel behind it: go on, start again, and the settings. */
+import { handOver } from '../platform/copies.ts';
+import type { Install } from '../platform/install.ts';
 import type { Settings, Slider, Switch } from '../platform/settings.ts';
 import { Vibration } from '../platform/vibration.ts';
 import type { Save } from '../progress/save.ts';
-import { MENU } from '../words.ts';
+import { INSTALL, MENU, REPORT } from '../words.ts';
 import { Copies } from './copies.ts';
 import { ICONS } from './icons.ts';
 import { make, makeButton } from './make.ts';
@@ -17,7 +19,12 @@ export interface Doors {
   map: () => void;
   save: () => Save;
   take: (save: Save) => void;
+  install: Install;
+  /** What to send to whoever can mend the game. */
+  report: () => string;
 }
+
+const ISSUES = 'https://github.com/scottjahn/Gatecrasher/issues';
 
 export class Menu {
   private readonly button: HTMLButtonElement;
@@ -28,6 +35,8 @@ export class Menu {
   private readonly again: HTMLButtonElement;
   private readonly map: HTMLButtonElement;
   private readonly copies: Copies;
+  private readonly install: HTMLButtonElement;
+  private readonly credits: HTMLElement;
   private readonly doors: Doors;
   private atHome = false;
 
@@ -55,12 +64,43 @@ export class Menu {
       doors.map();
     });
     this.copies = new Copies(this.panel, doors.save, doors.take);
+    this.install = this.copies.add(INSTALL.button, () => {
+      if (doors.install.way === 'steps') this.copies.say(INSTALL.steps);
+      else doors.install.ask();
+      this.install.hidden = !doors.install.way;
+    });
+    this.copies.add(REPORT.copy, () => void this.copyReport());
+    this.credits = make('p', 'credits', this.panel);
+    make('span', '', this.credits).textContent = MENU.madeBy;
+    this.addLink(MENU.licences, 'licences.txt');
+    this.addLink(MENU.issues, ISSUES);
     this.addSwitch(this.panel, 'build', MENU.version(__BUILD__), 'numbers', settings).title = MENU.versionTitle;
 
     window.addEventListener('keydown', (event) => {
       if (event.repeat || (event.code !== 'Escape' && event.code !== 'KeyP')) return;
       if (this.button.checkVisibility()) this.toggle();
     });
+  }
+
+  private addLink(label: string, to: string): void {
+    const link = make('a', '', this.credits);
+    link.textContent = label;
+    link.href = to;
+    link.target = '_blank';
+    link.rel = 'noopener';
+  }
+
+  private async copyReport(): Promise<void> {
+    const report = this.doors.report();
+    try {
+      await navigator.clipboard.writeText(report);
+      this.copies.say(REPORT.copied);
+    } catch {
+      // Where copying is not allowed, a file does as well.
+      const name = 'gatecrasher-report.txt';
+      handOver(report, name, 'text/plain');
+      this.copies.say(REPORT.kept(name));
+    }
   }
 
   private addSwitch(parent: HTMLElement, className: string, label: string, choice: Switch, settings: Settings): HTMLButtonElement {
@@ -106,17 +146,19 @@ export class Menu {
   }
 
   private toggle(): void {
-    if (this.open) {
-      this.close();
-      return;
-    }
+    if (this.open) this.close();
+    else this.show();
+  }
+
+  show(): void {
     const running = this.doors.opened();
     this.title.textContent = running ? MENU.paused : MENU.settings;
     this.onward.textContent = running ? MENU.goOn : MENU.done;
     this.again.hidden = !running;
     this.map.hidden = this.atHome;
     this.ways.hidden = this.again.hidden && this.map.hidden;
-    this.copies.part.hidden = running;
+    this.copies.part.hidden = this.credits.hidden = running;
+    this.install.hidden = !this.doors.install.way;
     this.copies.say('');
     this.panel.hidden = false;
     this.onward.focus({ preventScroll: true });

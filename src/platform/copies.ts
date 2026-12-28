@@ -1,9 +1,9 @@
 /** Copies of the save as files, to move it to another device or keep it safe. */
 
 /** Hands the player a file with this text. */
-export function handOver(text: string, name: string): void {
+export function handOver(text: string, name: string, type = 'application/json'): void {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  link.href = URL.createObjectURL(new Blob([text], { type }));
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);

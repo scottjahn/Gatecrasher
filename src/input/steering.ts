@@ -41,7 +41,11 @@ export class Steer {
       begin();
     });
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
-    window.addEventListener('blur', () => this.held.clear());
+    // The game stops then, and whoever goes on takes hold again.
+    window.addEventListener('blur', () => {
+      this.held.clear();
+      this.finger = null;
+    });
   }
 
   reset(): void {

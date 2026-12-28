@@ -5,16 +5,20 @@ import { FixedStep } from './fixedStep.ts';
 import { Steer } from './input/steering.ts';
 import { LEVEL_IDS, LEVELS, onLevelChange } from './levels.ts';
 import { levelParty, onceMore, type Party } from './parties.ts';
+import { BackButton } from './platform/backButton.ts';
+import { Install, installed } from './platform/install.ts';
 import { Progress } from './platform/progress.ts';
 import { load, save } from './platform/saved.ts';
 import { Settings } from './platform/settings.ts';
 import { share } from './platform/share.ts';
 import { stayAwake } from './platform/stayAwake.ts';
+import { troubles } from './platform/troubles.ts';
 import { Vibration } from './platform/vibration.ts';
 import { LEADERS, type LeaderName } from './progress/leaders.ts';
 import { settle, type Reward } from './progress/rewards.ts';
 import { costOf, perksOf } from './progress/upgrades.ts';
-import { nextLevel } from './progress/way.ts';
+import { starsIn } from './progress/save.ts';
+import { nextLevel, timeToOffer } from './progress/way.ts';
 import { HIGHEST, QUALITIES, QualityGovernor } from './quality.ts';
 import { RunView, type Moment } from './render/runView.ts';
 import { Stage } from './render/stage.ts';
@@ -76,6 +80,8 @@ export class Game {
   private readonly speaker = new Speaker();
   private readonly runSound = new RunSound(this.speaker);
   private readonly vibration = new Vibration();
+  private readonly install = new Install();
+  private readonly backButton = new BackButton(() => this.goBack());
   private readonly governor = new QualityGovernor(Number(load('quality') ?? HIGHEST));
   private steps = new FixedStep(STEPS_PER_SECOND);
   private levels = LEVELS;
@@ -109,6 +115,7 @@ export class Game {
       upgrades: () => this.goHome('upgrades'),
       map: () => this.goHome('map'),
       tell: () => this.tell(),
+      install: () => this.install.ask(),
     });
     this.home = new Home(root, {
       save: () => this.progress.save,
@@ -142,6 +149,8 @@ export class Game {
         this.progress.replace(save);
         this.goHome('map');
       },
+      install: this.install,
+      report: () => troubles.report(this.facts()),
     });
     this.title = new Title(root, () => this.arrive());
     this.listen();
@@ -153,12 +162,15 @@ export class Game {
     this.open(nextLevel(this.progress.save, LEVEL_IDS));
     onLevelChange((levels) => this.changeLevels(levels));
     this.watchGraphics(canvas);
-    // A call or another app stops the run until the player takes hold again.
+    // A call, a locked screen or another app stops the run until the player takes hold again.
+    const interrupted = () => !this.stress && this.playing && this.play(false, RUN.goOn);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.speaker.sleep();
       else this.speaker.wake();
-      if (document.hidden && !this.stress && this.playing) this.play(false, RUN.goOn);
+      if (document.hidden) interrupted();
     });
+    // The game can still be in sight then, beside another window or under one.
+    window.addEventListener('blur', interrupted);
     requestAnimationFrame(this.frame);
   }
 
@@ -186,6 +198,15 @@ export class Game {
     this.root.classList.add('at-home');
     this.menu.idle = true;
     this.home.show(page);
+  }
+
+  /** What the back button of a phone does: one step out of wherever the player is. From the map it leaves the game. */
+  private goBack(): void {
+    if (this.stress) this.endStress();
+    else if (this.root.classList.contains('stressing')) this.restart(false);
+    else if (this.menu.open) this.menu.close();
+    else if (this.home.open || isOver(this.world) || !this.world.tick) this.goHome('map');
+    else this.menu.show();
   }
 
   private leaveHome(): void {
@@ -340,6 +361,7 @@ export class Game {
       tip: party.level.tip,
       more: party.occasion.kind === 'level' && this.number < this.levels.length - 1,
       rich: canBuy(this.progress.save),
+      install: reward && party.occasion.kind === 'level' && timeToOffer(this.progress.save, LEVEL_IDS, reward) ? this.install.way : null,
     });
   }
 
@@ -353,9 +375,8 @@ export class Game {
   }
 
   private play(on: boolean, hint = RUN.steer): void {
+    if (on !== this.playing && !this.stress) troubles.underway(on ? this.party.heading : '');
     this.playing = on;
-    // The offer of a new version stays out of the way until the run is over.
-    this.root.classList.toggle('playing', on);
     this.hud.wait(on ? null : hint);
   }
 
@@ -421,6 +442,7 @@ export class Game {
     // A long gap, such as a locked phone, is not made up for on screen either.
     const seconds = Math.min(0.1, length / 1000);
     const { world, stage, view, hud, stress, moment } = this;
+    this.backButton.wanted = !this.title.open && (this.menu.open || !this.home.atMap);
     if (this.playing) {
       this.judge(length);
       this.advance(length / 1000);
@@ -460,6 +482,18 @@ export class Game {
     if (!this.governor.frame(length)) return;
     this.useQuality();
     save('quality', String(this.governor.level));
+  }
+
+  /** What helps to find out why something has gone wrong. */
+  private facts(): string[] {
+    const { save } = this.progress;
+    const { tick, phase, crew } = this.world;
+    return [
+      `${this.size()}, ${this.stage.chip}, quality ${QUALITIES[this.governor.level].name}`,
+      `${installed() ? 'installed' : 'in the browser'}, ${navigator.serviceWorker?.controller ? 'on the device' : 'not on the device'}, ${navigator.onLine ? 'online' : 'offline'}`,
+      `${starsIn(save)} stars, ${save.coins} coins, ${Object.keys(save.levels).length} levels won, led by ${save.leader}`,
+      `Last: ${this.party.heading}, step ${tick}, crew ${crew.count}, ${phase}`,
+    ];
   }
 
   private size(): string {

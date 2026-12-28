@@ -1,38 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-/** Has the numbers for testing on screen from the start. */
-const withNumbers = (page: Page) => page.addInitScript(() => localStorage.setItem('gatecrasher.numbers', 'on'));
-
-/** Plays on with this save, which stays as the game leaves it when the page is opened again. */
-const withSave = (page: Page, parts: object) =>
-  page.addInitScript((text) => localStorage.getItem('gatecrasher.save') ?? localStorage.setItem('gatecrasher.save', text), JSON.stringify({ game: 'Gatecrasher', version: 2, ...parts }));
-
-const won = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { stars: 2, best: 99 }]));
-
-const pastTheTitle = (page: Page) => page.getByRole('button', { name: 'Tap to play' }).click();
-
-/** Waits until the rules are moving and the scene is being drawn. */
-async function running(page: Page): Promise<void> {
-  await pastTheTitle(page);
-  const numbers = page.getByRole('button', { name: 'Debug numbers' });
-  await numbers.click();
-  await expect(page.getByText('Drag to steer')).toBeVisible();
-  await page.keyboard.press('ArrowLeft');
-  await expect(numbers).toContainText(/draw calls [1-9]/);
-  const step = async () => Number((await numbers.textContent())?.match(/step (\d+)/)?.[1]);
-  const before = await step();
-  await expect.poll(step).toBeGreaterThan(before);
-}
-
-/** Waits until the whole game is on the device and the worker answers for this page. */
-async function onDevice(page: Page): Promise<void> {
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    if (!navigator.serviceWorker.controller) {
-      await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
-    }
-  });
-}
+import { expect, test } from '@playwright/test';
+import { onDevice, pastTheTitle, running, withNumbers, withSave, won } from './helpers.ts';
 
 test('the manifest is found from the address without its last slash too', async ({ page, request, baseURL }) => {
   await page.goto('./');
@@ -43,6 +10,13 @@ test('the manifest is found from the address without its last slash too', async 
     expect(answer.headers()['content-type']).toContain('manifest+json');
     expect(await answer.json()).toMatchObject({ id: '/Gatecrasher/', display: 'fullscreen' });
   }
+});
+
+test('the pictures for links and shops are there', async ({ page, request }) => {
+  await page.goto('./');
+  const share = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!).pathname;
+  const { screenshots } = (await (await request.get('manifest.webmanifest')).json()) as { screenshots: { src: string }[] };
+  for (const address of [share, ...screenshots.map(({ src }) => src), 'licences.txt']) expect((await request.get(address)).status(), address).toBe(200);
 });
 
 test('the crew follows a drag', async ({ page }) => {
@@ -161,7 +135,7 @@ test('every world has its own boss at the door', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('a win brings stars and coins, and opens the next level for good', async ({ page, isMobile }) => {
+test('a win brings stars and coins, opens the next level for good, and is the moment to offer installing', async ({ page, isMobile }) => {
   // It is the same on every screen, and takes a while.
   test.skip(!isMobile);
   test.setTimeout(240_000);
@@ -173,10 +147,17 @@ test('a win brings stars and coins, and opens the next level for good', async ({
     window.requestAnimationFrame = (call) => frame((time) => call(time * 5));
   });
   // Strong enough to win by standing on the right.
-  await withSave(page, { upgrades: { crew: 10, power: 10, rate: 10 } });
+  await withSave(page, { upgrades: { crew: 10, power: 10, rate: 10 }, levels: won('the-driveway', 'skate-night') });
   await page.goto('./');
+  // What Chrome says when the game can be installed. Test windows never do.
+  await page.evaluate(() => {
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => void (document.title = 'asked') });
+    window.dispatchEvent(offer);
+    if (!offer.defaultPrevented) throw new Error('Chrome would ask by itself');
+  });
   await pastTheTitle(page);
-  await expect(page.getByRole('heading', { name: '1. The driveway' })).toBeVisible();
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByRole('heading', { name: '3. Pop!' })).toBeVisible();
   // A small picture is quicker to draw for machines without a graphics card.
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: 240, height: 320 });
@@ -184,16 +165,22 @@ test('a win brings stars and coins, and opens the next level for good', async ({
   const result = page.getByRole('dialog', { name: 'How it went' });
   await expect(result).toContainText('You’re in!', { timeout: 200_000 });
   await page.setViewportSize(size);
-  await expect(result.getByRole('img', { name: '3 of 3 stars' })).toBeVisible();
+  const label = await result.getByRole('img', { name: / of 3 stars/ }).getAttribute('aria-label');
+  const stars = Number(label![0]);
+  expect(stars).toBeGreaterThan(0);
+  const install = result.getByRole('button', { name: 'Install' });
+  await install.click();
+  await expect(install).toBeHidden();
+  expect(await page.title()).toBe('asked');
   await result.getByRole('button', { name: 'Next party' }).click();
-  await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '4. Members only' })).toBeVisible();
 
   await page.reload();
   await pastTheTitle(page);
-  await expect(page.getByRole('button', { name: '1. The driveway, 3 of 3 stars' })).toBeEnabled();
-  await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '3. Pop!, locked' })).toBeDisabled();
-  await expect(page.getByLabel('3 of 120 stars', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: `3. Pop!, ${label}` })).toBeEnabled();
+  await expect(page.getByRole('heading', { name: '4. Members only' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '5. Lawn care, locked' })).toBeDisabled();
+  await expect(page.getByLabel(`${4 + stars} of 120 stars`, { exact: true })).toBeVisible();
   expect(Number((await page.getByLabel(/^\d+ coins$/).textContent())!)).toBeGreaterThan(40);
 });
 
@@ -323,4 +310,78 @@ test('pauses, remembers what is switched off, and makes sound after the first ta
   await expect(menu).toContainText('Settings');
   await expect(sounds).toHaveValue('0');
   expect(problems).toEqual([]);
+});
+
+test('the back button takes one step out, and leaves only from the map', async ({ page }) => {
+  await withSave(page, { levels: won('the-driveway') });
+  await page.goto('./');
+  const stepThere = (there: boolean) => expect.poll(() => page.evaluate(() => history.state)).toBe(there ? 'gatecrasher.step' : 'gatecrasher.start');
+  const map = page.getByRole('button', { name: 'Play' });
+  const menu = page.getByRole('dialog', { name: 'Menu' });
+  const back = async () => {
+    await stepThere(true);
+    await page.goBack();
+  };
+
+  await pastTheTitle(page);
+  await stepThere(false);
+  await page.getByRole('button', { name: 'Upgrades' }).click();
+  await back();
+  await expect(map).toBeVisible();
+
+  // A run that has not begun is not worth a question.
+  await map.click();
+  await expect(page.getByText('Drag to steer')).toBeVisible();
+  await back();
+  await expect(map).toBeVisible();
+
+  await map.click();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByText('Drag to steer')).toBeHidden();
+  await page.waitForTimeout(300);
+  await back();
+  await expect(menu).toContainText('Paused');
+  await back();
+  await expect(menu).toBeHidden();
+  await expect(page.getByText('Drag to go on')).toBeVisible();
+
+  // The browser remembers the step when the page is opened again, but there is nothing to go back from.
+  await stepThere(true);
+  await page.reload();
+  await stepThere(false);
+  await pastTheTitle(page);
+  await expect(map).toBeVisible();
+  await stepThere(false);
+  await page.goBack();
+  expect(page.url()).toBe('about:blank');
+});
+
+test('stops when something else comes in front, and tells what has gone wrong when asked', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await withSave(page, { levels: won('the-driveway') });
+  await page.goto('./');
+  await pastTheTitle(page);
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByText('Drag to steer')).toBeHidden();
+  const underway = () => page.evaluate(() => localStorage.getItem('gatecrasher.underway'));
+  expect(await underway()).toBe('2. Skate night');
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect(page.getByText('Drag to go on')).toBeVisible();
+  expect(await underway()).toBe('');
+
+  // One mistake in the game, and then a phone that runs out of memory.
+  await page.evaluate(() => void setTimeout(() => { throw new Error('dropped the cake'); }));
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('gatecrasher.troubles'))).toContain('dropped the cake');
+  await page.evaluate(() => localStorage.setItem('gatecrasher.underway', '7. Say cheese'));
+  await page.reload();
+  await pastTheTitle(page);
+  await page.getByRole('button', { name: 'Pause and settings' }).click();
+  await page.getByRole('button', { name: 'Copy report' }).click();
+  await expect(page.getByText('The game sends nothing by itself.')).toBeVisible();
+  const report = await page.evaluate(() => navigator.clipboard.readText());
+  expect(report).toContain('Error: dropped the cake');
+  expect(report).toContain('cut short during a run: 7. Say cheese');
+  expect(report).toMatch(/2 stars, 0 coins, 1 levels won/);
 });

@@ -10,8 +10,8 @@ const HOME = 'https://games.example.com/Gatecrasher/';
 let dir: string;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'gatecrasher-'));
-  mkdirSync(join(dir, 'assets'));
-  for (const file of ['index.html', 'sw.js', 'assets/index-1.js']) writeFileSync(join(dir, file), file);
+  for (const folder of ['assets', 'pictures']) mkdirSync(join(dir, folder));
+  for (const file of ['index.html', 'sw.js', 'assets/index-1.js', 'pictures/share.jpg']) writeFileSync(join(dir, file), file);
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -83,7 +83,7 @@ function browser() {
 }
 
 describe('the list of files', () => {
-  it('has the whole build except the worker', () => {
+  it('has the whole build except the worker and the pictures for others', () => {
     expect(filesIn(dir).map((file) => file.url)).toEqual(['assets/index-1.js', './']);
   });
 

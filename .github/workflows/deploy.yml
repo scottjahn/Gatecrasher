@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  # A failing test in either of these stops the deploy, so the live site never gets a broken build.
+  rules:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,8 +20,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # A failing test stops the deploy, so the live site never gets a broken build.
       - run: npm test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm run build
       # Uses the Chrome that comes with the machine.
       - run: npm run smoke
@@ -31,7 +41,7 @@ jobs:
 
   deploy:
     if: github.ref == 'refs/heads/main'
-    needs: check
+    needs: [rules, build]
     runs-on: ubuntu-latest
     permissions:
       pages: write

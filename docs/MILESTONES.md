@@ -62,7 +62,7 @@ Every game under `scottjahn.github.io` shares one pool of browser storage, so Ga
 
 - Save keys start with `gatecrasher.` and offline copies with `gatecrasher-`. The game never clears anything else.
 - Build paths are relative (`base: './'`), and the service worker covers only `/Gatecrasher/`.
-- **World of War currently breaks this rule.** Its live `sw.js` (line 63) deletes every offline copy on the address except its own, so each World of War update on a device removes the offline copy of every other game there. Most rebuild it the next time they are played online; Warstory stays online-only until its next release. Saves are not affected. Fix it before M7.
+- World of War used to delete the offline copies of every other game with each of its updates. Since its commit `6e540af` it only deletes its own.
 - Gatecrasher's own service worker refills its offline copy whenever it finds files missing.
 
 ### Performance targets
@@ -180,15 +180,20 @@ The Head of Security was to be the boss of the nightclub, but he already guards 
 
 ### M7: Web launch
 
-- [ ] Full offline play; updates apply between runs, never during one
-- [ ] World of War's offline-copy bug fixed (see [above](#sharing-an-address-with-your-other-games))
-- [ ] Install prompt after a good moment, not on first load
-- [ ] Pause on calls, tab switches and screen lock; Android back button pauses
-- [ ] Device pass: low, mid and high Android, tablet, iPhone Safari, Chrome, Edge, Firefox
-- [ ] On-device error log with a "copy report" button; nothing is sent anywhere
-- [ ] README, credits and a share image
+- [x] Full offline play; updates apply between runs, never during one (the map offers them, and `e2e/update.spec.ts` tries it)
+- [x] World of War's offline-copy bug fixed (see [above](#sharing-an-address-with-your-other-games))
+- [x] Install prompt after a good moment, not on first load: after the third, tenth and twentieth level won, and always in the settings
+- [x] Pause on calls, tab switches and screen lock; Android back button pauses
+- [ ] Device pass: low, mid and high Android, tablet, iPhone Safari, Firefox
+- [x] The same in Chrome and Edge on a computer, by the browser tests
+- [x] On-device error log with a "copy report" button; nothing is sent anywhere
+- [x] README, credits and a share image
 
-**Exit:** a week of play by you and your testers with no lost saves and no crashes.
+On a real phone, look above all at what a computer cannot show: the back button, a call during a run, the screen lock, and installing.
+On an iPhone the installed game has a save of its own, which the browser cannot hand over; the game says so.
+
+**Exit:** a week of play by you and your testers with no lost saves and no crashes. "Copy report" in the settings tells, also when the phone
+ended the game during a run.
 
 ### M8: Android app
 

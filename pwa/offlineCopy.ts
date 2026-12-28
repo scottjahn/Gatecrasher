@@ -9,11 +9,14 @@ export interface OfflineFile {
   integrity: string;
 }
 
+/** Pictures for those who do not have the game yet. Players need not download them. */
+const FOR_OTHERS = 'pictures/';
+
 export function filesIn(dir: string): OfflineFile[] {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => join(entry.parentPath, entry.name).slice(dir.length + 1).replaceAll('\\', '/'))
-    .filter((path) => path !== 'sw.js')
+    .filter((path) => path !== 'sw.js' && !path.startsWith(FOR_OTHERS))
     .sort()
     .map((path) => ({
       // The page is stored as the folder's own address, because that is how it is opened.

@@ -16,7 +16,10 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   `gatecrasher-` and saved data with `gatecrasher.`. Never clear anything else. The manifest `id` stays `/Gatecrasher/`.
 - **Asset paths are relative,** because the game is served from `/Gatecrasher/`. Only the finished page names its manifest by its whole path
   (`pwa/manifestLink.ts`), or PWABuilder misses it when the address is typed without the slash at the end.
-- **Updates never take over by themselves,** which could end a run.
+- **Updates never take over by themselves,** which could end a run. Only the map offers them.
+- **The back button takes one step out** (`goBack` in `src/game.ts`), and leaves the game only from the title and the map. Whatever new
+  thing opens over the game has to close there too.
+- **The game never sends anything.** What goes wrong is kept on the device (`src/platform/troubles.ts`) until the player copies the report.
 - **A run makes nothing new while it is under way.** Shots, guards and events are used again, and lists only trade places. Hand
   fractions over inside a kept object, not as arguments, in code that runs for every shot. `npm run bench` shows what a step costs.
 - **A new thing on screen joins an instanced crowd** (`src/render/instances.ts`) and is there from the start, so that
@@ -40,7 +43,8 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   Saving a level file changes both the page and a running game, and a mistake in it shows over them. `/art.html` shows every character
   and thing close up
 - `npm test`: unit tests
-- `npm run build`, then `npm run smoke`: opens the finished build in Chrome at phone and desktop size, and offline
+- `npm run build`, then `npm run smoke`: opens the finished build in Chrome at phone and desktop size, offline, and with a new
+  version coming out during a run. `BROWSER_CHANNEL=msedge` before it uses Edge
 - `npm run bots`: players made of code play every level and report wins and crew sizes (about five minutes). `npm run bots -- 3 7` does two
 - `npm run economy`: whole careers from an empty save: runs for each level, with and without buying, and after which run each upgrade
   comes (about three minutes)
@@ -48,6 +52,7 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   On a phone: tap the version in the menu, then the frame rate, then "Stress test". Any level can be picked there too
 - `npm run preview`: serves the finished build at http://localhost:4173/Gatecrasher/
 - `npm run icons`: draws the app icons again from `public/favicon.svg`
+- `npm run pictures`: takes the pictures in `public/pictures/` again, for links, shops and the README. They are not in the offline copy
 
 ## Layout
 
@@ -72,9 +77,11 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   party or the endless one, `src/words.ts` everything there is to read,
   `src/quality.ts` draws less on slow devices, `src/input/steering.ts` drag and keys, `src/ui/` title, `home.ts` with the map
   (`trail.ts`), the upgrades and the crew, menu, the words over the run, `result.ts` and the stress test's report, `src/platform/` offline
-  copy, saved things, `progress.ts` the save in the browser, copies of it as files, sharing, settings, vibration and keeping the screen on
+  copy, saved things, `progress.ts` the save in the browser, copies of it as files, sharing, settings, vibration, keeping the screen on,
+  the back button, installing, and the list of what has gone wrong
 - `tools/`: `bots.ts` the players made of code, `botRuns.ts` many runs at once, `botReport.ts` the report, `careers.ts` bots that play from an
   empty save on, `economyReport.ts` that report, `usual.ts` what people have
   bought by a level, `pool.ts` work spread over the processors, `levels.ts` reads and checks
-  levels, `levelPage.ts` and `artPage.ts` the pages for looking at levels and shapes, `bench.ts`. `pwa/`: the service worker and the build step that fills it in
+  levels, `levelPage.ts` and `artPage.ts` the pages for looking at levels and shapes, `bench.ts`,
+  `icons.ts` and `pictures.ts`. `pwa/`: the service worker and the build step that fills it in
 - Raise `version` in `package.json` with each milestone; the debug numbers show it
