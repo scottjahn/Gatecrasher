@@ -8,6 +8,12 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   fullyParallel: true,
   workers: process.env.CI ? 2 : 4,
+  // GitHub's machines draw without a graphics card and take several times as long, above all to make the music.
+  timeout: process.env.CI ? 120_000 : 30_000,
+  expect: { timeout: process.env.CI ? 20_000 : 5000 },
+  retries: process.env.CI ? 1 : 0,
+  // Names a test that failed on the page of the run, where it can be read without signing in.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}/Gatecrasher/`,
     channel: process.env.BROWSER_CHANNEL ?? 'chrome',

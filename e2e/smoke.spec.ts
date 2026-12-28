@@ -280,7 +280,7 @@ test('pauses, remembers what is switched off, and makes sound after the first ta
   await page.goto('./');
   await pastTheTitle(page);
   // All five layers of the music, in one go.
-  await expect.poll(async () => (await heard()).looped, { timeout: 20_000 }).toBe(5);
+  await expect.poll(async () => (await heard()).looped, { timeout: process.env.CI ? 80_000 : 20_000 }).toBe(5);
   expect((await heard()).states).toEqual(['running']);
   await page.keyboard.press('ArrowLeft');
   await expect.poll(async () => (await heard()).played).toBeGreaterThan(5);
