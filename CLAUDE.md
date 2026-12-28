@@ -14,7 +14,8 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
 - **Drawing never changes the world.** `src/render/` reads the state it is given, and learns what happened from the first `happened` of `world.events`.
 - **The game shares its address, and so its storage, with Scott's other games.** Offline copies start with
   `gatecrasher-` and saved data with `gatecrasher.`. Never clear anything else. The manifest `id` stays `/Gatecrasher/`.
-- **Asset paths are relative,** because the game is served from `/Gatecrasher/`.
+- **Asset paths are relative,** because the game is served from `/Gatecrasher/`. Only the finished page names its manifest by its whole path
+  (`pwa/manifestLink.ts`), or PWABuilder misses it when the address is typed without the slash at the end.
 - **Updates never take over by themselves,** which could end a run.
 - **A run makes nothing new while it is under way.** Shots, guards and events are used again, and lists only trade places. Hand
   fractions over inside a kept object, not as arguments, in code that runs for every shot. `npm run bench` shows what a step costs.

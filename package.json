@@ -1,7 +1,7 @@
 {
   "name": "gatecrasher",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Gatecrasher - a gate-running crowd shooter about getting into parties uninvited",
   "type": "module",
   "scripts": {

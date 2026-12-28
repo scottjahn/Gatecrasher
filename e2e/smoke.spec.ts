@@ -34,6 +34,17 @@ async function onDevice(page: Page): Promise<void> {
   });
 }
 
+test('the manifest is found from the address without its last slash too', async ({ page, request, baseURL }) => {
+  await page.goto('./');
+  const link = await page.locator('link[rel=manifest]').getAttribute('href');
+  // As PWABuilder does it, which makes the Android app.
+  for (const typed of [baseURL!, baseURL!.replace(/\/$/, '')]) {
+    const answer = await request.get(new URL(link!, typed).href);
+    expect(answer.headers()['content-type']).toContain('manifest+json');
+    expect(await answer.json()).toMatchObject({ id: '/Gatecrasher/', display: 'fullscreen' });
+  }
+});
+
 test('the crew follows a drag', async ({ page }) => {
   await page.goto('./');
   await pastTheTitle(page);

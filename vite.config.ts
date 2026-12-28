@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import manifest from './package.json' with { type: 'json' };
+import { manifestLink } from './pwa/manifestLink.ts';
 import { offlineCopy } from './pwa/offlineCopy.ts';
 import { levelCheck } from './tools/levels.ts';
 
@@ -9,7 +10,7 @@ const build = `${manifest.version} ${process.env.GITHUB_SHA?.slice(0, 7) ?? 'loc
 export default defineConfig({
   // Relative asset paths, so the build works under GitHub Pages' /Gatecrasher/ or in any other folder.
   base: './',
-  plugins: [levelCheck(), offlineCopy()],
+  plugins: [levelCheck(), manifestLink(), offlineCopy()],
   define: { __BUILD__: JSON.stringify(build) },
   build: { chunkSizeWarningLimit: 800 },
   // The machines at GitHub are slow, and the bots keep all their processors busy.
