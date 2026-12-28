@@ -147,6 +147,20 @@ test('a link opens a spot in a level, and any level can be picked for testing', 
   expect(problems).toEqual([]);
 });
 
+test('every world has its own boss at the door', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(String(error)));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  for (const [level, boss] of [[10, 'Head of Security'], [20, 'The DJ'], [30, 'The Captain'], [40, 'The Host']] as const) {
+    // Further than there is, so the crew starts right in front of him.
+    await page.goto(`./#level=${level}&from=9999&crew=90&weapon=cake`);
+    await expect(page.getByRole('heading', { name: `${level}. ` })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('.progress')).toContainText(boss);
+  }
+  expect(problems).toEqual([]);
+});
+
 test('a win brings stars and coins, and opens the next level for good', async ({ page, isMobile }) => {
   // It is the same on every screen, and takes a while.
   test.skip(!isMobile);
@@ -179,7 +193,7 @@ test('a win brings stars and coins, and opens the next level for good', async ({
   await expect(page.getByRole('button', { name: '1. The driveway, 3 of 3 stars' })).toBeEnabled();
   await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
   await expect(page.getByRole('button', { name: '3. Pop!, locked' })).toBeDisabled();
-  await expect(page.getByLabel('3 of 30 stars', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('3 of 120 stars', { exact: true })).toBeVisible();
   expect(Number((await page.getByLabel(/^\d+ coins$/).textContent())!)).toBeGreaterThan(40);
 });
 
@@ -209,14 +223,14 @@ test('coins buy upgrades, stars bring leaders, and there is a party every day', 
   await pastTheTitle(page);
   await expect(page.getByLabel('20 coins', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Today’s party' }).click();
-  const party = (await page.getByRole('heading', { name: /^The / }).textContent())!;
+  const party = (await page.locator('.choice').getByRole('heading').textContent())!;
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.getByRole('heading', { name: party })).toBeVisible();
   // Nobody brings anything to that one: 12 for everyone.
   await expect(page.getByText('12', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Pause and settings' }).click();
-  await page.getByRole('button', { name: 'Leave for the map' }).click();
+  await page.getByRole('button', { name: 'To the map' }).click();
   await page.getByRole('button', { name: 'Endless party' }).click();
   await page.getByRole('button', { name: 'Play' }).click();
   // 12, and the one that was bought.
@@ -293,9 +307,9 @@ test('pauses, remembers what is switched off, and makes sound after the first ta
   await page.waitForTimeout(400);
   expect(await bar.getAttribute('style')).toBe(place);
 
-  const sounds = menu.getByRole('button', { name: 'Sounds' });
-  await sounds.click();
-  await expect(sounds).toHaveAttribute('aria-pressed', 'false');
+  const sounds = menu.getByRole('slider', { name: 'Sounds' });
+  await sounds.fill('0');
+  await expect(sounds).toHaveAttribute('aria-valuetext', '0%');
   await menu.getByRole('button', { name: 'Go on' }).click();
   await expect(page.getByText('Drag to go on')).toBeVisible();
   const { played } = await heard();
@@ -307,6 +321,6 @@ test('pauses, remembers what is switched off, and makes sound after the first ta
   await pastTheTitle(page);
   await page.getByRole('button', { name: 'Pause and settings' }).click();
   await expect(menu).toContainText('Settings');
-  await expect(sounds).toHaveAttribute('aria-pressed', 'false');
+  await expect(sounds).toHaveValue('0');
   expect(problems).toEqual([]);
 });

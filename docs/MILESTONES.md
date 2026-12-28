@@ -25,7 +25,8 @@ You steer a crew of uninvited misfits up the driveway of a party they weren't in
 | Hordes | Bouncer (basic), runner on roller skates (fast), doorman with a serving tray (shield), piñata (explodes), photographer (flash from range) |
 | Gates | Guest-list arches, with the number on the banner |
 | Hazards | Rolling speakers, champagne towers, sprinklers |
-| Worlds and bosses | Backyard barbecue (Angry Dad), nightclub (Head of Security), yacht (the Captain), mansion gala (the Host) |
+| Worlds and bosses | Backyard barbecue (Angry Dad, then the Head of Security), nightclub (the DJ), yacht (the Captain), mansion gala (the Host) |
+| New in each world | Nightclub: spotlights in which the crew throws faster. Yacht: wind that carries the shots. Mansion: guests in masks, who join a crew that does not hit them |
 
 ## Technical approach
 
@@ -166,13 +167,16 @@ With nothing to sell, upgrades are paced purely for fun: no timers, no energy, n
 
 ### M6: Full content and balance
 
-- [ ] Four worlds of ten levels, each adding one new mechanic and its own boss
-- [ ] Difficulty curve tuned from bot reports, then checked by people
-- [ ] Settings: volume, haptics, reduced motion, drag sensitivity
-- [ ] Gates readable by shape and symbol as well as colour
-- [ ] All text in one file
+- [x] Four worlds of ten levels, each adding one new mechanic and its own boss
+- [x] Difficulty curve tuned from bot reports
+- [ ] Difficulty curve checked by people
+- [x] Settings: volume, haptics, reduced motion, drag sensitivity
+- [x] Gates readable by shape and symbol as well as colour
+- [x] All text in one file (`src/words.ts`; names and tips of levels are in the level files)
 
-**Exit:** content freeze. Every level is beatable with the upgrades a normal player would have, with no difficulty spikes in playtests.
+**Exit:** content freeze. Every level is beatable with the upgrades a normal player would have, with no difficulty spikes in playtests. The first half is checked by `tests/played.test.ts`; the playtests are still to come.
+
+The Head of Security was to be the boss of the nightclub, but he already guards the door of level 10. The DJ took his place.
 
 ### M7: Web launch
 

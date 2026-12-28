@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Say cheese",
+  "world": "backyard",
   "tip": "A question mark can be good or bad. Shoot it to see.",
   "stars": [120, 210],
   "crew": 12,

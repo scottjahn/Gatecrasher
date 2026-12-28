@@ -2,6 +2,7 @@
 import { moveBoss } from './boss.ts';
 import { receive, steer } from './crew.ts';
 import { moveGuards, wakeGuards } from './guards.ts';
+import { moveLights } from './lights.ts';
 import { BOSS_STOP, MARCH_SPEED, STEP } from './rules.ts';
 import { moveShots, setOff, throwShots } from './shots.ts';
 import { tell, turnOf, type World } from './state.ts';
@@ -29,6 +30,8 @@ export function step(world: World, steering: Steering): void {
   slideGates(world);
   if (world.phase === 'marching') march(world);
   wakeGuards(world);
+  moveLights(world);
+  blow(world);
   throwShots(world);
   moveShots(world);
   setOff(world);
@@ -50,6 +53,10 @@ function slideGates({ gates, nextGate, walked, tick }: World): void {
     const gate = gates[i];
     if (gate.seconds > 0) gate.x = gate.middle + gate.reach * Math.sin(turnOf(gate, tick * STEP) * Math.PI * 2);
   }
+}
+
+function blow({ wind, tick }: World): void {
+  if (wind.seconds > 0) wind.now = wind.reach * Math.sin(turnOf(wind, tick * STEP) * Math.PI * 2);
 }
 
 function march(world: World): void {

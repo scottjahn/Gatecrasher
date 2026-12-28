@@ -1,9 +1,21 @@
-/** The evening light, the same in the game and on the art page. */
+/** The light on everything: one sun, and a sky that fills the shade. Each world has its own. */
 import { DirectionalLight, HemisphereLight, type Scene } from 'three';
+import { backyard } from '../art/backyard.ts';
+import type { Place } from '../art/scenery.ts';
 
-/** One warm sun, low and from the left behind the crew, and a violet sky that fills the shade. */
-export function sunset(scene: Scene): void {
-  const sun = new DirectionalLight(0xffd0a0, 2.5);
-  sun.position.set(-7, 10, 9);
-  scene.add(new HemisphereLight(0xe6d4ff, 0xa06a86, 1.9), sun);
+/** Lights the scene as in the backyard, and returns what lights it as somewhere else. */
+export function daylight(scene: Scene): (place: Place) => void {
+  const sun = new DirectionalLight();
+  const shade = new HemisphereLight();
+  scene.add(shade, sun);
+  const as = ({ sun: { color, strength, from }, shade: { above, below, strength: fill } }: Place) => {
+    sun.color.setHex(color);
+    sun.intensity = strength;
+    sun.position.set(...from);
+    shade.color.setHex(above);
+    shade.groundColor.setHex(below);
+    shade.intensity = fill;
+  };
+  as(backyard);
+  return as;
 }

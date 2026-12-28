@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { leaderLine, upgradeLine } from '../src/names.ts';
+import { leaderLine, upgradeLine } from '../src/words.ts';
 import { dayOf, seedOf } from '../src/progress/day.ts';
 import { LEADER_NAMES, LEADERS } from '../src/progress/leaders.ts';
 import { settle, starsFor, type Outcome } from '../src/progress/rewards.ts';

@@ -20,7 +20,20 @@ texture, a small detail or a face you could take seriously.
 | Not known yet | Violet | |
 | Scenery | Muted, never as bright as the crew and never crimson or mint on the lane | It must not be mistaken for something that matters |
 
-The meaning of a colour is always said a second way too: a sign, a shape or a word.
+The meaning of a colour is always said a second way too: a sign, a shape or a word. Good gates carry an arrow that points up. Bad ones
+carry an arrow that points down, and have the stripes of a barrier.
+
+## Four places
+
+| World | Light | Lane | Beside it |
+|---|---|---|---|
+| Backyard | Sunset, pink into violet | Mauve paving | Lawns, trees, a barbecue |
+| Nightclub | Night, violet, with coloured signs | Purple street | Shop fronts, taxis, a queue |
+| Yacht | Bright day over blue water | Brown planks | Jetties, boats, sails |
+| Mansion | Moonlight, blue and green | Pale stone | Clipped trees, statues, lamps |
+
+Each has its own sky, and the haze has the colour of its lowest part. The crew, security and gates are the same everywhere, so the lane
+stays muted enough for all of them. Beams of light are added to what is behind them and never hide it.
 
 ## Proportions
 
@@ -44,7 +57,7 @@ The meaning of a colour is always said a second way too: a sign, a shape or a wo
 - Things **pop**: they overshoot a little and settle within a third of a second.
 - Nobody dies. Security bursts into confetti, and lost crew members are thrown off the lane, head over heels.
 - Everything that hurts is shown before it lands. Nothing large flashes more than twice a second.
-- Shaking is short, and off for people whose device asks for less motion.
+- Shaking is short, and off for people who want less motion, in the settings or on their device.
 
 ## Sound
 

@@ -1,0 +1,42 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "The headliner",
+  "world": "club",
+  "tip": "The DJ hits every other strip. Step to the next one!",
+  "stars": [65, 115],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 5, "cost": 19 }, { "kind": "add", "value": 3, "cost": 9 }] },
+    { "at": 98, "gates": [{ "kind": "weapon", "weapon": "cake" }, { "kind": "add", "value": 9, "cost": 20 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 10, "cost": 21 }, { "kind": "times", "value": 1, "cost": 418 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 22, "cost": 23 }, { "kind": "add", "value": -41, "cost": 16 }] },
+    { "at": 266, "gates": [{ "kind": "rate", "value": 10, "cost": 8 }, { "kind": "add", "value": 32, "cost": 23, "rise": 2 }] },
+    { "at": 322, "gates": [{ "kind": "times", "value": 0, "cost": 383 }, { "kind": "add", "value": -154, "cost": 12, "rise": 3 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 22, "health": 4.5, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 34, "health": 6, "x": -1.4, "width": 4.8 },
+    { "at": 130, "kind": "pinata", "guards": 3, "health": 9, "x": 0, "width": 3.4 },
+    { "at": 183, "kind": "bouncer", "guards": 39, "health": 8, "x": 1.4, "width": 4.8 },
+    { "at": 239, "kind": "bouncer", "guards": 74, "health": 11, "x": 1.4, "width": 4.8 },
+    { "at": 295, "kind": "bouncer", "guards": 50, "health": 11, "x": -2.4, "width": 1.8 },
+    { "at": 295, "kind": "bouncer", "guards": 50, "health": 11, "x": 2.4, "width": 1.8 },
+    { "at": 303, "kind": "runner", "guards": 33, "health": 10, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 18, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 56, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.8 },
+    { "at": 112, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 168, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.4 },
+    { "at": 224, "kind": "sprinkler", "x": -2.3, "seconds": 3.2 },
+    { "at": 232, "kind": "tower", "x": 1.6, "health": 324 },
+    { "at": 336, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.2 }
+  ],
+  "lights": [
+    { "at": 48, "long": 46, "x": 0, "reach": 2.2, "seconds": 9 },
+    { "at": 104, "long": 46, "x": -1.6, "reach": 1, "seconds": 9 },
+    { "at": 160, "long": 46, "x": 1.6, "reach": 1, "seconds": 9 },
+    { "at": 272, "long": 46, "x": 0, "reach": 2.6, "seconds": 9 }
+  ],
+  "boss": { "kind": "dj", "at": 408, "health": 8300 }
+}

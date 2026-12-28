@@ -1,11 +1,12 @@
 /** The level page of the dev server, at /levels.html: every level seen from above, and how a run through it goes. */
-import { BOSS_NAMES, WEAPON_WORDS } from '../src/names.ts';
+import { BOSS_NAMES, WEAPON_WORDS, WORLD_NAMES } from '../src/words.ts';
 import { FILES, LEVELS, onLevelChange } from '../src/levels.ts';
 import { gateLabel, gateMood } from '../src/sim/gates.ts';
 import type { Level } from '../src/sim/level.ts';
-import { BOSS_STOP, type GuardKind, GUARDS, LANE_WIDTH, STEPS_PER_SECOND, TOWER_FALLS, TOWER_HALF_WIDTH, type WeaponName } from '../src/sim/rules.ts';
+import { BOSS_STOP, type GuardKind, GUARDS, LANE_WIDTH, LIGHT_HALF_WIDTH, STEPS_PER_SECOND, TOWER_FALLS, TOWER_HALF_WIDTH, type WeaponName } from '../src/sim/rules.ts';
 import { isOver, newWorld, step, type ThingKind, type World } from '../src/sim/world.ts';
 import { casual, greedy, play } from './bots.ts';
+import { usualPerks } from './usual.ts';
 
 /** Pixels for a metre along the lane and across it, and the height of the curve of the crew. */
 const ALONG = 3.4;
@@ -16,7 +17,7 @@ const TOP = 16;
 const SEED = 1;
 const CASUAL_RUNS = 40;
 
-const GUARD_COLORS: Record<GuardKind, string> = { bouncer: '#a99fc4', runner: '#ff4d6a', doorman: '#b06bff', pinata: '#ff9d2e', photographer: '#ffe9a8' };
+const GUARD_COLORS: Record<GuardKind, string> = { bouncer: '#a99fc4', runner: '#ff4d6a', doorman: '#b06bff', pinata: '#ff9d2e', photographer: '#ffe9a8', guest: '#7dffde' };
 const THING_COLORS: Record<ThingKind, string> = { speaker: '#ff5d8f', tower: '#ffe08a', sprinkler: '#5fb8ff', crate: '#c98a4b' };
 const MOODS = { good: '#12a594', bad: '#d6336c', nothing: '#6b6880', weapon: '#e08a00' };
 
@@ -28,8 +29,8 @@ interface Stop {
 }
 
 /** What a greedy player does, with the weapon at each spot, so that a run can start from there. */
-function runThrough(level: Level): { stops: Stop[]; won: boolean } {
-  const world = newWorld(level, SEED);
+function runThrough(level: Level, number: number): { stops: Stop[]; won: boolean } {
+  const world = newWorld(level, SEED, usualPerks(number));
   const player = greedy();
   const stops: Stop[] = [];
   while (!isOver(world) && world.tick < STEPS_PER_SECOND * 300) {
@@ -66,6 +67,10 @@ function draw(canvas: HTMLCanvasElement, level: Level, world: World, stops: Stop
   pen.fillRect(0, TOP, width, LANE);
   for (let at = 0; at < level.boss.at; at += 50) write(String(at), at + 5, 11, '#b7aad6');
 
+  for (const { at, until, middle, reach } of world.lights) {
+    pen.fillStyle = 'rgb(255 233 160 / 0.16)';
+    pen.fillRect(at * ALONG, across(middle - reach - LIGHT_HALF_WIDTH), (until - at) * ALONG, (reach + LIGHT_HALF_WIDTH) * 2 * ACROSS);
+  }
   for (const { kind, at, x, reach, middle, radius } of world.things) {
     if (kind === 'speaker') {
       pen.strokeStyle = THING_COLORS.speaker;
@@ -120,20 +125,20 @@ const list = document.querySelector<HTMLElement>('#levels')!;
 const shown: string[] = [];
 
 /** Has an ordinary player play a level many times, a run at a time so that the page stays quick. */
-async function countWins(level: Level, answer: HTMLElement): Promise<void> {
+async function countWins(level: Level, number: number, answer: HTMLElement): Promise<void> {
   answer.textContent = 'An ordinary player wins …';
   let wins = 0;
   for (let seed = 0; seed < CASUAL_RUNS; seed++) {
     await new Promise((later) => setTimeout(later));
     // The level has been changed in the meantime.
     if (!answer.isConnected) return;
-    if (play(level, seed, casual(seed)).won) wins += 1;
+    if (play(level, seed, casual(seed), usualPerks(number)).won) wins += 1;
   }
   answer.textContent = `An ordinary player wins ${Math.round((100 * wins) / CASUAL_RUNS)}%.`;
 }
 
 function card(level: Level, i: number): HTMLElement {
-  const { stops, won } = runThrough(level);
+  const { stops, won } = runThrough(level, i + 1);
   const article = document.createElement('article');
   const head = document.createElement('div');
   head.className = 'head';
@@ -142,10 +147,10 @@ function card(level: Level, i: number): HTMLElement {
   const file = document.createElement('code');
   file.textContent = FILES[i];
   const facts = document.createElement('span');
-  const guards = level.hordes.reduce((sum, horde) => sum + horde.guards, 0);
-  facts.textContent = `${guards} guards, then ${BOSS_NAMES[level.boss.kind]}.${won ? '' : ' A greedy player loses.'}`;
+  const guards = level.hordes.reduce((sum, { kind, guards: many }) => sum + (kind === 'guest' ? 0 : many), 0);
+  facts.textContent = `${WORLD_NAMES[level.world]}${level.wind ? `, wind ${level.wind.reach}` : ''}: ${guards} guards, then ${BOSS_NAMES[level.boss.kind]}.${won ? '' : ' A greedy player loses.'}`;
   const odds = document.createElement('span');
-  void countWins(level, odds);
+  void countWins(level, i + 1, odds);
   const link = document.createElement('a');
   link.href = `./#level=${i + 1}`;
   link.target = 'gatecrasher';

@@ -1,0 +1,40 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Masked ball",
+  "world": "mansion",
+  "tip": "More friends than guards tonight. Choose your steps.",
+  "stars": [125, 210],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 4, "cost": 17 }, { "kind": "add", "value": -8, "cost": 12 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 11, "cost": 26 }, { "kind": "weapon", "weapon": "popper" }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 11, "cost": 26 }, { "kind": "add", "value": -32, "cost": 18 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 18, "cost": 26, "rise": 2 }, { "kind": "rate", "value": 10, "cost": 8 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 79, "hidden": 198 }, { "kind": "add", "value": -63, "hidden": 198 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -71, "cost": 18, "rise": 4 }, { "kind": "times", "value": 1, "cost": 554 }] },
+    { "at": 378, "gates": [{ "kind": "add", "value": -221, "cost": 14, "rise": 4 }, { "kind": "times", "value": 0, "cost": 436 }] }
+  ],
+  "hordes": [
+    { "at": 68, "kind": "guest", "guards": 6, "health": 4.5, "x": -2, "width": 2.8 },
+    { "at": 71, "kind": "bouncer", "guards": 26, "health": 13, "x": 2, "width": 2.8 },
+    { "at": 124, "kind": "guest", "guards": 13, "health": 9, "x": 2.4, "width": 1.8 },
+    { "at": 127, "kind": "bouncer", "guards": 52, "health": 21, "x": -1.4, "width": 4.8 },
+    { "at": 180, "kind": "guest", "guards": 11, "health": 9, "x": -2.4, "width": 1.8 },
+    { "at": 180, "kind": "guest", "guards": 11, "health": 9, "x": 2.4, "width": 1.8 },
+    { "at": 187, "kind": "bouncer", "guards": 52, "health": 24, "x": 0, "width": 3.4 },
+    { "at": 236, "kind": "guest", "guards": 13, "health": 15, "x": 2, "width": 2.8, "strong": 2 },
+    { "at": 239, "kind": "bouncer", "guards": 83, "health": 28, "x": -2, "width": 2.8 },
+    { "at": 289, "kind": "guest", "guards": 10, "health": 24, "x": -2.4, "width": 1.8, "strong": 3 },
+    { "at": 300, "kind": "bouncer", "guards": 130, "health": 37, "x": 0, "width": 6.8 },
+    { "at": 348, "kind": "guest", "guards": 12, "health": 35, "x": -2, "width": 2.8, "strong": 5 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 47, "x": 2, "width": 2.8 },
+    { "at": 359, "kind": "runner", "guards": 70, "health": 33, "x": 0, "width": 3.4 },
+    { "at": 404, "kind": "guest", "guards": 12, "health": 39, "x": 2, "width": 2.8, "strong": 5 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 77, "x": -2, "width": 2.8 }
+  ],
+  "lights": [
+    { "at": 48, "long": 46, "x": 1.8, "reach": 0.6, "seconds": 8 },
+    { "at": 216, "long": 46, "x": -1.8, "reach": 0.6, "seconds": 8 }
+  ],
+  "boss": { "kind": "host", "at": 464, "health": 31200 }
+}

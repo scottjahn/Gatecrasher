@@ -1,5 +1,5 @@
 /** Parties laid out by chance: one for each day, which is the same for everyone, and one that never ends. */
-import type { GateRow, GateSpec, Level } from './level.ts';
+import { type GateRow, type GateSpec, type Level, WORLDS } from './level.ts';
 import { next, type Rng } from './rng.ts';
 import { BOSS_STOP, type GuardKind, LANE_WIDTH, MOST_CREW, type WeaponName } from './rules.ts';
 
@@ -84,6 +84,7 @@ function addSection(level: Level, rng: Rng, at: number, crew: number, hits: numb
       pinata: [Math.min(7, 1 + many * 0.05), 0.08, 3],
       photographer: [Math.min(3, 1 + many * 0.02), 0.05, 7],
       bouncer: [1, 0, 0],
+      guest: [1, 0, 0],
     }[special];
     const guardsThere = whole(count);
     level.hordes.push({ at: guards + away, kind: special, guards: guardsThere, health: health((hits * share) / guardsThere), x: special === 'doorman' ? place : 0, width: special === 'doorman' ? 4 : 5, ...(strong > 1 && { strong }) });
@@ -98,7 +99,8 @@ function addSection(level: Level, rng: Rng, at: number, crew: number, hits: numb
   else if (hazard === 'crate') level.crates.push({ at: there + 3, x: side * 2.4, health: whole(crew * 3.4), gives: { kind: 'add', value: whole(crew * 0.4 * gain, 3) } });
 }
 
-const nothing = (name: string, crew: number): Level => ({ name, crew, rows: [], hordes: [], hazards: [], crates: [], boss: { kind: 'dad', at: 0, health: 1 } });
+/** Every seed has its own place too. Only the look of it depends on that. */
+const nothing = (name: string, crew: number, seed: number): Level => ({ name, world: WORLDS[(seed >>> 0) % WORLDS.length], crew, rows: [], hordes: [], hazards: [], crates: [], lights: [], boss: { kind: 'dad', at: 0, health: 1 } });
 
 function sortByPlace(level: Level): Level {
   for (const list of [level.hordes, level.hazards, level.crates]) list.sort((a, b) => a.at - b.at);
@@ -119,7 +121,7 @@ const DAILY_BOSS = 72;
 /** The party for a day. The same seed always gives the same one. */
 export function dailyLevel(seed: number): Level {
   const rng: Rng = { state: seed };
-  const level = nothing(`The ${pick(rng, KINDS)} ${pick(rng, OCCASIONS)}`, DAILY_CREW);
+  const level = nothing(`The ${pick(rng, KINDS)} ${pick(rng, OCCASIONS)}`, DAILY_CREW, seed);
   // Every day has a taste of its own: one weapon, two kinds of guests to avoid, and one or two hazards.
   const taste = <T>(all: readonly T[], many: number): T[] => {
     const deck: T[] = [];
@@ -156,7 +158,7 @@ const ENDLESS_SECTIONS = 64;
 /** The party that never ends. It gets harder until the crew is thrown out. */
 export function endlessLevel(seed: number): Level {
   const rng: Rng = { state: seed };
-  const level = { ...nothing('Endless party', ENDLESS_CREW), endless: true };
+  const level = { ...nothing('Endless party', ENDLESS_CREW, seed), endless: true };
   const decks = { rows: [] as RowKind[], specials: [] as GuardKind[], hazards: [] as Hazard[] };
   let crew = ENDLESS_CREW;
   for (let i = 0; i < ENDLESS_SECTIONS; i++) {

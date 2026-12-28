@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Champagne reception",
+  "world": "backyard",
   "tip": "Shoot down a tower and it falls on whoever is behind it.",
   "stars": [80, 130],
   "crew": 12,

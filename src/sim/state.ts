@@ -80,6 +80,13 @@ export interface Thing extends Turning {
   prize: Prize | null;
 }
 
+/** A spotlight. It goes along with the crew from `at` until `until`. */
+export interface Light extends Turning {
+  x: number;
+  at: number;
+  until: number;
+}
+
 /** A strip of ground a boss is about to hit. */
 export interface Strip {
   x: number;
@@ -128,6 +135,9 @@ export interface RunEvent {
   type:
     | 'hit'
     | 'guardOut'
+    | 'joined'
+    | 'offended'
+    | 'lit'
     | 'bump'
     | 'gateRaised'
     | 'gateOpened'
@@ -160,8 +170,8 @@ export interface World {
   perks: Perks;
   /** Metres the crew has come up the lane. */
   walked: number;
-  /** `rate` is how fast it throws, with 1 as usual, and `dazzled` how many seconds it cannot. */
-  crew: { x: number; count: number; weapon: WeaponName; rate: number; dazzled: number };
+  /** `rate` is how fast it throws, with 1 as usual, and `dazzled` how many seconds it cannot. `lit` is whether it is in a spotlight. */
+  crew: { x: number; count: number; weapon: WeaponName; rate: number; dazzled: number; lit: boolean };
   /** Throws owed, as a fraction of one, whose turn it is, and how many throw one by one. */
   throwing: { due: number; next: number; most: number };
   /** Only the first `flying` are in the air. */
@@ -180,6 +190,11 @@ export interface World {
   /** In order along the lane. Those before `nextThing` are well behind the crew. */
   things: Thing[];
   nextThing: number;
+  /** In order along the lane. Those before `nextLight` are out. */
+  lights: Light[];
+  nextLight: number;
+  /** `now` is how fast it blows to the right, in metres a second. */
+  wind: Turning & { now: number };
   boss: Boss;
   /** Only the first `lit` are about to go off. */
   blasts: Blast[];

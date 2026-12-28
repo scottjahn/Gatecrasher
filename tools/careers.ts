@@ -27,6 +27,8 @@ export interface Career {
 export interface CareerJob {
   player: PlayerName;
   seed: number;
+  /** How many levels to play, if not all. */
+  upTo?: number;
   /** Whether to go on until everything is bought. */
   toTheEnd?: boolean;
   /** Buys nothing, to see what upgrades are worth. */
@@ -37,8 +39,8 @@ export interface CareerJob {
 const MOST_TRIES = 40;
 const MOST_RUNS = 400;
 
-function live({ player, seed, toTheEnd, thrifty }: CareerJob): Career {
-  const levels = readLevels();
+function live({ player, seed, upTo, toTheEnd, thrifty }: CareerJob): Career {
+  const levels = readLevels().slice(0, upTo);
   const ids = levelIds();
   const save = newSave();
   const career: Career = { tries: [], stars: [], runs: 0, minutes: 0, bought: [], upgrades: 0, allStars: 0 };

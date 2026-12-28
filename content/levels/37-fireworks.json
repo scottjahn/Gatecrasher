@@ -1,0 +1,39 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Fireworks",
+  "world": "mansion",
+  "tip": "Light the fuse. Stand well back.",
+  "stars": [170, 275],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 6, "cost": 17 }, { "kind": "weapon", "weapon": "cake" }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 8, "cost": 20 }, { "kind": "add", "value": -15, "cost": 14 }] },
+    { "at": 154, "gates": [{ "kind": "times", "value": 1, "cost": 554 }, { "kind": "add", "value": 18, "cost": 26 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 33, "cost": 26, "rise": 2 }, { "kind": "weapon", "weapon": "laser", "lock": 356 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 48, "cost": 26, "rise": 3 }, { "kind": "add", "value": -137, "cost": 18, "rise": 3 }] },
+    { "at": 322, "gates": [{ "kind": "times", "value": 2, "lock": 554 }, { "kind": "add", "value": 70, "cost": 26, "rise": 4 }] },
+    { "at": 378, "gates": [{ "kind": "times", "value": 0, "cost": 436 }, { "kind": "add", "value": -208, "cost": 14, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 26, "health": 12, "x": 0, "width": 3.4 },
+    { "at": 74, "kind": "pinata", "guards": 2, "health": 21, "x": 0, "width": 3.4 },
+    { "at": 124, "kind": "guest", "guards": 6, "health": 6, "x": 2.4, "width": 1.8 },
+    { "at": 127, "kind": "bouncer", "guards": 33, "health": 17, "x": -2, "width": 2.8 },
+    { "at": 130, "kind": "pinata", "guards": 3, "health": 23, "x": -2, "width": 2.8 },
+    { "at": 183, "kind": "bouncer", "guards": 62, "health": 23, "x": 0, "width": 6.8 },
+    { "at": 186, "kind": "pinata", "guards": 6, "health": 33, "x": 0, "width": 6.8 },
+    { "at": 239, "kind": "bouncer", "guards": 61, "health": 24, "x": -2.4, "width": 1.8 },
+    { "at": 239, "kind": "bouncer", "guards": 61, "health": 24, "x": 2.4, "width": 1.8 },
+    { "at": 242, "kind": "pinata", "guards": 6, "health": 44, "x": 0, "width": 6.8 },
+    { "at": 295, "kind": "bouncer", "guards": 109, "health": 27, "x": 0, "width": 3.4 },
+    { "at": 298, "kind": "pinata", "guards": 8, "health": 68, "x": 0, "width": 6.8 },
+    { "at": 303, "kind": "runner", "guards": 68, "health": 27, "x": 0, "width": 6.8 },
+    { "at": 348, "kind": "guest", "guards": 11, "health": 39, "x": -2, "width": 2.8, "strong": 5 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 58, "x": 2, "width": 2.8 },
+    { "at": 354, "kind": "pinata", "guards": 8, "health": 114, "x": 2, "width": 2.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 70, "x": 0, "width": 6.8 },
+    { "at": 410, "kind": "pinata", "guards": 8, "health": 165, "x": 0, "width": 6.8 }
+  ],
+  "wind": { "reach": 2.6, "seconds": 12 },
+  "boss": { "kind": "captain", "at": 464, "health": 28300, "calls": { "guards": 12, "health": 52 } }
+}

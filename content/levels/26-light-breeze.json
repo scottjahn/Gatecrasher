@@ -1,0 +1,38 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Light breeze",
+  "world": "yacht",
+  "tip": "Lasers do not care about the wind.",
+  "stars": [100, 210],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 6, "cost": 20 }, { "kind": "add", "value": 3, "cost": 10 }] },
+    { "at": 98, "gates": [{ "kind": "weapon", "weapon": "laser", "lock": 260 }, { "kind": "add", "value": 14, "cost": 25 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": -32, "cost": 17 }, { "kind": "add", "value": 17, "cost": 25 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 29, "cost": 25, "rise": 2 }, { "kind": "times", "value": 1, "cost": 521 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 60, "cost": 25, "rise": 4 }, { "kind": "add", "value": -151, "cost": 17, "rise": 4 }] },
+    { "at": 322, "gates": [{ "kind": "times", "value": 0, "cost": 409 }, { "kind": "add", "value": -221, "cost": 13, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 21, "health": 5, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 27, "health": 8, "x": -2.4, "width": 1.8 },
+    { "at": 127, "kind": "bouncer", "guards": 27, "health": 8, "x": 2.4, "width": 1.8 },
+    { "at": 183, "kind": "bouncer", "guards": 41, "health": 9, "x": -2, "width": 2.8 },
+    { "at": 183, "kind": "bouncer", "guards": 31, "health": 9, "x": 2.4, "width": 1.8 },
+    { "at": 237, "kind": "doorman", "guards": 8, "health": 18, "x": 0, "width": 3.4 },
+    { "at": 239, "kind": "bouncer", "guards": 96, "health": 12, "x": 0, "width": 3.4 },
+    { "at": 295, "kind": "bouncer", "guards": 83, "health": 12, "x": -2.4, "width": 1.8 },
+    { "at": 295, "kind": "bouncer", "guards": 83, "health": 12, "x": 2.4, "width": 1.8 },
+    { "at": 303, "kind": "runner", "guards": 64, "health": 12, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 29, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 280, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.4 }
+  ],
+  "lights": [
+    { "at": 160, "long": 46, "x": -1.8, "reach": 0.8, "seconds": 8 },
+    { "at": 328, "long": 46, "x": 0, "reach": 2.4, "seconds": 8 }
+  ],
+  "wind": { "reach": 5.2, "seconds": 10 },
+  "boss": { "kind": "dj", "at": 408, "health": 13100 }
+}

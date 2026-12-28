@@ -1,6 +1,7 @@
 /** The fight at the end. Every move is shown first, so that it can always be dodged. */
 import { lose, wearDown } from './crew.ts';
 import { halfLength } from './formation.ts';
+import { next } from './rng.ts';
 import {
   ANGRY_REST,
   BLOW_LEAST,
@@ -11,10 +12,15 @@ import {
   LANE_WIDTH,
   MOST_AWAKE,
   MOVES,
+  OVER_THE_LINE,
+  QUICK_HALF_WIDTH,
   STEP,
   STRIKE_HALF_WIDTH,
   TONGS_HALF_WIDTH,
   TONGS_REACH,
+  WAVE_FARTHEST,
+  WAVE_GAP,
+  WAVE_NEAREST,
 } from './rules.ts';
 import { tell, type Boss, type Strip, type World } from './state.ts';
 
@@ -68,9 +74,24 @@ function show(world: World): void {
     mark(first, crew.x - TONGS_REACH, TONGS_HALF_WIDTH);
     mark(second, crew.x + TONGS_REACH, TONGS_HALF_WIDTH);
   } else if (move === 'half') {
-    mark(first, ((crew.x < 0 ? -1 : 1) * LANE_WIDTH) / 4, LANE_WIDTH / 4);
+    mark(first, ((crew.x < 0 ? -1 : 1) * LANE_WIDTH) / 4, LANE_WIDTH / 4 + OVER_THE_LINE);
   } else if (move === 'other') {
-    mark(first, -first.x, LANE_WIDTH / 4);
+    mark(first, -first.x, LANE_WIDTH / 4 + OVER_THE_LINE);
+  } else if (move === 'quick') {
+    mark(first, crew.x, QUICK_HALF_WIDTH);
+  } else if (move === 'beat' || move === 'offbeat') {
+    // Every other quarter of the lane, always with the one the crew stands in.
+    const quarter = LANE_WIDTH / 4;
+    const left = Math.min(3, Math.floor((crew.x + LANE_WIDTH / 2) / quarter)) % 2;
+    mark(first, (left - 1.5) * quarter, quarter / 2 + OVER_THE_LINE);
+    mark(second, (left + 0.5) * quarter, quarter / 2 + OVER_THE_LINE);
+  } else if (move === 'wave') {
+    // The gap is always on the other side, so that nobody can just stay where they are.
+    const gap = (crew.x < 0 ? 1 : -1) * (WAVE_NEAREST + next(world.rng) * (WAVE_FARTHEST - WAVE_NEAREST));
+    const left = gap - WAVE_GAP + LANE_WIDTH / 2;
+    const right = LANE_WIDTH / 2 - gap - WAVE_GAP;
+    mark(first, -LANE_WIDTH / 2 + left / 2, left / 2);
+    mark(second, LANE_WIDTH / 2 - right / 2, right / 2);
   } else {
     tell(world, 'whistle', boss.x, boss.at);
   }

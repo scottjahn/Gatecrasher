@@ -22,5 +22,5 @@ export function stressLevel(minutes: number): Level {
     rows.push({ at: at + GAP / 2 + 1, gates: [{ kind: 'weapon', weapon }, { kind: 'weapon', weapon }] });
     hazards.push({ at: at + 10, kind: 'speaker', x: 0, reach: 3, seconds: 4 }, { at: at + 20, kind: 'sprinkler', x: turn % 2 ? 2 : -2, seconds: 3 });
   }
-  return { name: 'Stress test', crew: MOST_CREW, rows, hordes, hazards, crates: [], boss: { kind: 'dad', at: length * 2, health: 1 }, throwers: 400 };
+  return { name: 'Stress test', world: 'backyard', crew: MOST_CREW, rows, hordes, hazards, crates: [], lights: [], boss: { kind: 'dad', at: length * 2, health: 1 }, throwers: 400 };
 }

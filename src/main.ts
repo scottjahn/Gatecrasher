@@ -3,6 +3,7 @@ import { Game } from './game.ts';
 import { keepOnDevice } from './platform/offline.ts';
 import { WEAPONS, type WeaponName } from './sim/rules.ts';
 import { offerUpdate } from './ui/updateButton.ts';
+import { APP } from './words.ts';
 
 const root = document.querySelector<HTMLElement>('#game')!;
 
@@ -27,7 +28,7 @@ try {
   console.error(error);
   const message = document.createElement('p');
   message.className = 'sorry';
-  message.textContent = 'Gatecrasher needs 3D graphics (WebGL), and this browser has them switched off or missing.';
+  message.textContent = APP.noGraphics;
   root.append(message);
 }
 

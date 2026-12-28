@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Lawn care",
+  "world": "backyard",
   "tip": "Keep off the wet grass.",
   "stars": [80, 150],
   "crew": 12,

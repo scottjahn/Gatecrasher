@@ -5,8 +5,13 @@ import type { SoundName } from './sounds.ts';
 import { RATE } from './synth.ts';
 
 /** Seconds before the same sound can start again. Without this a big crew would be one long noise. */
-const GAPS: Partial<Record<SoundName, number>> = { confetti: 0.1, popper: 0.12, cake: 0.15, laser: 0.13, hit: 0.06, out: 0.05, bump: 0.07, raise: 0.045, blast: 0.08, trip: 0.12 };
+const GAPS: Partial<Record<SoundName, number>> = { confetti: 0.1, popper: 0.12, cake: 0.15, laser: 0.13, hit: 0.06, out: 0.05, bump: 0.07, raise: 0.045, blast: 0.08, trip: 0.12, join: 0.06, offend: 0.25, light: 1.2 };
 const MOST_AT_ONCE = 24;
+/** How loud they are at most. */
+const MUSIC = 0.5;
+const EFFECTS = 0.8;
+/** Half way sounds half as loud this way. */
+const loud = (part: number, most: number) => most * part * part;
 const LAYER_NAMES = Object.keys(LAYERS) as LayerName[];
 
 /** How loud each layer is, and up to which pitch the music gets through the wall. */
@@ -24,8 +29,9 @@ export class Speaker {
   private wall!: BiquadFilterNode;
   private playing = 0;
   private mixed: Mix | null = null;
-  private musicOn = true;
-  private soundsOn = true;
+  /** How loud the player wants them, from 0 to 1. */
+  private musicPart = 1;
+  private soundPart = 1;
 
   constructor() {
     try {
@@ -53,14 +59,14 @@ export class Speaker {
     void this.context?.suspend();
   }
 
-  set music(on: boolean) {
-    this.musicOn = on;
-    this.turn(this.musicOut, on ? 0.5 : 0, 0.1);
+  set music(part: number) {
+    this.musicPart = part;
+    this.turn(this.musicOut, loud(part, MUSIC), 0.1);
   }
 
-  set effects(on: boolean) {
-    this.soundsOn = on;
-    this.turn(this.soundOut, on ? 0.8 : 0, 0.02);
+  set effects(part: number) {
+    this.soundPart = part;
+    this.turn(this.soundOut, loud(part, EFFECTS), 0.02);
   }
 
   private build(): AudioContext {
@@ -68,8 +74,8 @@ export class Speaker {
     // Keeps many sounds at once from distorting.
     const limiter = new DynamicsCompressorNode(context, { threshold: -10, ratio: 8, attack: 0.003, release: 0.2 });
     limiter.connect(context.destination);
-    this.musicOut = new GainNode(context, { gain: this.musicOn ? 0.5 : 0 });
-    this.soundOut = new GainNode(context, { gain: this.soundsOn ? 0.8 : 0 });
+    this.musicOut = new GainNode(context, { gain: loud(this.musicPart, MUSIC) });
+    this.soundOut = new GainNode(context, { gain: loud(this.soundPart, EFFECTS) });
     this.wall = new BiquadFilterNode(context, { type: 'lowpass', frequency: this.mixed?.clear ?? 400, Q: 0.4 });
     this.wall.connect(this.musicOut).connect(limiter);
     this.soundOut.connect(limiter);
@@ -111,7 +117,7 @@ export class Speaker {
   play(name: SoundName, volume = 1, pitch = 1): void {
     const { context } = this;
     const buffer = this.sounds.get(name);
-    if (!context || !buffer || !this.soundsOn || context.state !== 'running' || this.playing >= MOST_AT_ONCE) return;
+    if (!context || !buffer || !this.soundPart || context.state !== 'running' || this.playing >= MOST_AT_ONCE) return;
     const now = context.currentTime;
     if (now - (this.lastPlayed.get(name) ?? -1) < (GAPS[name] ?? 0)) return;
     this.lastPlayed.set(name, now);

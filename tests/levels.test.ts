@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import type { LevelFile } from '../src/sim/level.ts';
+import { type LevelFile, WORLDS } from '../src/sim/level.ts';
 import { parseLevel, problemsIn, readLevels } from '../tools/levels.ts';
 
 const levels = readLevels();
 
-it('there are ten of them, each with a name of its own', () => {
-  expect(levels).toHaveLength(10);
-  expect(new Set(levels.map(({ name }) => name)).size).toBe(10);
+it('there are ten in each world, all with a name of their own', () => {
+  expect(levels.map(({ world }) => world)).toEqual(WORLDS.flatMap((world) => Array(10).fill(world)));
+  expect(new Set(levels.map(({ name }) => name)).size).toBe(levels.length);
+});
+
+it('end with the boss of their world, who is new there', () => {
+  const last = levels.filter((_, i) => i % 10 === 9).map(({ boss }) => boss.kind);
+  expect(last).toEqual(['security', 'dj', 'captain', 'host']);
+  for (const [i, kind] of (['dj', 'captain', 'host'] as const).entries()) expect(levels.findIndex(({ boss }) => boss.kind === kind)).toBeGreaterThanOrEqual((i + 1) * 10);
+});
+
+it('bring one new thing in each world, right at its start', () => {
+  const first = (has: (level: (typeof levels)[number]) => boolean) => levels.findIndex(has) + 1;
+  expect(first(({ lights }) => lights.length > 0)).toBe(11);
+  expect(first(({ wind }) => !!wind)).toBe(21);
+  expect(first(({ hordes }) => hordes.some(({ kind }) => kind === 'guest'))).toBe(31);
 });
 
 it('use everything there is between them', () => {
@@ -17,13 +30,14 @@ it('use everything there is between them', () => {
       ...crates.map(() => 'crate'),
     ]),
   );
-  const all = 'add times rate weapon slides lock hidden popper cake laser bouncer runner doorman pinata photographer speaker tower sprinkler crate dad security';
+  const all = 'add times rate weapon slides lock hidden popper cake laser bouncer runner doorman pinata photographer speaker tower sprinkler crate dad security dj captain host guest';
   expect(all.split(' ').filter((name) => !used.has(name))).toEqual([]);
 });
 
 describe('the check', () => {
   const good: LevelFile = {
     name: 'Good',
+    world: 'backyard',
     stars: [10, 20],
     crew: 5,
     rows: [{ at: 40, gates: [{ kind: 'add', value: 5, cost: 10 }, null] }],
@@ -44,6 +58,7 @@ describe('the check', () => {
     ['a gate behind the boss', (level) => (level.rows[0].at = 110), /rows\[0\] at 110 is past/],
     ['things out of order', (level) => level.hordes.push({ ...level.hordes[0], at: 50 }), /hordes\[1\] at 50 comes before/],
     ['more guards than a phone can draw', (level) => level.hordes.push({ ...level.hordes[0], guards: 200 }, { ...level.hordes[0], guards: 200 }), /404 guards/],
+    ['a light beside the lane', (level) => (level.lights = [{ at: 50, long: 20, x: 3, reach: 2, seconds: 8 }]), /lights\[0\] wanders off/],
     ['stars the wrong way round', (level) => (level.stars = [20, 10]), /three stars/],
     ['a way that is too long', (level) => (level.boss.at = 900), /146 seconds/],
   ])('finds %s', (_, spoil, says) => {

@@ -1,3 +1,5 @@
+import { starsOfThree } from '../words.ts';
+
 /** Small pictures drawn as lines, in the colour of the words around them unless they have their own. */
 const svg = (inside: string, box = '0 0 24 24') => `<svg viewBox="${box}" aria-hidden="true">${inside}</svg>`;
 
@@ -19,4 +21,4 @@ export const ICONS = {
 } as const;
 
 /** Up to three stars in a row, with words for those who cannot see them. */
-export const starRow = (stars: number): string => `<span class="star-row" role="img" aria-label="${stars} of 3 stars">${[1, 2, 3].map((n) => (n <= stars ? ICONS.star : ICONS.noStar)).join('')}</span>`;
+export const starRow = (stars: number): string => `<span class="star-row" role="img" aria-label="${starsOfThree(stars)}">${[1, 2, 3].map((n) => (n <= stars ? ICONS.star : ICONS.noStar)).join('')}</span>`;

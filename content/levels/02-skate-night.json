@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Skate night",
+  "world": "backyard",
   "tip": "Skaters are fast. Deal with them first.",
   "stars": [190, 225],
   "crew": 8,

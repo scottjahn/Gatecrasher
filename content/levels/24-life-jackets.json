@@ -1,0 +1,38 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Life jackets",
+  "world": "yacht",
+  "tip": "Trays stop confetti. Cake goes around them.",
+  "stars": [110, 195],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "cake", "lock": 117 }, { "kind": "add", "value": 5, "cost": 16 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 7, "cost": 16 }, { "kind": "add", "value": -13, "cost": 11 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": -18, "cost": 17 }, { "kind": "add", "value": 47, "lock": 446 }] },
+    { "at": 210, "gates": [{ "kind": "rate", "value": 10, "cost": 8 }, { "kind": "add", "value": 28, "cost": 25, "rise": 2 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 43, "cost": 25, "rise": 3 }, { "kind": "times", "value": 2, "lock": 521 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -203, "cost": 13, "rise": 4 }, { "kind": "times", "value": 0, "cost": 409 }] }
+  ],
+  "hordes": [
+    { "at": 69, "kind": "doorman", "guards": 3, "health": 7, "x": 0, "width": 3.4 },
+    { "at": 71, "kind": "bouncer", "guards": 23, "health": 6, "x": 0, "width": 3.4 },
+    { "at": 125, "kind": "doorman", "guards": 4, "health": 14, "x": -2, "width": 2.8 },
+    { "at": 127, "kind": "bouncer", "guards": 29, "health": 8, "x": -1.4, "width": 4.8 },
+    { "at": 181, "kind": "doorman", "guards": 7, "health": 21, "x": 0, "width": 6.8 },
+    { "at": 183, "kind": "bouncer", "guards": 55, "health": 11, "x": 0, "width": 6.8 },
+    { "at": 237, "kind": "doorman", "guards": 11, "health": 26, "x": 2, "width": 2.8 },
+    { "at": 239, "kind": "bouncer", "guards": 91, "health": 14, "x": 1.4, "width": 4.8 },
+    { "at": 293, "kind": "doorman", "guards": 13, "health": 29, "x": 0, "width": 3.4 },
+    { "at": 295, "kind": "bouncer", "guards": 95, "health": 16, "x": 0, "width": 3.4 },
+    { "at": 303, "kind": "runner", "guards": 57, "health": 15, "x": 0, "width": 6.8 },
+    { "at": 349, "kind": "doorman", "guards": 16, "health": 76, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 26, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 56, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 224, "kind": "sprinkler", "x": -2.3, "seconds": 3.2 },
+    { "at": 280, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.4 }
+  ],
+  "wind": { "reach": 3, "seconds": 12 },
+  "boss": { "kind": "security", "at": 408, "health": 12200, "calls": { "guards": 12, "health": 30 } }
+}

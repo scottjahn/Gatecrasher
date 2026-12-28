@@ -2,10 +2,11 @@
 import { depth, losePart } from './crew.ts';
 import { forwards, shown, sideways } from './formation.ts';
 import { Grid, type Box } from './grid.ts';
-import { hurt } from './guards.ts';
+import { hurt, knowsCrew } from './guards.ts';
 import {
   BOSS_RADIUS,
   GUARDS,
+  LIGHT_RATE,
   LANE_WIDTH,
   MOST_AWAKE,
   SHOT_RADIUS,
@@ -26,7 +27,7 @@ export function throwShots(world: World): void {
   }
   const weapon = WEAPONS[crew.weapon];
   const throwers = Math.min(crew.count, throwing.most);
-  throwing.due += throwers * weapon.throws * crew.rate * perks.rate * STEP;
+  throwing.due += throwers * weapon.throws * crew.rate * (crew.lit ? LIGHT_RATE : 1) * perks.rate * STEP;
   while (throwing.due >= 1) {
     throwing.due -= 1;
     // Going round the crew in turn spreads the shots over its whole width.
@@ -47,7 +48,7 @@ export function throwShots(world: World): void {
 const grid = new Grid(MOST_AWAKE);
 
 export function moveShots(world: World): void {
-  const { shots, guards } = world;
+  const { shots, guards, wind } = world;
   grid.clear(world.walked);
   for (let i = 0; i < world.awake; i++) grid.add(i, guards[i]);
   let kept = 0;
@@ -55,7 +56,7 @@ export function moveShots(world: World): void {
     const shot = shots[i];
     const weapon = WEAPONS[shot.weapon];
     shot.at += weapon.speed * STEP;
-    shot.x += shot.aside;
+    shot.x += shot.aside + wind.now * weapon.blown * STEP;
     if (Math.abs(shot.x) > LANE_WIDTH / 2) continue;
     if (!strike(world, shot, weapon) && shot.at < shot.until) swap(shots, kept++, i);
   }
@@ -79,7 +80,7 @@ const box: Box = { left: 0.5, right: 0.5, from: 0.5, to: 0.5 };
 function consider(index: number): void {
   const guard = search.world!.guards[index];
   // Only a silver tray stops a beam of light.
-  if (guard.health <= 0 || (search.pierces && guard.kind !== 'doorman')) return;
+  if (guard.health <= 0 || (search.pierces && guard.kind !== 'doorman') || knowsCrew(guard, search.world!)) return;
   const { radius } = GUARDS[guard.kind];
   if (Math.abs(guard.x - search.x) > radius + SHOT_RADIUS || guard.at + radius < search.from) return;
   const front = guard.at - radius;
@@ -93,7 +94,7 @@ function consider(index: number): void {
 function pierce(index: number): void {
   const world = search.world!;
   const guard = world.guards[index];
-  if (guard.health <= 0 || guard.kind === 'doorman' || guard.was <= search.from || guard.at > search.to) return;
+  if (guard.health <= 0 || guard.kind === 'doorman' || guard.was <= search.from || guard.at > search.to || knowsCrew(guard, world)) return;
   if (Math.abs(guard.x - search.x) > GUARDS[guard.kind].radius + SHOT_RADIUS) return;
   hurt(world, guard, search.power);
   if (guard.health > 0) tell(world, 'hit', search.x, guard.at);
@@ -195,6 +196,7 @@ let burning: Blast;
 
 function burn(index: number): void {
   const guard = search.world!.guards[index];
+  if (knowsCrew(guard, search.world!)) return;
   const reach = burning.radius + GUARDS[guard.kind].radius;
   const across = guard.x - burning.x;
   const along = guard.at - burning.at;

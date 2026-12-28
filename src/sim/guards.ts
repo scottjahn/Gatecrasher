@@ -6,7 +6,9 @@ import {
   GUARD_CHASES,
   GUARD_WAKES,
   GUARDS,
+  GUEST_KNOWS,
   MOST_AWAKE,
+  MOST_CREW,
   PHOTO_EVERY,
   PHOTO_HALF_WIDTH,
   PHOTO_SIGHT,
@@ -32,11 +34,18 @@ export function wakeGuards(world: World): void {
   }
 }
 
+/** Whether this is a guest who has seen who is coming. */
+export const knowsCrew = ({ kind, at }: Guard, { walked }: World): boolean => kind === 'guest' && at - walked < GUEST_KNOWS;
+
 /** Takes health from a guard. At 0 it leaves the list when the guards next move. */
 export function hurt(world: World, guard: Guard, power: number): void {
   if (guard.health <= 0) return;
   guard.health -= power;
   if (guard.health > 0) return;
+  if (guard.kind === 'guest') {
+    tell(world, 'offended', guard.x, guard.at).guard = guard.kind;
+    return;
+  }
   world.knockedOut += 1;
   tell(world, 'guardOut', guard.x, guard.at).guard = guard.kind;
   if (guard.kind === 'pinata') light(world, guard.x, guard.at, PINATA_BLAST, PINATA_POWER, PINATA_POWER, PINATA_TAKES);
@@ -79,7 +88,7 @@ export function moveGuards(world: World): void {
     let x = guard.x;
     if (kind === 'runner') x += Math.cos((world.tick * STEP * RUNNER_TURNS + guard.id * 0.13) * Math.PI * 2) * RUNNER_SWERVE * STEP;
     else if (kind === 'photographer') photograph(world, guard);
-    if (ahead < GUARD_CHASES && ahead > -long) {
+    if (ahead < (kind === 'guest' ? GUEST_KNOWS : GUARD_CHASES) && ahead > -long) {
       const most = aside * STEP;
       x += Math.min(most, Math.max(-most, crew.x - x));
     }
@@ -90,6 +99,10 @@ export function moveGuards(world: World): void {
       // The guard drags someone off the premises, and goes along. A piñata just bursts.
       if (kind === 'pinata') {
         hurt(world, guard, guard.health);
+      } else if (kind === 'guest') {
+        const before = crew.count;
+        crew.count = Math.min(MOST_CREW, before + guard.strong);
+        tell(world, 'joined', guard.x, guard.at, null, before, crew.count).guard = kind;
       } else {
         losePart(world, takes * guard.strong * world.perks.guards);
         tell(world, 'bump', guard.x, guard.at).guard = kind;

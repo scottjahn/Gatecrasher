@@ -1,0 +1,44 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Wine cellar",
+  "world": "mansion",
+  "tip": "A good year for falling over.",
+  "stars": [190, 415],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 6, "cost": 21 }, { "kind": "add", "value": 3, "cost": 11 }] },
+    { "at": 98, "gates": [{ "kind": "weapon", "weapon": "cake", "lock": 317 }, { "kind": "add", "value": 14, "cost": 26 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": -33, "cost": 18 }, { "kind": "add", "value": 18, "cost": 26 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 22, "cost": 26 }, { "kind": "times", "value": 2, "lock": 554 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 84, "hidden": 198 }, { "kind": "add", "value": -54, "hidden": 198 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -106, "cost": 14, "rise": 4 }, { "kind": "rate", "value": -10, "cost": 7 }] },
+    { "at": 378, "gates": [{ "kind": "add", "value": -179, "cost": 14, "rise": 4 }, { "kind": "times", "value": 0, "cost": 436 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 26, "health": 24, "x": 0, "width": 3.4 },
+    { "at": 119, "kind": "guest", "guards": 10, "health": 8, "x": 2.4, "width": 1.8 },
+    { "at": 127, "kind": "bouncer", "guards": 47, "health": 34, "x": -1.4, "width": 4.8 },
+    { "at": 181, "kind": "doorman", "guards": 7, "health": 65, "x": 0, "width": 3.4 },
+    { "at": 183, "kind": "bouncer", "guards": 62, "health": 37, "x": 0, "width": 3.4 },
+    { "at": 239, "kind": "bouncer", "guards": 75, "health": 52, "x": 0, "width": 6.8 },
+    { "at": 292, "kind": "guest", "guards": 13, "health": 19, "x": -2, "width": 2.8, "strong": 2 },
+    { "at": 295, "kind": "bouncer", "guards": 105, "health": 54, "x": 2, "width": 2.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 71, "x": 0, "width": 3.4 },
+    { "at": 359, "kind": "runner", "guards": 63, "health": 52, "x": 0, "width": 6.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 104, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 64, "kind": "tower", "x": 0, "health": 84 },
+    { "at": 120, "kind": "tower", "x": -1.8, "health": 192 },
+    { "at": 168, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 230, "kind": "tower", "x": -2, "health": 332 },
+    { "at": 234, "kind": "tower", "x": 2, "health": 332 },
+    { "at": 342, "kind": "tower", "x": 0, "health": 848 },
+    { "at": 398, "kind": "tower", "x": -1.8, "health": 844 },
+    { "at": 398, "kind": "tower", "x": 1.8, "health": 844 }
+  ],
+  "lights": [
+    { "at": 272, "long": 46, "x": 1.8, "reach": 0.6, "seconds": 8 }
+  ],
+  "boss": { "kind": "host", "at": 464, "health": 49800 }
+}

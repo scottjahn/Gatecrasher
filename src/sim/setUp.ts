@@ -4,6 +4,7 @@ import type { GateSpec, HazardSpec, Level, PrizeSpec } from './level.ts';
 import { NO_PERKS, type Perks } from './perks.ts';
 import { next, type Rng } from './rng.ts';
 import {
+  BOSS_STOP,
   CRATE_RADIUS,
   GUARDS,
   LANE_WIDTH,
@@ -16,7 +17,7 @@ import {
   TOWER_RADIUS,
   type WeaponName,
 } from './rules.ts';
-import { inLane, type Blast, type Gate, type Guard, type RunEvent, type Shot, type Thing, type World } from './state.ts';
+import { inLane, type Blast, type Gate, type Guard, type Light, type RunEvent, type Shot, type Thing, type World } from './state.ts';
 
 /** Things that can happen in one step. More than that and the last ones go unseen. */
 const MOST_EVENTS = 512;
@@ -85,14 +86,21 @@ export function newWorld(level: Level, seed: number, perks: Readonly<Perks> = NO
     }),
   ].sort((a, b) => a.at - b.at);
 
-  const { boss } = level;
+  const lights = level.lights
+    .map(({ at, long, x, reach, seconds }): Light => {
+      const middle = x * sideAt(at);
+      return { x: middle, at, until: at + long, middle, reach, seconds, phase: next(rng) };
+    })
+    .sort((a, b) => a.at - b.at);
+
+  const { boss, wind } = level;
   return {
     tick: 0,
     phase: 'marching',
     rng,
     perks: { ...perks },
     walked: 0,
-    crew: { x: 0, count: level.crew + perks.crew, weapon: level.weapon ?? 'confetti', rate: 1, dazzled: 0 },
+    crew: { x: 0, count: level.crew + perks.crew, weapon: level.weapon ?? 'confetti', rate: 1, dazzled: 0, lit: false },
     throwing: { due: 0, next: 0, most: level.throwers ?? MOST_THROWERS },
     shots: Array.from({ length: MOST_SHOTS }, (): Shot => ({ weapon: 'confetti', x: 0, at: 0, until: 0, strength: 0, aside: 0 })),
     flying: 0,
@@ -103,6 +111,9 @@ export function newWorld(level: Level, seed: number, perks: Readonly<Perks> = NO
     nextGate: 0,
     things,
     nextThing: 0,
+    lights,
+    nextLight: 0,
+    wind: { now: 0, middle: 0, reach: wind?.reach ?? 0, seconds: wind?.seconds ?? 0, phase: wind ? next(rng) : 0 },
     boss: {
       kind: boss.kind,
       x: 0,
@@ -127,7 +138,9 @@ export function newWorld(level: Level, seed: number, perks: Readonly<Perks> = NO
 }
 
 /** Starts a run part of the way up the lane, for trying out one spot of a level. */
-export function startAt(world: World, at: number, count: number, weapon: WeaponName): void {
+export function startAt(world: World, wanted: number, count: number, weapon: WeaponName): void {
+  // Never behind the boss.
+  const at = Math.min(wanted, world.boss.at - BOSS_STOP - 1);
   world.walked = at;
   world.crew.count = count;
   world.crew.weapon = weapon;

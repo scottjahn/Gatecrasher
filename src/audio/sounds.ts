@@ -121,6 +121,16 @@ export const SOUNDS = {
       for (const at of [0, 0.06]) hiss(out, at, { seconds: 0.03, volume: 1, fall: 0.008, above: 1500 });
       tone(out, 0.1, { wave: 'sine', pitch: [2400, 6800], seconds: 0.55, volume: 0.16, rise: 0.1, fall: 0.5 });
     }),
+  /** A guest comes along. Played higher and higher. */
+  join: () => made(0.3, 0.42, (out) => bells(out, 0, [76, 81], 0.06, 1, 0.07)),
+  /** A guest has had enough. */
+  offend: () =>
+    made(0.42, 0.5, (out) => {
+      tone(out, 0, { wave: 'triangle', pitch: [hertz(67), hertz(65)], seconds: 0.16, volume: 0.9, fall: 0.1 });
+      tone(out, 0.15, { wave: 'triangle', pitch: [hertz(64), hertz(57)], seconds: 0.26, volume: 1, fall: 0.14, wobble: [7, 0.03] });
+    }),
+  /** The crew steps into the light. */
+  light: () => made(0.7, 0.4, (out) => bells(out, 0, [81, 88, 93, 96], 0.035, 0.8, 0.13)),
   whistle: () =>
     made(0.65, 0.5, (out) => {
       for (const [at, seconds] of [[0, 0.13], [0.19, 0.42]]) {

@@ -1,0 +1,47 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "The captain’s table",
+  "world": "yacht",
+  "tip": "Dinner is served. You were not invited.",
+  "stars": [160, 370],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "popper", "lock": 128 }, { "kind": "add", "value": 6, "cost": 17 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": -15, "cost": 13 }, { "kind": "add", "value": 8, "cost": 19 }] },
+    { "at": 154, "gates": [{ "kind": "times", "value": 1, "cost": 538 }, { "kind": "add", "value": 17, "cost": 26 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": -48, "cost": 18, "rise": 2 }, { "kind": "add", "value": 76, "lock": 499 }] },
+    { "at": 266, "gates": [{ "kind": "weapon", "weapon": "laser" }, { "kind": "weapon", "weapon": "cake" }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": 46, "cost": 26, "rise": 3 }, { "kind": "add", "value": -131, "cost": 18, "rise": 3 }], "slides": 6.6 },
+    { "at": 378, "gates": [{ "kind": "add", "value": 65, "cost": 26, "rise": 4 }, { "kind": "times", "value": 2, "lock": 576 }] },
+    { "at": 434, "gates": [{ "kind": "times", "value": 0, "cost": 422 }, { "kind": "add", "value": -208, "cost": 14, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 24, "health": 12, "x": 0, "width": 6.8 },
+    { "at": 125, "kind": "doorman", "guards": 4, "health": 23, "x": -2, "width": 2.8 },
+    { "at": 127, "kind": "bouncer", "guards": 32, "health": 14, "x": -1.4, "width": 4.8 },
+    { "at": 183, "kind": "bouncer", "guards": 51, "health": 18, "x": 0, "width": 3.4 },
+    { "at": 191, "kind": "runner", "guards": 26, "health": 16, "x": 0, "width": 6.8 },
+    { "at": 239, "kind": "bouncer", "guards": 85, "health": 24, "x": -2, "width": 2.8 },
+    { "at": 242, "kind": "pinata", "guards": 5, "health": 33, "x": -2, "width": 2.8 },
+    { "at": 295, "kind": "bouncer", "guards": 130, "health": 31, "x": 0, "width": 6.8 },
+    { "at": 302, "kind": "photographer", "guards": 2, "health": 101, "x": 0, "width": 6 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 28, "x": 0, "width": 3.4 },
+    { "at": 359, "kind": "runner", "guards": 50, "health": 26, "x": 0, "width": 6.8 },
+    { "at": 405, "kind": "doorman", "guards": 16, "health": 86, "x": 0, "width": 6.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 50, "x": 0, "width": 6.8 },
+    { "at": 463, "kind": "bouncer", "guards": 130, "health": 68, "x": 0, "width": 6.8 },
+    { "at": 466, "kind": "pinata", "guards": 8, "health": 101, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 56, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 168, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 232, "kind": "tower", "x": -1.8, "health": 380 },
+    { "at": 334, "kind": "sprinkler", "x": -2.3, "seconds": 3 }
+  ],
+  "lights": [
+    { "at": 104, "long": 46, "x": -1.8, "reach": 0.7, "seconds": 8 },
+    { "at": 384, "long": 46, "x": 0, "reach": 2.4, "seconds": 7 }
+  ],
+  "wind": { "reach": 4, "seconds": 9 },
+  "boss": { "kind": "captain", "at": 520, "health": 25600, "calls": { "guards": 12, "health": 47 } }
+}

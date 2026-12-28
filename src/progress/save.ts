@@ -73,7 +73,8 @@ function tidy(data: Loose): Save {
   return save;
 }
 
-export const starsIn = ({ levels }: Save): number => Object.values(levels).reduce((sum, { stars }) => sum + stars, 0);
+/** All stars, or those of some levels. */
+export const starsIn = ({ levels }: Save, ids = Object.keys(levels)): number => ids.reduce((sum, id) => sum + (levels[id]?.stars ?? 0), 0);
 
 /** Marks our files, so that no other can be mistaken for one. */
 const GAME = 'Gatecrasher';

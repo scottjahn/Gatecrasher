@@ -32,6 +32,7 @@ import { Result } from './ui/result.ts';
 import { StressLog } from './ui/stressLog.ts';
 import { StressPanel } from './ui/stressPanel.ts';
 import { Title } from './ui/title.ts';
+import { RESULT, RUN } from './words.ts';
 
 /** Seconds between the end of a run and its result, to see what happened. */
 const LOOK_AT_THE_END = 1.4;
@@ -59,8 +60,8 @@ interface StressTest {
 export class Game {
   private readonly root: HTMLElement;
   private readonly stage: Stage;
-  /** Whether the device asks for less motion. */
-  private readonly calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /** Whether the player wants less motion. */
+  private calm = false;
   private readonly view = new RunView();
   private readonly hud: Hud;
   private readonly overlay: DebugOverlay;
@@ -119,11 +120,16 @@ export class Game {
     });
     this.stressPanel = new StressPanel(root, () => this.endStress(), () => this.restart(false));
     this.overlay = new DebugOverlay(root, () => this.startStress(STRESS_MINUTES), (index) => this.open(index));
-    const settings = new Settings((choice, on) => {
-      if (choice === 'music') this.speaker.music = on;
-      else if (choice === 'sounds') this.speaker.effects = on;
-      else if (choice === 'vibration') this.vibration.on = on;
-      else this.overlay.shown = on;
+    const settings = new Settings({
+      music: (part) => (this.speaker.music = part),
+      sounds: (part) => (this.speaker.effects = part),
+      drag: (part) => (this.steer.sensitivity = part),
+      vibration: (on) => (this.vibration.on = on),
+      numbers: (on) => (this.overlay.shown = on),
+      calm: (on) => {
+        this.calm = on;
+        root.classList.toggle('calm', on);
+      },
     });
     settings.apply();
     this.menu = new Menu(root, settings, {
@@ -151,7 +157,7 @@ export class Game {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.speaker.sleep();
       else this.speaker.wake();
-      if (document.hidden && !this.stress && this.playing) this.play(false, 'Drag to go on');
+      if (document.hidden && !this.stress && this.playing) this.play(false, RUN.goOn);
     });
     requestAnimationFrame(this.frame);
   }
@@ -206,8 +212,8 @@ export class Game {
   /** What the player can send to a friend after today's party. */
   private async tell(): Promise<string> {
     const { stars, best } = this.progress.save.daily;
-    const how = await share(`Gatecrasher, ${this.party.heading}: ${best} of us got in ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`);
-    return how === 'copied' ? 'Copied' : how === 'shared' ? 'Sent' : 'Tell a friend';
+    const how = await share(RESULT.brag(this.party.heading, best, stars));
+    return how === 'copied' ? RESULT.copied : how === 'shared' ? RESULT.sent : RESULT.tell;
   }
 
   /** For the menu. Says whether there is a run to go on with. */
@@ -218,7 +224,7 @@ export class Game {
   }
 
   private goOn(): void {
-    if (!isOver(this.world) && !this.home.open) this.play(false, this.world.tick ? 'Drag to go on' : undefined);
+    if (!isOver(this.world) && !this.home.open) this.play(false, this.world.tick ? RUN.goOn : undefined);
   }
 
   /** The place in the list of the level that is played, or of the first one at any other party. */
@@ -286,7 +292,7 @@ export class Game {
     this.walkedBefore = world.walked;
     this.crewBefore = this.sinceEnd = 0;
     this.steps = new FixedStep(STEPS_PER_SECOND);
-    this.view.reset(world, this.stage.build(party.level.boss.at));
+    this.view.reset(world, party.level.world, this.stage.build(party.level.world, party.level.boss.at));
     this.steer.reset();
     this.runSound.reset();
     this.hud.start(party, this.progress.save.endless);
@@ -346,7 +352,7 @@ export class Game {
     if (!isOver(this.world) && !this.graphicsLost && !this.stress && !this.root.classList.contains('stressing')) this.play(true);
   }
 
-  private play(on: boolean, hint = 'Drag to steer'): void {
+  private play(on: boolean, hint = RUN.steer): void {
     this.playing = on;
     // The offer of a new version stays out of the way until the run is over.
     this.root.classList.toggle('playing', on);
@@ -358,11 +364,11 @@ export class Game {
     let patience = 0;
     canvas.addEventListener('webglcontextlost', () => {
       this.graphicsLost = true;
-      if (!isOver(this.world)) this.play(false, 'One moment…');
+      if (!isOver(this.world)) this.play(false, RUN.moment);
       const wait = () => {
         // Nothing comes back while the game is out of sight, so that time does not count.
         if (document.hidden) patience = window.setTimeout(wait, 1000);
-        else this.hud.wait('The picture is gone. Close the game and open it again.');
+        else this.hud.wait(RUN.noPicture);
       };
       patience = window.setTimeout(wait, GRAPHICS_PATIENCE * 1000);
     });
@@ -373,7 +379,7 @@ export class Game {
       this.portraits = null;
       if (this.home.open) this.home.draw();
       if (this.stress) this.play(true);
-      else if (!isOver(this.world)) this.play(false, this.world.tick ? 'Drag to go on' : undefined);
+      else if (!isOver(this.world)) this.play(false, this.world.tick ? RUN.goOn : undefined);
     });
   }
 
@@ -436,7 +442,7 @@ export class Game {
     }
     view.draw(moment, seconds);
     if (world.phase === 'won') stage.door = Math.min(1, this.sinceEnd * 1.6);
-    stage.draw(moment.walked, this.calm.matches ? 0 : view.shake, seconds);
+    stage.draw(moment.walked, this.calm ? 0 : view.shake, seconds);
     hud.draw(world, stage.onScreen(moment.crewX, 1.5, -halfLength(world.crew.count)));
     if (stress) {
       const left = stress.minutes * 60 - stress.log.elapsed / 1000;

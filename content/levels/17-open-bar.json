@@ -1,0 +1,41 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Open bar",
+  "world": "club",
+  "tip": "Glass towers fall forwards. On them, not on you.",
+  "stars": [75, 140],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "cake" }, { "kind": "add", "value": 5, "cost": 15 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 5, "cost": 15 }, { "kind": "add", "value": -10, "cost": 10 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 11, "cost": 23 }, { "kind": "times", "value": 1, "cost": 487 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 28, "cost": 23, "rise": 2 }, { "kind": "add", "value": -59, "cost": 16, "rise": 2 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": -55, "hidden": 174 }, { "kind": "add", "value": 101, "hidden": 174 }] },
+    { "at": 322, "gates": [{ "kind": "times", "value": 0, "cost": 383 }, { "kind": "add", "value": -218, "cost": 12, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 23, "health": 4, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 24, "health": 5, "x": -1.4, "width": 4.8 },
+    { "at": 183, "kind": "bouncer", "guards": 43, "health": 8, "x": 0, "width": 6.8 },
+    { "at": 237, "kind": "doorman", "guards": 10, "health": 15, "x": 0, "width": 3.4 },
+    { "at": 239, "kind": "bouncer", "guards": 86, "health": 8, "x": 0, "width": 3.4 },
+    { "at": 295, "kind": "bouncer", "guards": 130, "health": 12, "x": 1.4, "width": 4.8 },
+    { "at": 303, "kind": "runner", "guards": 34, "health": 8, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 23, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 64, "kind": "tower", "x": 0, "health": 51 },
+    { "at": 120, "kind": "tower", "x": -1.6, "health": 76 },
+    { "at": 174, "kind": "tower", "x": -2, "health": 168 },
+    { "at": 178, "kind": "tower", "x": 2, "health": 168 },
+    { "at": 224, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 288, "kind": "tower", "x": 1.8, "health": 624 },
+    { "at": 342, "kind": "tower", "x": -1.8, "health": 1024 },
+    { "at": 342, "kind": "tower", "x": 1.8, "health": 1024 }
+  ],
+  "lights": [
+    { "at": 104, "long": 46, "x": -1.6, "reach": 0.6, "seconds": 9 },
+    { "at": 216, "long": 46, "x": 0, "reach": 2.6, "seconds": 7.4 }
+  ],
+  "boss": { "kind": "dj", "at": 408, "health": 8400 }
+}

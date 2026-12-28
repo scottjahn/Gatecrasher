@@ -1,5 +1,5 @@
 /** Where the player is between runs: the map, the upgrades and the crew. */
-import { LEADER_WORDS, leaderLine, UPGRADE_WORDS, upgradeLine } from '../names.ts';
+import { HOME, LEADER_WORDS, leaderLine, RUN, UPGRADE_WORDS, upgradeLine } from '../words.ts';
 import { levelParty, todaysParty, endlessParty, type Party } from '../parties.ts';
 import { LEADER_NAMES, LEADERS, type LeaderName } from '../progress/leaders.ts';
 import { starsIn, type Save } from '../progress/save.ts';
@@ -11,7 +11,7 @@ import { make, makeButton } from './make.ts';
 import { drawTrail } from './trail.ts';
 
 export type PageName = 'map' | 'upgrades' | 'crew';
-const PAGES: Record<PageName, string> = { map: 'Map', upgrades: 'Upgrades', crew: 'Crew' };
+const PAGES: Record<PageName, string> = HOME.pages;
 
 /** What the home screen needs from the game. */
 export interface House {
@@ -38,7 +38,7 @@ export class Home {
   constructor(parent: HTMLElement, house: House) {
     this.house = house;
     this.screen = make('section', 'home', parent);
-    this.screen.setAttribute('aria-label', 'Home');
+    this.screen.setAttribute('aria-label', HOME.name);
     this.screen.hidden = true;
     this.purse = make('header', 'purse', this.screen);
     this.page = make('div', 'page', this.screen);
@@ -76,7 +76,7 @@ export class Home {
   draw(): void {
     const save = this.house.save();
     const { ids } = this.house.levels();
-    this.purse.innerHTML = `<span aria-label="${starsIn(save)} of ${ids.length * 3} stars">${ICONS.star}${starsIn(save)}</span><span aria-label="${save.coins} coins">${ICONS.coin}${save.coins}</span>`;
+    this.purse.innerHTML = `<span aria-label="${HOME.stars(starsIn(save), ids.length * 3)}">${ICONS.star}${starsIn(save)}</span><span aria-label="${HOME.coins(save.coins)}">${ICONS.coin}${save.coins}</span>`;
     for (const name of Object.keys(PAGES) as PageName[]) {
       if (name === this.at) this.tabs[name].setAttribute('aria-current', 'page');
       else this.tabs[name].removeAttribute('aria-current');
@@ -100,24 +100,24 @@ export class Home {
       const words = make('div', '', this.card);
       make('h2', '', words).textContent = party.heading;
       for (const line of lines) make('p', '', words).innerHTML = line;
-      makeButton(this.card, 'big', 'Play', () => this.house.play(party));
+      makeButton(this.card, 'big', HOME.play, () => this.house.play(party));
     };
     const extras = make('div', 'extras', this.page);
     const open = extrasOpen(save, ids);
     const extra = (title: string, line: string, party: () => Party, lines: string[]) => {
       const button = makeButton(extras, 'extra', '', () => choose(button, party(), lines));
-      button.innerHTML = `<b>${title}</b><span>${open ? line : `${ICONS.lock} Win ${EXTRAS_AFTER} levels`}</span>`;
+      button.innerHTML = `<b>${title}</b><span>${open ? line : `${ICONS.lock} ${HOME.winFirst(EXTRAS_AFTER)}`}</span>`;
       button.disabled = !open;
       choices.push(button);
     };
     const today = todaysParty();
     const done = save.daily.day === (today.occasion.kind === 'daily' ? today.occasion.id : '') ? save.daily : null;
-    extra('Today’s party', done ? `${starRow(done.stars)} ${done.best} got in` : 'New today', () => today, [
-      'The same for everyone, all day. Upgrades and leaders stay at home.',
+    extra(HOME.today, done ? `${starRow(done.stars)} ${HOME.todayDone(done.best)}` : HOME.todayNew, () => today, [
+      HOME.todayRules,
       this.goals(today.level, done?.best ?? 0),
     ]);
-    extra('Endless party', save.endless ? `Best ${save.endless} m` : 'How far can you get?', endlessParty, ['It gets harder until you are thrown out.', save.endless ? `Your best: <b>${save.endless} m</b>` : '']);
-    const stops = drawTrail(this.page, save, ids, list.map(({ name }) => name), (i) => pick(i));
+    extra(HOME.endless, save.endless ? HOME.endlessBest(save.endless) : HOME.endlessNew, endlessParty, [HOME.endlessRules, save.endless ? `${HOME.yourBest} <b>${RUN.metres(save.endless)}</b>` : '']);
+    const stops = drawTrail(this.page, save, ids, list, (i) => pick(i));
     choices.push(...stops);
     const pick = (i: number) => choose(stops[i], levelParty(list[i], ids[i], i + 1), [this.goals(list[i], save.levels[ids[i]]?.best ?? 0)]);
     pick(nextLevel(save, ids));
@@ -126,7 +126,7 @@ export class Home {
   /** How many have to get in for more stars, and the most that ever did. */
   private goals({ stars }: Level, best: number): string {
     const goals = stars ? `<span class="goal">${ICONS.star}${ICONS.star} ${stars[0]}</span> <span class="goal">${ICONS.star}${ICONS.star}${ICONS.star} ${stars[1]}</span>` : '';
-    return `${goals}${best > 1 ? ` Best: <b>${best}</b>` : ' get in'}`;
+    return `${goals}${best > 1 ? ` ${HOME.best} <b>${best}</b>` : ` ${HOME.getIn}`}`;
   }
 
   private drawUpgrades(save: Save): void {
@@ -141,7 +141,7 @@ export class Home {
       make('p', '', words).textContent = upgradeLine(name, Math.max(have, cost === null ? 0 : have + 1));
       const steps = make('div', 'steps', words);
       steps.setAttribute('role', 'img');
-      steps.setAttribute('aria-label', `${have} of ${UPGRADES[name].most} bought`);
+      steps.setAttribute('aria-label', HOME.bought(have, UPGRADES[name].most));
       for (let i = 0; i < UPGRADES[name].most; i++) make('i', i < have ? 'have' : '', steps);
       const button = makeButton(card, 'buy', '', () => {
         this.house.buy(name);
@@ -149,12 +149,12 @@ export class Home {
         // The button is a new one now.
         this.page.querySelectorAll<HTMLButtonElement>('.buy')[UPGRADE_NAMES.indexOf(name)]?.focus({ preventScroll: true });
       });
-      if (cost === null) button.textContent = 'Full';
+      if (cost === null) button.textContent = HOME.full;
       else button.innerHTML = `${ICONS.coin}${cost}`;
-      button.setAttribute('aria-label', cost === null ? `${UPGRADE_WORDS[name]}: all bought` : `${UPGRADE_WORDS[name]} for ${cost} coins`);
+      button.setAttribute('aria-label', cost === null ? HOME.allBought(UPGRADE_WORDS[name]) : HOME.buy(UPGRADE_WORDS[name], cost));
       button.disabled = cost === null || cost > save.coins;
     }
-    make('p', 'note', this.page).textContent = 'Every run brings coins, also when you are thrown out.';
+    make('p', 'note', this.page).textContent = HOME.coinsNote;
   }
 
   private drawCrew(save: Save): void {
@@ -177,9 +177,9 @@ export class Home {
       make('b', '', card).textContent = LEADER_WORDS[name];
       make('span', '', card).textContent = leaderLine(name);
       const state = make('span', 'state', card);
-      if (here) state.textContent = leads ? 'Leads the crew' : 'Choose';
-      else state.innerHTML = `${ICONS.star}${LEADERS[name].stars} to join`;
+      if (here) state.textContent = leads ? HOME.leads : HOME.choose;
+      else state.innerHTML = `${ICONS.star}${HOME.toJoin(LEADERS[name].stars)}`;
     }
-    make('p', 'note', this.page).textContent = 'Whoever leads brings their friends along.';
+    make('p', 'note', this.page).textContent = HOME.crewNote;
   }
 }

@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Laser show",
+  "world": "backyard",
   "tip": "A laser goes through everyone, except a silver tray.",
   "stars": [90, 150],
   "crew": 12,

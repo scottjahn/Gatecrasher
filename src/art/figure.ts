@@ -154,7 +154,7 @@ const GUARD: Plan = {
   rightLeg: [0.14, 0.42, 0],
 };
 
-const guard = (coat: number, trousers: number, extras: Part[], hands: Paint = 'skin'): BufferGeometry =>
+const guard = (coat: Paint, trousers: Paint, extras: Part[], hands: Paint = 'skin'): BufferGeometry =>
   build(GUARD, [
     on('body', coat, [0.5, 0.6, 0.34], [0, 0.7, 0], { top: 1.28 }),
     on('head', 'skin', [0.29, 0.3, 0.29], [0, 1.16, 0]),
@@ -217,8 +217,23 @@ export const GUARD_FIGURES: Record<GuardKind, () => BufferGeometry> = {
       on('head', silver, [0.27, 0.18, 0.27], [0, 1.16, 0.46], { turn: [Math.PI / 2, 0, 0] }, 'can'),
       on('head', cream, [0.22, 0.17, 0.14], [0, 1.43, 0.26]),
     ]),
+  /** Not security: in the colours of the party, in a ball gown, with a golden mask and feathers. */
+  guest: () =>
+    guard('cloth', 'cloth', [
+      on('body', 'cloth', [0.84, 0.62, 0.74], [0, 0.32, 0], { top: 0.5 }),
+      on('body', cream, [0.86, 0.09, 0.76], [0, 0.06, 0]),
+      on('body', cream, [0.5, 0.1, 0.4], [0, 0.95, 0.02]),
+      on('head', cream, [0.4, 0.36, 0.34], [0, 1.31, -0.05], undefined, 'ball'),
+      on('head', gold, [0.35, 0.13, 0.08], [0, 1.19, 0.14]),
+      on('head', gold, [0.14, 0.12, 0.06], [-0.17, 1.27, 0.13], { turn: [0, 0, 0.6] }),
+      on('head', gold, [0.14, 0.12, 0.06], [0.17, 1.27, 0.13], { turn: [0, 0, -0.6] }),
+      on('head', night, [0.06, 0.05, 0.04], [-0.075, 1.19, 0.17]),
+      on('head', night, [0.06, 0.05, 0.04], [0.075, 1.19, 0.17]),
+      ...[-0.5, 0, 0.5].map((lean, i) => on('head', [pink, gold, mint][i], [0.12, 0.42, 0.07], [-lean * 0.34, 1.62 - Math.abs(lean) * 0.1, -0.02], { turn: [0, 0, lean] })),
+    ], cream),
 };
 
+/** Everybody has a loud colour, and the DJ, the captain and the host each bring something that shows from afar. */
 export const BOSS_FIGURES: Record<BossKind, () => BufferGeometry> = {
   /** A loud shirt over a big belly, an apron with a heart, a chef's hat, socks in sandals, and the barbecue tongs. */
   dad: () => {
@@ -265,4 +280,72 @@ export const BOSS_FIGURES: Record<BossKind, () => BufferGeometry> = {
       on('head', cream, [0.06, 0.13, 0.07], [0.17, 1.15, 0]),
       ...pair('Leg', cream, [0.22, 0.05, 0.3], [0.14, 0.025, 0.03]),
     ]),
+  /** Pink hair, headphones as big as saucers, and a record in either hand. */
+  dj: () => {
+    const blue = 0x2f6df0;
+    const record = (limb: Limb, x: number): Part[] => [
+      on(limb, 0x15111f, [0.52, 0.05, 0.52], [x, 0.36, 0.16], { turn: [Math.PI / 2, 0, 0] }, 'can'),
+      on(limb, gold, [0.18, 0.06, 0.18], [x, 0.36, 0.17], { turn: [Math.PI / 2, 0, 0] }, 'can'),
+    ];
+    return guard(blue, 0x2a2350, [
+      on('body', 0x1d4cc0, [0.7, 0.26, 0.42], [0, 0.86, 0]),
+      on('body', gold, [0.09, 0.5, 0.05], [-0.13, 0.72, 0.2], { turn: [0, 0, 0.25] }),
+      on('body', gold, [0.09, 0.5, 0.05], [0.13, 0.72, 0.2], { turn: [0, 0, -0.25] }),
+      on('body', cream, [0.2, 0.46, 0.04], [0, 0.76, 0.185]),
+      on('head', pink, [0.32, 0.26, 0.34], [0, 1.4, 0.02], { top: 1.35 }),
+      on('head', pink, [0.26, 0.2, 0.2], [0.04, 1.58, 0.12], { turn: [0, 0, 0.3] }),
+      on('head', gold, [0.34, 0.09, 0.07], [0, 1.2, 0.14]),
+      on('head', cream, [0.42, 0.07, 0.12], [0, 1.34, -0.04]),
+      ...[-0.2, 0.2].flatMap((x) => [
+        on('head', cream, [0.26, 0.12, 0.26], [x, 1.18, 0], { turn: [0, 0, Math.PI / 2] }, 'can'),
+        on('head', siren, [0.18, 0.16, 0.18], [x, 1.18, 0], { turn: [0, 0, Math.PI / 2] }, 'can'),
+      ]),
+      ...record('leftArm', -0.42),
+      ...record('rightArm', 0.42),
+      ...pair('Leg', gold, [0.24, 0.12, 0.34], [0.14, 0.06, 0.04]),
+    ]);
+  },
+  /** In white from cap to shoes, with a beard to be proud of and a telescope. */
+  captain: () => {
+    const navy = 0x22356e;
+    return guard(0xf2f0ea, 0xe2ded6, [
+      on('body', 0xf2f0ea, [0.68, 0.46, 0.5], [0, 0.64, 0.02], { top: 0.95 }),
+      ...[0.56, 0.7, 0.84].flatMap((y) => [-0.1, 0.1].map((x) => on('body', gold, [0.07, 0.07, 0.05], [x, y, 0.27]))),
+      on('body', navy, [0.7, 0.09, 0.52], [0, 0.46, 0.02]),
+      ...pair('Arm', gold, [0.24, 0.07, 0.26], [0.39, 0.98, 0]),
+      ...pair('Arm', navy, [0.2, 0.07, 0.22], [0.39, 0.55, 0]),
+      on('head', cream, [0.34, 0.26, 0.2], [0, 1.03, 0.09], { top: 1.2 }),
+      on('head', cream, [0.2, 0.06, 0.08], [0, 1.15, 0.17]),
+      on('head', night, [0.045, 0.05, 0.04], [-0.07, 1.23, 0.15]),
+      on('head', night, [0.045, 0.05, 0.04], [0.07, 1.23, 0.15]),
+      on('head', navy, [0.36, 0.1, 0.36], [0, 1.33, 0], undefined, 'can'),
+      on('head', night, [0.3, 0.04, 0.16], [0, 1.3, 0.2]),
+      on('head', 0xf6f4ee, [0.5, 0.14, 0.5], [0, 1.44, 0], undefined, 'can'),
+      on('head', gold, [0.12, 0.12, 0.05], [0, 1.36, 0.19]),
+      on('rightArm', gold, [0.13, 0.34, 0.13], [0.4, 0.3, 0.1], undefined, 'can'),
+      on('rightArm', navy, [0.18, 0.2, 0.18], [0.4, 0.08, 0.1], undefined, 'can'),
+      ...pair('Leg', navy, [0.23, 0.09, 0.32], [0.14, 0.045, 0.03]),
+    ]);
+  },
+  /** Whose party it is: tails, a cape, a hat as tall as his head, a moustache, and a cane. */
+  host: () =>
+    guard(0x3a2150, 0x241534, [
+      on('body', siren, [1.02, 0.94, 0.08], [0, 0.62, -0.24], { top: 0.62 }),
+      on('body', gold, [1.0, 0.09, 0.1], [0, 0.18, -0.235]),
+      on('body', cream, [0.26, 0.5, 0.05], [0, 0.78, 0.2], { top: 1.4 }),
+      on('body', gold, [0.3, 0.3, 0.05], [0, 0.62, 0.21]),
+      on('body', siren, [0.26, 0.1, 0.06], [0, 0.99, 0.21]),
+      ...pair('Arm', cream, [0.2, 0.06, 0.22], [0.39, 0.54, 0]),
+      on('head', night, [0.16, 0.05, 0.06], [-0.09, 1.1, 0.16], { turn: [0, 0, 0.35] }),
+      on('head', night, [0.16, 0.05, 0.06], [0.09, 1.1, 0.16], { turn: [0, 0, -0.35] }),
+      on('head', gold, [0.12, 0.12, 0.04], [0.07, 1.21, 0.155]),
+      on('head', night, [0.05, 0.05, 0.05], [0.07, 1.21, 0.165]),
+      on('head', night, [0.05, 0.05, 0.05], [-0.07, 1.21, 0.15]),
+      on('head', 0x241534, [0.54, 0.06, 0.54], [0, 1.32, 0], undefined, 'can'),
+      on('head', 0x241534, [0.36, 0.52, 0.36], [0, 1.58, 0], { top: 1.14 }, 'can'),
+      on('head', gold, [0.38, 0.1, 0.38], [0, 1.4, 0], undefined, 'can'),
+      on('rightArm', night, [0.06, 0.8, 0.06], [0.42, 0.1, 0.12]),
+      on('rightArm', gold, [0.16, 0.16, 0.16], [0.42, 0.5, 0.12], undefined, 'ball'),
+      ...pair('Leg', gold, [0.23, 0.05, 0.3], [0.14, 0.025, 0.03]),
+    ], cream),
 };

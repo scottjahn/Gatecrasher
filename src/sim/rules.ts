@@ -44,17 +44,19 @@ export interface Weapon {
   blast: number;
   /** Goes on through guards, until something solid stops it. */
   pierces: boolean;
+  /** How much the wind does to it. Light does not mind at all. */
+  blown: number;
 }
 
 /** Each asks for another place to stand: behind the target, in the thick of it, at the densest spot, or in line with a column. */
 export const WEAPONS: Record<WeaponName, Weapon> = {
-  confetti: { throws: 3, shots: 1, spread: 0, speed: 45, range: 32, power: 1, heavy: 1, charge: 1, blast: 0, pierces: false },
-  popper: { throws: 2.6, shots: 3, spread: 9, speed: 40, range: 17, power: 2.2, heavy: 1.2, charge: 0.9, blast: 0, pierces: false },
-  cake: { throws: 1, shots: 1, spread: 0, speed: 30, range: 28, power: 1, heavy: 2.6, charge: 3, blast: 1.4, pierces: false },
-  laser: { throws: 2, shots: 1, spread: 0, speed: 90, range: 38, power: 0.32, heavy: 1.2, charge: 1.5, blast: 0, pierces: true },
+  confetti: { throws: 3, shots: 1, spread: 0, speed: 45, range: 32, power: 1, heavy: 1, charge: 1, blast: 0, pierces: false, blown: 1 },
+  popper: { throws: 2.6, shots: 3, spread: 9, speed: 40, range: 17, power: 2.2, heavy: 1.2, charge: 0.9, blast: 0, pierces: false, blown: 1 },
+  cake: { throws: 1, shots: 1, spread: 0, speed: 30, range: 28, power: 1, heavy: 2.6, charge: 3, blast: 1.4, pierces: false, blown: 0.5 },
+  laser: { throws: 2, shots: 1, spread: 0, speed: 90, range: 38, power: 0.32, heavy: 1.2, charge: 1.5, blast: 0, pierces: true, blown: 0 },
 };
 
-export type GuardKind = 'bouncer' | 'runner' | 'doorman' | 'pinata' | 'photographer';
+export type GuardKind = 'bouncer' | 'runner' | 'doorman' | 'pinata' | 'photographer' | 'guest';
 
 export interface GuardRules {
   /** Down the lane, and sideways towards the crew once it is near. */
@@ -71,6 +73,8 @@ export const GUARDS: Record<GuardKind, GuardRules> = {
   doorman: { speed: 1.2, aside: 1.6, radius: 0.42, takes: 2 },
   pinata: { speed: 1.5, aside: 2, radius: 0.5, takes: 0 },
   photographer: { speed: 0, aside: 0, radius: 0.36, takes: 1 },
+  /** Not a guard at all, but somebody who would rather be with the crew. */
+  guest: { speed: 0, aside: 7, radius: 0.36, takes: 0 },
 };
 /** The largest `radius` above. */
 export const WIDEST_GUARD = 0.5;
@@ -96,6 +100,13 @@ export const PHOTO_WARNING = 1.3;
 export const PHOTO_HALF_WIDTH = 1.1;
 /** A dazzled crew throws nothing for this long. */
 export const DAZZLED = 1.6;
+
+/** Guests this near know the crew, run to it, and can no longer be hit. Before that, too many hits and they leave. */
+export const GUEST_KNOWS = 9;
+
+/** A crew whose middle is this near to the middle of a spotlight throws this many times as fast. */
+export const LIGHT_HALF_WIDTH = 1.3;
+export const LIGHT_RATE = 1.7;
 
 /** Part of the crew that a hazard takes in a second in the middle of it, and the least it takes. */
 export const HAZARD_SHARE = 0.3;
@@ -132,8 +143,11 @@ export const BLOW_LEAST = 3;
  * - `half`: the half of the lane the crew is in, so change sides
  * - `other`: the half he left out last time, so change back
  * - `call`: he whistles, and runners come
+ * - `beat` and `offbeat`: every other quarter of the lane, with the one the crew is in, so step to the next in time
+ * - `wave`: the whole lane but for one gap, so get into it
+ * - `quick`: a narrow strip where the crew is, with hardly a moment until the next
  */
-export type BossMove = 'strike' | 'tongs' | 'half' | 'other' | 'call';
+export type BossMove = 'strike' | 'tongs' | 'half' | 'other' | 'call' | 'beat' | 'offbeat' | 'wave' | 'quick';
 
 export interface MoveRules {
   /** Seconds before he starts, and from the first sign until it lands. */
@@ -149,13 +163,24 @@ export const MOVES: Record<BossMove, MoveRules> = {
   half: { rest: 2.2, warning: 1.4, share: 0.25 },
   other: { rest: 0.35, warning: 1.1, share: 0.25 },
   call: { rest: 1.2, warning: 1, share: 0 },
+  beat: { rest: 1.8, warning: 1.2, share: 0.2 },
+  offbeat: { rest: 0.3, warning: 0.95, share: 0.2 },
+  wave: { rest: 2, warning: 1.5, share: 0.3 },
+  quick: { rest: 0.35, warning: 0.85, share: 0.13 },
 };
 export const STRIKE_HALF_WIDTH = 1.3;
 /** Middle of each strip of the tongs, measured from the crew, and half its width. */
 export const TONGS_REACH = 2.3;
 export const TONGS_HALF_WIDTH = 1.15;
+export const QUICK_HALF_WIDTH = 1.05;
+/** How far strips that split the lane reach over the line between them, so that nobody can hide on it. */
+export const OVER_THE_LINE = 0.12;
+/** Half the width of the gap in a wave, and how far from the middle it can be. */
+export const WAVE_GAP = 0.95;
+export const WAVE_NEAREST = 0.4;
+export const WAVE_FARTHEST = 1.4;
 
-export type BossKind = 'dad' | 'security';
+export type BossKind = 'dad' | 'security' | 'dj' | 'captain' | 'host';
 
 export interface BossRules {
   /** How far he walks to either side, how fast he turns, and how fast he comes nearer. */
@@ -172,6 +197,9 @@ export interface BossRules {
 export const BOSSES: Record<BossKind, BossRules> = {
   dad: { sway: 2.2, turns: 0.9, speed: 0.7, grabs: 12, calm: ['strike', 'strike', 'tongs'], angry: ['strike', 'tongs', 'strike', 'strike'] },
   security: { sway: 1.4, turns: 0.6, speed: 0.55, grabs: 15, calm: ['half', 'other', 'call'], angry: ['half', 'other', 'call', 'tongs', 'strike'] },
+  dj: { sway: 2.3, turns: 0.7, speed: 0.55, grabs: 15, calm: ['beat', 'offbeat', 'strike'], angry: ['beat', 'offbeat', 'beat', 'offbeat', 'tongs'] },
+  captain: { sway: 1.8, turns: 0.5, speed: 0.5, grabs: 16, calm: ['wave', 'strike', 'tongs'], angry: ['wave', 'strike', 'wave', 'call'] },
+  host: { sway: 2, turns: 0.8, speed: 0.55, grabs: 18, calm: ['quick', 'quick', 'quick', 'tongs'], angry: ['quick', 'quick', 'quick', 'half', 'other', 'wave'] },
 };
 /** Guards kept ready for a boss to call. */
 export const MOST_CALLED = 48;

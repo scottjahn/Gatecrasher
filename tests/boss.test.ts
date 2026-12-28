@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isIn, moveOf } from '../src/sim/boss.ts';
-import { BOSS_STOP, BOSSES, type BossKind, type BossMove, MOVES, STEPS_PER_SECOND } from '../src/sim/rules.ts';
+import { steerLimit } from '../src/sim/formation.ts';
+import { BOSS_STOP, BOSSES, type BossKind, type BossMove, LANE_WIDTH, MOVES, OVER_THE_LINE, QUICK_HALF_WIDTH, STEER_SPEED, STEPS_PER_SECOND, STRIKE_HALF_WIDTH, WAVE_FARTHEST, WAVE_GAP } from '../src/sim/rules.ts';
 import { isOver, newWorld, type World } from '../src/sim/world.ts';
 import { happened, lane, quiet, run } from './lane.ts';
 
@@ -35,8 +36,22 @@ function meet(kind: BossKind, move: BossMove, steer: (world: World) => number): 
 
 /** The nearest place that is not marked. */
 const dodge = ({ boss, crew }: World): number => {
-  const places = [crew.x, -1.5, 1.5, 0.01, -0.01];
+  const limit = steerLimit(crew.count);
+  const places = [crew.x, ...Array.from({ length: 41 }, (_, i) => (i / 20 - 1) * limit + 0.01)].filter((x) => Math.abs(x) <= limit + 0.02);
   return places.find((x) => boss.strips.every((strip) => strip.half === 0 || !isIn({ x: strip.x, half: strip.half + 0.05 }, x))) ?? crew.x;
+};
+
+/** Metres to safety from the worst place in each move, for a crew that follows along. */
+const FARTHEST: Record<BossMove, number> = {
+  strike: STRIKE_HALF_WIDTH,
+  tongs: 0,
+  half: LANE_WIDTH / 2 + OVER_THE_LINE,
+  other: LANE_WIDTH / 2 + OVER_THE_LINE,
+  call: 0,
+  beat: LANE_WIDTH / 8 + OVER_THE_LINE,
+  offbeat: LANE_WIDTH / 8 + OVER_THE_LINE,
+  wave: LANE_WIDTH / 2 + WAVE_FARTHEST - WAVE_GAP,
+  quick: QUICK_HALF_WIDTH,
 };
 
 describe.each(Object.keys(BOSSES) as BossKind[])('%s', (kind) => {
@@ -46,8 +61,16 @@ describe.each(Object.keys(BOSSES) as BossKind[])('%s', (kind) => {
     expect(meet(kind, move, dodge)).toBe(0);
   });
 
-  it('gives time enough to cross the whole lane', () => {
-    for (const move of [...BOSSES[kind].calm, ...BOSSES[kind].angry]) expect(MOVES[move].warning).toBeGreaterThanOrEqual(1);
+  it('gives time enough to look, decide and get out of the way, even from the worst place', () => {
+    for (const move of new Set([...BOSSES[kind].calm, ...BOSSES[kind].angry])) expect(MOVES[move].warning - FARTHEST[move] / STEER_SPEED, move).toBeGreaterThanOrEqual(0.7);
+  });
+
+  it('leaves no place where a crew can just stand still', () => {
+    for (const x of [-2.4, -1.9, -0.95, 0, 0.95, 1.9, 2.4]) {
+      const world = quiet(newWorld(door(kind, 1e6), 1));
+      const events = run(world, x, (w) => w.tick > STEPS_PER_SECOND * 25);
+      expect(events.some(({ type, before, after }) => type === 'blow' && after < before), `at ${x}`).toBe(true);
+    }
   });
 
   it('gets angry when half beaten, and then has other moves', () => {

@@ -1,0 +1,47 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Drop the bass",
+  "world": "club",
+  "tip": "Speakers roll with the beat. So should you.",
+  "stars": [135, 250],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 5, "cost": 19 }, { "kind": "add", "value": 3, "cost": 9 }] },
+    { "at": 98, "gates": [{ "kind": "weapon", "weapon": "laser" }, { "kind": "add", "value": 10, "cost": 22 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": -19, "cost": 15 }, { "kind": "add", "value": 10, "cost": 21 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 21, "cost": 23 }, { "kind": "times", "value": 1, "cost": 487 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 36, "cost": 23, "rise": 2 }, { "kind": "add", "value": -83, "cost": 16, "rise": 2 }], "slides": 7 },
+    { "at": 322, "gates": [{ "kind": "add", "value": 42, "cost": 23, "rise": 3 }, { "kind": "rate", "value": 15, "cost": 8 }] },
+    { "at": 378, "gates": [{ "kind": "add", "value": -155, "cost": 12, "rise": 3 }, { "kind": "times", "value": 0, "cost": 383 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 23, "health": 4.5, "x": 0, "width": 6.8 },
+    { "at": 127, "kind": "bouncer", "guards": 23, "health": 7, "x": -2.4, "width": 1.8 },
+    { "at": 127, "kind": "bouncer", "guards": 23, "health": 7, "x": 2.4, "width": 1.8 },
+    { "at": 183, "kind": "bouncer", "guards": 39, "health": 9, "x": 0, "width": 3.4 },
+    { "at": 239, "kind": "bouncer", "guards": 69, "health": 10, "x": 0, "width": 6.8 },
+    { "at": 247, "kind": "runner", "guards": 27, "health": 9, "x": 0, "width": 6.8 },
+    { "at": 293, "kind": "doorman", "guards": 10, "health": 20, "x": 0, "width": 3.4 },
+    { "at": 295, "kind": "bouncer", "guards": 104, "health": 12, "x": 0, "width": 3.4 },
+    { "at": 351, "kind": "bouncer", "guards": 85, "health": 13, "x": -2.4, "width": 1.8 },
+    { "at": 351, "kind": "bouncer", "guards": 85, "health": 13, "x": 2.4, "width": 1.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 21, "x": 0, "width": 6.8 },
+    { "at": 414, "kind": "photographer", "guards": 1, "health": 123, "x": 0, "width": 6 }
+  ],
+  "hazards": [
+    { "at": 56, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 112, "kind": "speaker", "x": 0, "reach": 3, "seconds": 3.8 },
+    { "at": 166, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 174, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.6 },
+    { "at": 224, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 280, "kind": "speaker", "x": 0, "reach": 3, "seconds": 3.8 },
+    { "at": 334, "kind": "speaker", "x": 0, "reach": 3, "seconds": 3.8 },
+    { "at": 342, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.4 }
+  ],
+  "lights": [
+    { "at": 104, "long": 46, "x": 0, "reach": 2.6, "seconds": 7 },
+    { "at": 216, "long": 46, "x": 0, "reach": 2.6, "seconds": 6.4 },
+    { "at": 384, "long": 46, "x": 0, "reach": 2.4, "seconds": 7 }
+  ],
+  "boss": { "kind": "security", "at": 464, "health": 8600, "calls": { "guards": 12, "health": 21 } }
+}

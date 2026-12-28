@@ -1,0 +1,38 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Splash zone",
+  "world": "yacht",
+  "tip": "Wait for the water to stop. Then run.",
+  "stars": [60, 110],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 5, "cost": 20 }, { "kind": "add", "value": 3, "cost": 10 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 12, "cost": 25 }, { "kind": "weapon", "weapon": "popper" }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 13, "cost": 25 }, { "kind": "add", "value": -25, "cost": 17 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 22, "cost": 25 }, { "kind": "times", "value": 1, "cost": 521 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 70, "hidden": 186 }, { "kind": "add", "value": -37, "hidden": 186 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -142, "cost": 13, "rise": 3 }, { "kind": "times", "value": 0, "cost": 409 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 23, "health": 8, "x": 0, "width": 6.8 },
+    { "at": 127, "kind": "bouncer", "guards": 46, "health": 12, "x": 0, "width": 3.4 },
+    { "at": 183, "kind": "bouncer", "guards": 48, "health": 14, "x": -2, "width": 2.8 },
+    { "at": 186, "kind": "pinata", "guards": 3, "health": 23, "x": -2, "width": 2.8 },
+    { "at": 239, "kind": "bouncer", "guards": 75, "health": 18, "x": 0, "width": 6.8 },
+    { "at": 295, "kind": "bouncer", "guards": 76, "health": 17, "x": 1.4, "width": 4.8 },
+    { "at": 303, "kind": "runner", "guards": 45, "health": 16, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 28, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 56, "kind": "sprinkler", "x": 2.3, "seconds": 3 },
+    { "at": 110, "kind": "sprinkler", "x": -2.3, "seconds": 3 },
+    { "at": 118, "kind": "sprinkler", "x": 2.3, "seconds": 3.4 },
+    { "at": 168, "kind": "sprinkler", "x": -2.3, "seconds": 2.8 },
+    { "at": 222, "kind": "sprinkler", "x": 2.3, "seconds": 3 },
+    { "at": 230, "kind": "sprinkler", "x": -2.3, "seconds": 3.4 },
+    { "at": 334, "kind": "sprinkler", "x": -2.3, "seconds": 2.8 },
+    { "at": 342, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 }
+  ],
+  "wind": { "reach": 3.2, "seconds": 11 },
+  "boss": { "kind": "captain", "at": 408, "health": 10000, "calls": { "guards": 12, "health": 18 } }
+}

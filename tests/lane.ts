@@ -6,11 +6,13 @@ import { isOver, step, type RunEvent, type World } from '../src/sim/world.ts';
 /** An empty lane with whatever a test puts on it. */
 export const lane = (parts: Partial<Level> = {}): Level => ({
   name: 'Test',
+  world: 'backyard',
   crew: 10,
   rows: [],
   hordes: [],
   hazards: [],
   crates: [],
+  lights: [],
   boss: { kind: 'dad', at: 1000, health: 100 },
   ...parts,
 });

@@ -1,0 +1,35 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "The jetty",
+  "world": "yacht",
+  "tip": "The wind carries your shots. Aim a little against it.",
+  "stars": [290, 480],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 5, "cost": 19 }, { "kind": "add", "value": 3, "cost": 10 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": -23, "cost": 17 }, { "kind": "add", "value": 12, "cost": 24 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 23, "cost": 24 }, { "kind": "rate", "value": 10, "cost": 8 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 36, "cost": 24, "rise": 2 }, { "kind": "add", "value": -24, "cost": 17, "rise": 2 }] },
+    { "at": 266, "gates": [{ "kind": "times", "value": 1, "cost": 468 }, { "kind": "add", "value": 52, "cost": 24, "rise": 3 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -156, "cost": 17, "rise": 4 }, { "kind": "add", "value": 70, "cost": 24, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 23, "health": 11, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 46, "health": 19, "x": -1.4, "width": 4.8 },
+    { "at": 183, "kind": "bouncer", "guards": 76, "health": 23, "x": 1.4, "width": 4.8 },
+    { "at": 239, "kind": "bouncer", "guards": 90, "health": 23, "x": 0, "width": 3.4 },
+    { "at": 247, "kind": "runner", "guards": 38, "health": 22, "x": 0, "width": 6.8 },
+    { "at": 295, "kind": "bouncer", "guards": 130, "health": 40, "x": 0, "width": 6.8 },
+    { "at": 349, "kind": "doorman", "guards": 16, "health": 65, "x": 0, "width": 3.4 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 51, "x": 0, "width": 3.4 }
+  ],
+  "hazards": [
+    { "at": 112, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 224, "kind": "sprinkler", "x": -2.3, "seconds": 3.2 }
+  ],
+  "crates": [
+    { "at": 172, "x": -2.4, "health": 286, "gives": { "kind": "add", "value": 34 } }
+  ],
+  "wind": { "reach": 2.6, "seconds": 13 },
+  "boss": { "kind": "security", "at": 408, "health": 21100, "calls": { "guards": 12, "health": 51 } }
+}

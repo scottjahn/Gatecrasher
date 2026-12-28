@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Full house",
+  "world": "backyard",
   "tip": "Everyone is here. Even you.",
   "stars": [60, 105],
   "crew": 12,

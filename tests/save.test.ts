@@ -53,7 +53,7 @@ describe('a save', () => {
 
   it('uses the names of levels that exist', () => {
     const ten = read('{"game":"Gatecrasher","version":1,"level":99}');
-    expect(Object.keys(ten.levels)).toEqual(levelIds());
+    expect(Object.keys(ten.levels)).toEqual(levelIds().slice(0, 10));
   });
 
   it.each([['nothing', ''], ['no JSON', '{"game":'], ['a list', '[]'], ['another game', '{"game":"Warstory","version":2}'], ['no version', '{"game":"Gatecrasher"}'], ['a number', '7'], ['null', 'null']])(

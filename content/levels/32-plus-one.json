@@ -1,0 +1,33 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Plus one",
+  "world": "mansion",
+  "tip": "The Host strikes fast. Keep moving.",
+  "stars": [80, 125],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "popper" }, { "kind": "add", "value": 5, "cost": 17 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": -11, "cost": 12 }, { "kind": "add", "value": 6, "cost": 17 }] },
+    { "at": 154, "gates": [{ "kind": "times", "value": 2, "lock": 499 }, { "kind": "add", "value": 13, "cost": 26 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 25, "cost": 26 }, { "kind": "add", "value": -62, "cost": 18 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 37, "cost": 26, "rise": 2 }, { "kind": "rate", "value": 10, "cost": 8 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -169, "cost": 14, "rise": 4 }, { "kind": "times", "value": 0, "cost": 422 }] }
+  ],
+  "hordes": [
+    { "at": 68, "kind": "guest", "guards": 5, "health": 4.5, "x": -2, "width": 2.8 },
+    { "at": 71, "kind": "bouncer", "guards": 24, "health": 8, "x": 2, "width": 2.8 },
+    { "at": 127, "kind": "bouncer", "guards": 27, "health": 10, "x": -1.4, "width": 4.8 },
+    { "at": 180, "kind": "guest", "guards": 12, "health": 8, "x": 2, "width": 2.8 },
+    { "at": 181, "kind": "doorman", "guards": 5, "health": 16, "x": -2, "width": 2.8 },
+    { "at": 183, "kind": "bouncer", "guards": 44, "health": 12, "x": -2, "width": 2.8 },
+    { "at": 239, "kind": "bouncer", "guards": 68, "health": 15, "x": 0, "width": 3.4 },
+    { "at": 247, "kind": "runner", "guards": 34, "health": 14, "x": 0, "width": 6.8 },
+    { "at": 292, "kind": "guest", "guards": 11, "health": 21, "x": -2, "width": 2.8, "strong": 3 },
+    { "at": 295, "kind": "bouncer", "guards": 118, "health": 20, "x": 2, "width": 2.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 32, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 112, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 }
+  ],
+  "boss": { "kind": "host", "at": 408, "health": 15100 }
+}

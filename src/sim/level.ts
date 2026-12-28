@@ -57,6 +57,17 @@ export interface HazardSpec {
   health?: number;
 }
 
+/** A circle of light that goes along with the crew for a while, and wanders from side to side. */
+export interface LightSpec {
+  at: number;
+  /** Metres it goes along. */
+  long: number;
+  x: number;
+  reach: number;
+  /** There and back. */
+  seconds: number;
+}
+
 export interface CrateSpec {
   at: number;
   x: number;
@@ -73,8 +84,13 @@ export interface BossSpec {
   calls?: { guards: number; health: number };
 }
 
+/** Where the party is. It decides what everything around the lane looks like. */
+export const WORLDS = ['backyard', 'club', 'yacht', 'mansion'] as const;
+export type WorldName = (typeof WORLDS)[number];
+
 export interface Level {
   name: string;
+  world: WorldName;
   /** Shown before the start, when there is something new to know. */
   tip?: string;
   /** Members that have to get in for two stars, and for three. */
@@ -87,15 +103,18 @@ export interface Level {
   hordes: HordeSpec[];
   hazards: HazardSpec[];
   crates: CrateSpec[];
+  lights: LightSpec[];
+  /** Blows shots to the side, first one way and then the other: metres a second at its strongest, and seconds for both. */
+  wind?: { reach: number; seconds: number };
   boss: BossSpec;
   /** Members that throw one by one, if it is not the usual number. */
   throwers?: number;
 }
 
 /** A level as it is in its file, where empty lists may be left out. */
-export type LevelFile = Omit<Level, 'hazards' | 'crates'> & Partial<Pick<Level, 'hazards' | 'crates'>>;
+export type LevelFile = Omit<Level, 'hazards' | 'crates' | 'lights'> & Partial<Pick<Level, 'hazards' | 'crates' | 'lights'>>;
 
-export const levelFrom = ({ hazards = [], crates = [], ...rest }: LevelFile): Level => ({ ...rest, hazards, crates });
+export const levelFrom = ({ hazards = [], crates = [], lights = [], ...rest }: LevelFile): Level => ({ ...rest, hazards, crates, lights });
 
 /** What a level is called in a save: the name of its file without the number, so that levels can change places. */
 export const idOf = (file: string): string => file.replace(/^.*\//, '').replace(/^\d+-|\.json$/g, '');

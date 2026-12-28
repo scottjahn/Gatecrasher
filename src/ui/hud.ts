@@ -1,5 +1,5 @@
 /** The words and numbers over a run: crew size, how far it is, and the boss's health. */
-import { BOSS_NAMES, WEAPON_NAMES, WEAPON_WORDS } from '../names.ts';
+import { BOSS_NAMES, RUN, WEAPON_NAMES, WEAPON_WORDS } from '../words.ts';
 import { load, save } from '../platform/saved.ts';
 import { gateLabel, type Prize } from '../sim/gates.ts';
 import { BOSS_STOP } from '../sim/rules.ts';
@@ -10,7 +10,7 @@ import { make } from './make.ts';
 /** What a gate or a crate did, in a few words, or `null` if it did nothing. */
 export function news(prize: Prize, before: number, after: number): { text: string; good: boolean } | null {
   if (prize.weapon) return { text: `${WEAPON_NAMES[prize.weapon]}!`, good: true };
-  if (prize.kind === 'rate') return { text: `${gateLabel(prize)} ${prize.value < 0 ? 'slower' : 'faster'}`, good: prize.value >= 0 };
+  if (prize.kind === 'rate') return { text: `${gateLabel(prize)} ${prize.value < 0 ? RUN.slower : RUN.faster}`, good: prize.value >= 0 };
   if (after === before) return null;
   return { text: after < before ? `−${before - after}` : `+${after - before}`, good: after >= before };
 }
@@ -44,6 +44,8 @@ export class Hud {
   /** The most metres anyone got in the party without end, or `null` when there is a door to get to. */
   private farthest: number | null = null;
   private jumped = 0;
+  /** What this run has already said once. */
+  private readonly told = new Set<string>();
   /** Whether this player has been told that gates can be shot up. */
   private taught = load('taught') === 'yes';
 
@@ -63,7 +65,7 @@ export class Hud {
     this.hint = make('div', 'hint', parent);
     make('div', 'hand', this.hint).innerHTML = HAND;
     this.hintText = make('p', '', this.hint);
-    make('p', 'keys', this.hint).innerHTML = 'or <kbd>←</kbd> <kbd>→</kbd>';
+    make('p', 'keys', this.hint).innerHTML = `${RUN.orKeys} <kbd>←</kbd> <kbd>→</kbd>`;
   }
 
   /** Text to show while the run waits for the player, or `null` when it is under way. */
@@ -71,7 +73,7 @@ export class Hud {
     this.hint.hidden = !hint;
     this.hintText.textContent = hint;
     // The hand shows how, so it is there only when dragging helps.
-    this.hint.classList.toggle('drag', !!hint?.startsWith('Drag'));
+    this.hint.classList.toggle('drag', hint === RUN.steer || hint === RUN.goOn);
     if (hint === null) this.intro.hidden = true;
   }
 
@@ -84,6 +86,7 @@ export class Hud {
     this.introTip.textContent = level.tip ?? '';
     this.shownCrew = -1;
     this.biggest = 0;
+    this.told.clear();
   }
 
   /** The run is over, and the result takes its place. */
@@ -101,18 +104,24 @@ export class Hud {
       } else if (type === 'gateRaised' && !this.taught) {
         this.taught = true;
         save('taught', 'yes');
-        this.say('Shoot it higher!', true, 1900);
+        this.say(RUN.shootHigher, true, 1900);
       } else if (type === 'blow' && after < before) {
         this.say(`−${before - after}`, false);
         // The other strip of the same blow would say it again.
         break;
       } else if (type === 'gateShut') {
-        this.say('Still locked!', false);
+        this.say(RUN.stillLocked, false);
+      } else if (type === 'lit' && !this.told.has(type)) {
+        this.told.add(type);
+        this.say(RUN.lit, true, 1700);
+      } else if (type === 'offended' && !this.told.has(type)) {
+        this.told.add(type);
+        this.say(RUN.offended, false, 1700);
       } else if (type === 'whistle') {
-        this.say('Tweeeet!', false);
+        this.say(RUN.whistle, false);
       } else if (type === 'flash') {
         this.flash.animate([{ opacity: 0.4 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' });
-        if (after > 0) this.say('Dazzled!', false);
+        if (after > 0) this.say(RUN.dazzled, false);
       }
     }
   }
@@ -128,8 +137,9 @@ export class Hud {
     }
     this.crew.style.transform = `translate(${place.x.toFixed(1)}px, ${place.y.toFixed(1)}px) translate(-50%, -100%)`;
     this.crew.classList.toggle('dazzled', crew.dazzled > 0);
+    this.crew.classList.toggle('lit', crew.lit);
     const fighting = boss.awake > 0 || phase === 'boss';
-    const name = fighting ? BOSS_NAMES[boss.kind] : this.farthest === null ? 'To the door' : `${Math.floor(walked)} m`;
+    const name = fighting ? BOSS_NAMES[boss.kind] : this.farthest === null ? RUN.door : RUN.metres(Math.floor(walked));
     if (name !== this.shownName) {
       if (fighting) this.say(`${name}!`, false, 1700);
       this.shownName = name;

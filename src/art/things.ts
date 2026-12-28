@@ -1,6 +1,6 @@
 /** Hazards, crates and what the crew throws. */
-import type { BufferGeometry } from 'three';
-import { CRATE_RADIUS, SPEAKER_RADIUS, TOWER_RADIUS, type WeaponName } from '../sim/rules.ts';
+import { type BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute } from 'three';
+import { CRATE_RADIUS, LIGHT_HALF_WIDTH, SPEAKER_RADIUS, TOWER_RADIUS, type WeaponName } from '../sim/rules.ts';
 import type { ThingKind } from '../sim/state.ts';
 import { block, box, join, type Three } from './shapes.ts';
 import { COLORS } from './style.ts';
@@ -57,6 +57,25 @@ export function sprayShape(): BufferGeometry {
   return join(jets.flat(), 0.2);
 }
 
+/** A beam of light from high up in front down to the lane. It is added to what is behind it, twice, as it has two walls: so it is very dark. */
+export function beamShape(): BufferGeometry {
+  const beam = new CylinderGeometry(0.1, LIGHT_HALF_WIDTH, 13, 16, 1, true).translate(0, 6.5, 0);
+  beam.deleteAttribute('uv');
+  const points = beam.getAttribute('position');
+  const colors: number[] = [];
+  const color = new Color(0xffe9a0);
+  for (let i = 0; i < points.count; i++) {
+    const up = points.getY(i) / 13;
+    // Leans up the lane, away from the camera.
+    points.setZ(i, points.getZ(i) * 1.3 - up * 11);
+    colors.push(...color.toArray().map((part) => part * (0.012 + 0.03 * up)));
+  }
+  return beam.setAttribute('color', new Float32BufferAttribute(colors, 3));
+}
+
+/** A streak of wind. */
+export const streakShape = (): BufferGeometry => box(0xffffff, [1.9, 0.035, 0.035], [0, 0, 0]);
+
 /** Smoke from the barbecue, in puffs that grow and shrink. */
 export const puffShape = (): BufferGeometry => block('ball', 0xe9d3dc, [1, 1, 1], [0, 0, 0]);
 
@@ -75,9 +94,10 @@ export const SHOT_SHAPES: Record<WeaponName, () => BufferGeometry> = {
 
 /**
  * The balloon arch of a gate, `width` by `height`, without its sign. It is painted in shades of white, and takes on the
- * colour of what the gate does.
+ * colour of what the gate does. On top is an arrow that points up for a good one and down for a bad one, so that nobody has
+ * to tell the colours apart.
  */
-export function archShape(width: number, height: number): BufferGeometry {
+export function archShape(width: number, height: number, points: 'up' | 'down' | null = null): BufferGeometry {
   const light = 0xffffff;
   const dark = 0xb9b9b9;
   const balloon = (i: number, x: number, y: number, size: number) => block('ball', i % 2 ? dark : light, [size, size * 1.12, size], [x, y, 0.02]);
@@ -86,7 +106,8 @@ export function archShape(width: number, height: number): BufferGeometry {
     const along = (i + 0.5) / 8;
     return balloon(i, (along - 0.5) * width, height + 0.06 + 0.3 * Math.sin(Math.PI * along), i % 2 ? 0.52 : 0.64);
   });
-  return join([...up, ...over], 0.4);
+  const arrow = points ? [block('cone', light, [1.05, 0.62, 0.4], [0, 0.24, 0]), box(light, [0.4, 0.5, 0.24], [0, -0.28, 0])] : [];
+  return join([...up, ...over, ...arrow.map((part) => part.rotateZ(points === 'down' ? Math.PI : 0).translate(0, height + 1.14, 0.02))], 0.4);
 }
 
 export const PARTY_COLORS = [gold, pink, mint, sky, orange];

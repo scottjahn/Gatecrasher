@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "The driveway",
+  "world": "backyard",
   "stars": [90, 140],
   "crew": 8,
   "rows": [

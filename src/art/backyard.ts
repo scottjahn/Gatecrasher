@@ -1,40 +1,20 @@
 /** The first world: a backyard barbecue at sunset. The lane is the driveway, and the house stands at the end of it. */
-import { type BufferGeometry, Color, PlaneGeometry } from 'three';
+import type { BufferGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LANE_WIDTH } from '../sim/rules.ts';
-import { block, box, fill, join } from './shapes.ts';
+import { at, DOOR, doorHalf, type Front, glowBehindDoor, hedge as hedgeOf, kerbs, lane, type Place, stripes, tree as treeOf } from './scenery.ts';
+import { block, box, join } from './shapes.ts';
 import { COLORS } from './style.ts';
 
 const { gold, orange, pink, mint, sky, cream, night, siren, silver } = COLORS;
 const STONE = 0xb8a4b4;
 const WOOD = 0x8a5f45;
-const LEAVES = 0x4f9560;
-const LEAVES_DARK = 0x3f7f58;
+const LEAVES: [number, number] = [0x4f9560, 0x3f7f58];
 const WHITE = 0xf4e6dc;
 
-export const BACKYARD = {
-  /** From the top of the sky down to where it meets the ground, which is also the colour of the fog. */
-  sky: ['#38266e', '#6b3a8c', '#c25a94', '#f08d86'],
-  haze: 0xf08d86,
-  hills: 0xd9788a,
-  lawn: 0x5aa061,
-  lawnMown: 0x68ad66,
-  driveway: 0x8f7d9c,
-  seam: 0x7d6c8d,
-  chalk: 0xd9c6cf,
-};
+const HILLS = 0xd9788a;
 
-/** The garden repeats after this many metres, so that it can slide back unnoticed. */
-export const STRETCH = 48;
-
-const flat = (color: number, width: number, length: number, x: number, y: number, z: number): BufferGeometry => {
-  const plane = new PlaneGeometry(width, length).rotateX(-Math.PI / 2).translate(x, y, z);
-  plane.deleteAttribute('uv');
-  return fill(plane, 'color', new Color(color).toArray());
-};
-
-/** Moves what `make` builds around 0, 0 to where it stands. */
-const at = (x: number, z: number, blocks: BufferGeometry[]): BufferGeometry[] => blocks.map((shape) => shape.translate(x, 0, z));
+const hedge = (x: number, from: number, to: number) => hedgeOf(x, from, to, LEAVES);
+const tree = (x: number, z: number, size: number) => treeOf(x, z, size, WOOD, LEAVES);
 
 function fence(x: number, from: number, to: number): BufferGeometry[] {
   const length = from - to;
@@ -42,27 +22,6 @@ function fence(x: number, from: number, to: number): BufferGeometry[] {
   const many = Math.floor(length / 0.8);
   return [...rails, ...Array.from({ length: many }, (_, i) => box(WHITE, [0.09, 0.95, 0.3], [x, 0.48, from - (i + 0.5) * (length / many)], { top: 0.55 }))];
 }
-
-function hedge(x: number, from: number, to: number): BufferGeometry[] {
-  const many = Math.round((from - to) / 2.6);
-  return Array.from({ length: many }, (_, i) => {
-    const z = from - (i + 0.5) * ((from - to) / many);
-    const height = 1 + 0.25 * Math.sin(i * 2.4);
-    return [
-      box(i % 2 ? LEAVES : LEAVES_DARK, [1.1, height, 2.7], [x, height / 2, z]),
-      block('ball', [pink, gold, cream][i % 3], [0.24, 0.24, 0.24], [x - Math.sign(x) * 0.5, height * 0.8, z + 0.6]),
-      block('ball', [gold, cream, pink][i % 3], [0.24, 0.24, 0.24], [x - Math.sign(x) * 0.45, height * 0.96, z - 0.5]),
-    ];
-  }).flat();
-}
-
-const tree = (x: number, z: number, size: number): BufferGeometry[] =>
-  at(x, z, [
-    block('can', WOOD, [0.5 * size, 2 * size, 0.5 * size], [0, size, 0], { top: 0.7 }),
-    block('ball', LEAVES_DARK, [2.8 * size, 2.2 * size, 2.8 * size], [0, 2.6 * size, 0]),
-    block('ball', LEAVES, [2.2 * size, 1.9 * size, 2.2 * size], [0.7 * size, 3.5 * size, 0.2]),
-    block('ball', LEAVES, [1.9 * size, 1.6 * size, 1.9 * size], [-0.8 * size, 3.3 * size, 0.3]),
-  ]);
 
 const grill = (x: number, z: number, size = 1): BufferGeometry[] =>
   at(x, z, [
@@ -82,20 +41,16 @@ const table = (x: number, z: number, color: number): BufferGeometry[] =>
   ]);
 
 const chair = (x: number, z: number, color: number, turn: number): BufferGeometry[] =>
-  at(x, z, [box(color, [0.7, 0.12, 0.7], [0, 0.42, 0]), box(color, [0.7, 0.8, 0.12], [0, 0.8, 0.34]), box(cream, [0.66, 0.4, 0.62], [0, 0.2, 0])].map((shape) => shape.rotateY(turn)));
+  at(x, z, [box(color, [0.7, 0.12, 0.7], [0, 0.42, 0]), box(color, [0.7, 0.8, 0.12], [0, 0.8, 0.34]), box(cream, [0.66, 0.4, 0.62], [0, 0.2, 0])], turn);
 
 const flamingo = (x: number, z: number, turn: number): BufferGeometry[] =>
-  at(
-    x,
-    z,
-    [
-      box(0x5a4a5e, [0.06, 0.7, 0.06], [0, 0.35, 0]),
-      block('ball', pink, [0.38, 0.34, 0.62], [0, 0.82, 0]),
-      box(pink, [0.09, 0.56, 0.09], [0, 1.16, -0.24], { turn: [0.25, 0, 0] }),
-      block('ball', pink, [0.2, 0.2, 0.22], [0, 1.44, -0.3]),
-      box(night, [0.07, 0.09, 0.16], [0, 1.4, -0.45]),
-    ].map((shape) => shape.rotateY(turn)),
-  );
+  at(x, z, [
+    box(0x5a4a5e, [0.06, 0.7, 0.06], [0, 0.35, 0]),
+    block('ball', pink, [0.38, 0.34, 0.62], [0, 0.82, 0]),
+    box(pink, [0.09, 0.56, 0.09], [0, 1.16, -0.24], { turn: [0.25, 0, 0] }),
+    block('ball', pink, [0.2, 0.2, 0.22], [0, 1.44, -0.3]),
+    box(night, [0.07, 0.09, 0.16], [0, 1.4, -0.45]),
+  ], turn);
 
 const gnome = (x: number, z: number): BufferGeometry[] =>
   at(x, z, [
@@ -125,18 +80,9 @@ const castle = (x: number, z: number): BufferGeometry[] =>
 
 const cooler = (x: number, z: number): BufferGeometry[] => at(x, z, [box(siren, [0.9, 0.5, 0.6], [0, 0.25, 0]), box(cream, [0.94, 0.14, 0.64], [0, 0.56, 0])]);
 
-/** Where guests dance, and where smoke rises, in metres from the lane and along the stretch. */
-export const DANCERS: [x: number, z: number][] = [
-  [-7.4, -19], [-8.6, -20.6], [-9.8, -18.6], [-11.4, -21.4], [-8.2, -44], [-10.2, -42.6],
-  [7.2, -36.5], [8.8, -35], [10.4, -37.4], [7.9, -5.2], [9.6, -6.4], [12.4, -24],
-];
-export const FIRES: [x: number, y: number, z: number][] = [[-7.2, 1.2, -25.5], [9.4, 1.2, -41.6]];
-
-/** One stretch of the garden on both sides of the lane, from 0 up to `STRETCH` metres. */
-export function garden(): BufferGeometry {
-  const kerb = LANE_WIDTH / 2 + 0.2;
+function garden(): BufferGeometry {
   const things = join([
-    ...[-kerb, kerb].map((x) => box(STONE, [0.36, 0.2, STRETCH], [x, 0.06, -STRETCH / 2])),
+    ...kerbs(STONE),
     ...fence(-6, 0, -15), ...hedge(-6.4, -31, -41), ...fence(-6, -41, -48),
     ...hedge(6.4, -8, -18.5), ...fence(6, -18.5, -32),
     ...grill(-7.2, -25.5), ...grill(9.4, -41.6),
@@ -149,35 +95,23 @@ export function garden(): BufferGeometry {
     ...tree(-9.4, -13, 1), ...tree(-16.5, -20, 1.5), ...tree(-11, -36.4, 1.2), ...tree(-19, -42, 1.7),
     ...tree(10.6, -29, 1.1), ...tree(17.5, -31, 1.6), ...tree(20, -45, 1.5), ...tree(24, -4, 1.7),
   ], 3.2);
-  const ground = [
-    flat(BACKYARD.driveway, LANE_WIDTH, STRETCH, 0, 0, -STRETCH / 2),
-    // Mown in stripes.
-    ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [-1, 1].map((side) => flat(i % 2 ? BACKYARD.lawn : BACKYARD.lawnMown, 110, 6, side * (55 + LANE_WIDTH / 2), -0.02, -i * 6 - 3))),
-    ...Array.from({ length: 12 }, (_, i) => flat(BACKYARD.seam, LANE_WIDTH, 0.09, 0, 0.01, -i * 4 - 2)),
-    // The middle, drawn with chalk, because the two halves are what the game is about.
-    ...Array.from({ length: 12 }, (_, i) => flat(BACKYARD.chalk, 0.14, 1.5, 0, 0.012, -i * 4)),
-  ];
-  return mergeGeometries([things, ...ground]);
+  // The driveway, and a lawn that has been mown in stripes.
+  return mergeGeometries([things, ...lane(0x8f7d9c, 0x7d6c8d, 0xd9c6cf), ...stripes(0x5aa061, 0x68ad66)]);
 }
 
 /** Roofs and trees of the neighbours, against the sky. They never come nearer. */
-export function neighbours(): BufferGeometry {
-  const { hills } = BACKYARD;
+function neighbours(): BufferGeometry {
   const blocks: BufferGeometry[] = [];
   for (let i = -9; i <= 9; i++) {
     const x = i * 13 + 4 * Math.sin(i * 5);
     const height = 9 + 3 * Math.sin(i * 2.7);
-    if (i % 3 === 0) blocks.push(box(hills, [9, height, 4], [x, height / 2, 0]), block('cone', hills, [13, 5, 6], [x, height + 2.4, 0]));
-    else blocks.push(block('ball', hills, [12, height * 1.5, 6], [x, height * 0.4, 0]), block('ball', hills, [9, height * 1.2, 6], [x + 6, height * 0.35, 0]));
+    if (i % 3 === 0) blocks.push(box(HILLS, [9, height, 4], [x, height / 2, 0]), block('cone', HILLS, [13, 5, 6], [x, height + 2.4, 0]));
+    else blocks.push(block('ball', HILLS, [12, height * 1.5, 6], [x, height * 0.4, 0]), block('ball', HILLS, [9, height * 1.2, 6], [x + 6, height * 0.35, 0]));
   }
   return mergeGeometries(blocks);
 }
 
-/** How wide the door is, and how high. */
-export const DOOR: [width: number, height: number] = [3.4, 4.3];
-
-/** The front of the house around 0, 0, looking down the lane: the walls, and what shines by itself. */
-export function house(): { walls: BufferGeometry; lights: BufferGeometry; door: BufferGeometry } {
+function house(): Front {
   // Cool and pale, so that whoever stands in front of the door can be seen.
   const wall = 0xb3a4d6;
   const roof = 0x69406e;
@@ -210,17 +144,28 @@ export function house(): { walls: BufferGeometry; lights: BufferGeometry; door: 
   ], 6);
   const pane = 0xffdf8a;
   const lights = mergeGeometries([
-    box(0xfff0b8, [wide, high, 0.3], [0, high / 2 + 0.22, 0.14]),
+    glowBehindDoor(),
     ...windows.flatMap((x) => [-0.62, 0.62].flatMap((a) => [2.5, 3.72].map((y) => box(pane, [1.1, 1.08, 0.3], [x + a, y, 0.12])))),
     ...[-8.6, 8.6].flatMap((x) => [-0.5, 0.5].map((a) => box(pane, [0.85, 1.3, 0.3], [x + a, 8, 1.8]))),
     ...[-2.2, 2.2].map((x) => block('ball', 0xfff3c4, [0.45, 0.45, 0.45], [x, 4.7, 1.6])),
   ]);
-  // Half of the door, with its hinge at 0.
-  const [w, h] = [wide / 2, high];
-  const door = join([
-    box(0x3f9a94, [w, h, 0.16], [w / 2, h / 2, 0]),
-    ...[0.27, 0.72].map((y) => box(0x58b8ae, [w * 0.66, h * 0.36, 0.1], [w / 2, h * y, 0.08])),
-    block('ball', gold, [0.24, 0.24, 0.24], [w * 0.84, h * 0.48, 0.16]),
-  ]);
-  return { walls, lights, door };
+  return { walls, lights, door: join(doorHalf(0x3f9a94, 0x58b8ae)) };
 }
+
+export const backyard: Place = {
+  sky: ['#38266e', '#6b3a8c', '#c25a94', '#f08d86'],
+  haze: 0xf08d86,
+  // Low and from the left behind the crew.
+  sun: { color: 0xffd0a0, strength: 2.5, from: [-7, 10, 9] },
+  shade: { above: 0xe6d4ff, below: 0xa06a86, strength: 1.9 },
+  posts: 0x8a5f45,
+  bulbs: [gold, pink, mint, sky],
+  stretch: () => ({ things: garden(), shine: null }),
+  far: neighbours,
+  front: house,
+  dancers: [
+    [-7.4, -19], [-8.6, -20.6], [-9.8, -18.6], [-11.4, -21.4], [-8.2, -44], [-10.2, -42.6],
+    [7.2, -36.5], [8.8, -35], [10.4, -37.4], [7.9, -5.2], [9.6, -6.4], [12.4, -24],
+  ],
+  fires: [[-7.2, 1.2, -25.5], [9.4, 1.2, -41.6]],
+};

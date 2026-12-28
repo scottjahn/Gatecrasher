@@ -3,7 +3,7 @@ import { OrthographicCamera, Scene, SRGBColorSpace, WebGLRenderTarget, type WebG
 import { type Costume, COSTUMES } from '../art/figure.ts';
 import { COLORS } from '../art/style.ts';
 import { Figures } from './figures.ts';
-import { sunset } from './light.ts';
+import { daylight } from './light.ts';
 
 const WIDTH = 220;
 const HEIGHT = 260;
@@ -22,7 +22,7 @@ export function takePortraits(renderer: WebGLRenderer): Record<Costume, string> 
   const pixels = new Uint8Array(WIDTH * HEIGHT * 4);
   const pictures = Object.entries(COSTUMES).map(([name, make]) => {
     const scene = new Scene();
-    sunset(scene);
+    daylight(scene);
     const figures = new Figures(make(), 1, 0.3, [COLORS.pink]);
     figures.begin();
     figures.put(0, 0, 1, 0.9, 0.5);

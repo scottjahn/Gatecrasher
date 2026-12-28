@@ -1,10 +1,10 @@
 /** In the settings: a copy of the save in a file, and back again. */
 import { handOver, pickText } from '../platform/copies.ts';
 import { fromText, starsIn, toText, type Save } from '../progress/save.ts';
+import { COPIES } from '../words.ts';
 import { make, makeButton } from './make.ts';
 
-const PROBLEMS = { broken: 'That is not a Gatecrasher save, or it is damaged.', newer: 'That copy is from a newer version. Update the game first.' };
-const sum = (save: Save) => `${starsIn(save)} stars and ${save.coins} coins`;
+const sum = (save: Save) => COPIES.sum(starsIn(save), save.coins);
 
 export class Copies {
   readonly part: HTMLElement;
@@ -14,23 +14,23 @@ export class Copies {
 
   constructor(parent: HTMLElement, now: () => Save, take: (save: Save) => void) {
     this.part = make('div', 'copies', parent);
-    makeButton(this.part, 'small', 'Keep a copy', () => {
+    makeButton(this.part, 'small', COPIES.keep, () => {
       const name = `gatecrasher-${sum(now()).replace(/\W+/g, '-')}.json`;
       handOver(toText(now()), name);
-      this.say(`Saved as ${name}`);
+      this.say(COPIES.kept(name));
     });
-    makeButton(this.part, 'small', 'Load a copy', async () => {
+    makeButton(this.part, 'small', COPIES.load, async () => {
       const text = await pickText();
       if (text === null) return;
       const read = fromText(text);
-      if ('problem' in read) this.say(PROBLEMS[read.problem]);
-      else this.say(`That copy has ${sum(read.save)}. It takes the place of the ${sum(now())} here.`, read.save);
+      if ('problem' in read) this.say(COPIES[read.problem]);
+      else this.say(COPIES.found(sum(read.save), sum(now())), read.save);
     });
     this.words = make('p', '', this.part);
     this.words.setAttribute('role', 'status');
-    this.use = makeButton(this.part, 'small', 'Use the copy', () => {
+    this.use = makeButton(this.part, 'small', COPIES.use, () => {
       if (this.found) take(this.found);
-      this.say('Loaded.');
+      this.say(COPIES.loaded);
     });
     this.say('');
   }

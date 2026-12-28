@@ -1,11 +1,10 @@
 /** The art page of the dev server, at /art.html: every character and thing close up, seen from the front and from behind. */
 import { Color, Group, Mesh, MeshLambertMaterial, OrthographicCamera, Scene, WebGLRenderer } from 'three';
 import { BOSS_FIGURES, COSTUMES, GUARD_FIGURES, guestFigure } from '../src/art/figure.ts';
-import { BACKYARD } from '../src/art/backyard.ts';
 import { CLOTHES } from '../src/art/style.ts';
 import { archShape, SHOT_SHAPES, THING_SHAPES } from '../src/art/things.ts';
 import { Figures } from '../src/render/figures.ts';
-import { sunset } from '../src/render/light.ts';
+import { daylight } from '../src/render/light.ts';
 import type { BufferGeometry } from 'three';
 
 const CELL = 170;
@@ -28,7 +27,7 @@ const items: Item[] = [
   ...people(BOSS_FIGURES, 1.9),
   ...things(THING_SHAPES, 2.6),
   ...things(SHOT_SHAPES, 1),
-  ...things({ gate: () => archShape(3.8, 2.4) }, 4),
+  ...things({ gate: () => archShape(3.8, 2.4, 'up'), trap: () => archShape(3.8, 2.4, 'down') }, 4),
 ];
 
 const canvas = document.querySelector('canvas')!;
@@ -42,8 +41,8 @@ renderer.setScissorTest(true);
 const views = items.flatMap((item) => [false, true].map((turned) => ({ item, turned })));
 const scenes = views.map(({ item, turned }, i) => {
   const scene = new Scene();
-  scene.background = new Color(BACKYARD.driveway);
-  sunset(scene);
+  scene.background = new Color(0x8f7d9c);
+  daylight(scene);
   const group = new Group();
   let move = (_: number) => {};
   if (item.person) {

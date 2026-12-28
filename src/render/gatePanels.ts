@@ -1,5 +1,5 @@
 /** The gates coming up the lane: balloon arches, with what they do written on the banner. */
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three';
+import { BoxGeometry, type BufferGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three';
 import { COLORS } from '../art/style.ts';
 import { archShape } from '../art/things.ts';
 import type { Prize } from '../sim/gates.ts';
@@ -14,6 +14,8 @@ const HEIGHT = 2.4;
 const PANELS = 8;
 
 const ARCH = archShape(WIDTH, HEIGHT);
+/** Good and bad can be told apart without their colours. */
+const ARCHES: Partial<Record<Mood, BufferGeometry>> = { good: archShape(WIDTH, HEIGHT, 'up'), bad: archShape(WIDTH, HEIGHT, 'down') };
 const BALLOONS = Object.fromEntries(
   (['good', 'bad', 'nothing', 'weapon', 'unknown', 'shut'] as const).map((mood) => [mood, new MeshLambertMaterial({ color: COLORS[mood], vertexColors: true, emissive: COLORS[mood], emissiveIntensity: 0.25 })]),
 ) as Record<Mood, MeshLambertMaterial>;
@@ -55,6 +57,7 @@ class Panel {
     this.mood = mood;
     this.sign.show(gate, gate.lock ? 'locked' : gate.hidden ? 'hidden' : 'open', narrow);
     this.arch.material = BALLOONS[mood];
+    this.arch.geometry = ARCHES[mood] ?? ARCH;
     this.pulse = Math.max(0, this.pulse - seconds * 6);
     const size = 1 + this.pulse * 0.07;
     group.position.set(gate.x, 0, walked - gate.at);

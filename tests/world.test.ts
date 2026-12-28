@@ -5,6 +5,7 @@ import { stressLevel } from '../src/sim/stress.ts';
 import { isOver, newWorld, startAt, step, type World } from '../src/sim/world.ts';
 import { casual, greedy, play } from '../tools/bots.ts';
 import { readLevels } from '../tools/levels.ts';
+import { usualPerks } from '../tools/usual.ts';
 import { after, happened, lane, run } from './lane.ts';
 
 const levels = readLevels();
@@ -175,7 +176,7 @@ describe.each(levels.map((level, i) => ({ level, number: i + 1, name: level.name
   });
 
   it('takes one to two minutes', () => {
-    const { seconds } = play(level, 2, greedy());
+    const { seconds } = play(level, 2, greedy(), usualPerks(levels.indexOf(level) + 1));
     expect(seconds).toBeGreaterThan(50);
     expect(seconds).toBeLessThan(120);
   });

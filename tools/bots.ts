@@ -5,7 +5,7 @@ import { isAiming } from '../src/sim/guards.ts';
 import type { Level } from '../src/sim/level.ts';
 import type { Perks } from '../src/sim/perks.ts';
 import { next, type Rng } from '../src/sim/rng.ts';
-import { MARCH_SPEED, PHOTO_HALF_WIDTH, STEPS_PER_SECOND, WEAPONS } from '../src/sim/rules.ts';
+import { LANE_WIDTH, LIGHT_HALF_WIDTH, MARCH_SPEED, PHOTO_HALF_WIDTH, STEPS_PER_SECOND, WEAPONS } from '../src/sim/rules.ts';
 import { isHarmful } from '../src/sim/things.ts';
 import { isOver, newWorld, step, type Gate, type World } from '../src/sim/world.ts';
 
@@ -68,6 +68,44 @@ function outOfMarks({ boss, guards, awake, crew }: World, x: number): number {
   return good.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0] ?? x;
 }
 
+/** Where to stand for shots to land on something: against the wind, by as much as it carries them on the way. */
+function aimAt({ crew, wind }: World, x: number, ahead: number): number {
+  const { speed, blown } = WEAPONS[crew.weapon];
+  return x - (wind.now * blown * Math.max(0, ahead)) / speed;
+}
+
+/** Between places that are as good, the one in a spotlight. */
+function intoLight({ lights, nextLight, walked, crew }: World, x: number, near: number): number {
+  for (let i = nextLight; i < lights.length && lights[i].at <= walked + 2; i++) {
+    const light = lights[i];
+    if (light.until < walked || Math.abs(light.x - x) > near) continue;
+    const limit = steerLimit(crew.count);
+    const edge = LIGHT_HALF_WIDTH * 0.6;
+    return Math.min(limit, Math.max(-limit, Math.min(light.x + edge, Math.max(light.x - edge, x))));
+  }
+  return x;
+}
+
+/** How far a spotlight may lead the crew away from what it is shooting at. */
+const STRAYS = 1.6;
+/** Farther than this from guests, shots go past them. */
+const PAST_GUESTS = 0.9;
+
+/** Steps aside from guests it would hit, as long as they have not seen it, and otherwise goes on. */
+function sparing({ guards, awake, walked, crew }: World, x: number): number {
+  let nearest = Infinity;
+  let guest = 0;
+  for (let i = 0; i < awake; i++) {
+    const guard = guards[i];
+    const ahead = guard.at - walked;
+    if (guard.kind !== 'guest' || ahead < 0 || ahead > nearest || ahead > WEAPONS[crew.weapon].range + 3) continue;
+    if (Math.abs(guard.x - x) < halfWidth(crew.count) * 0.6 + PAST_GUESTS) [nearest, guest] = [ahead, guard.x];
+  }
+  if (nearest === Infinity) return x;
+  const limit = steerLimit(crew.count);
+  return Math.min(limit, Math.max(-limit, guest > 0 ? guest - 3.4 : guest + 3.4));
+}
+
 /** Takes the gate that is best right now, shoots what is in front of it on that side, and steps out of harm's way. */
 export const greedy = (): Bot => (world) => {
   const { gates, nextGate, guards, awake, crew, walked, boss, phase } = world;
@@ -75,11 +113,11 @@ export const greedy = (): Bot => (world) => {
   const front = -halfLength(crew.count);
   if (phase === 'boss') {
     // Runners first, because they arrive first.
-    let x = boss.x;
+    let x = aimAt(world, boss.x, boss.at - walked);
     let nearest = Infinity;
     for (let i = 0; i < awake; i++) {
       const ahead = guards[i].at - walked;
-      if (ahead > front && ahead < nearest) [x, nearest] = [guards[i].x, ahead];
+      if (ahead > front && ahead < nearest) [x, nearest] = [aimAt(world, guards[i].x, ahead), ahead];
     }
     return outOfMarks(world, x);
   }
@@ -99,10 +137,11 @@ export const greedy = (): Bot => (world) => {
   const hurry = goal && goal.at - walked < 5;
   if (!hurry) {
     for (let i = 0; i < awake; i++) {
-      const { x, at } = guards[i];
+      const { x, at, kind } = guards[i];
       const ahead = at - walked;
-      if (ahead <= front || ahead >= range) continue;
-      if (goal ? Math.abs(x - goal.x) <= goal.half : open === 0 || Math.sign(x) === open) return outOfMarks(world, around(world, x));
+      if (ahead <= front || ahead >= range || kind === 'guest') continue;
+      if (goal ? Math.abs(x - goal.x) > goal.half : open !== 0 && Math.sign(x) !== open) continue;
+      return outOfMarks(world, around(world, sparing(world, intoLight(world, aimAt(world, x, ahead), STRAYS))));
     }
     for (let i = world.nextThing; i < world.things.length && world.things[i].at - walked < range; i++) {
       const { kind, gone, x, at } = world.things[i];
@@ -110,7 +149,7 @@ export const greedy = (): Bot => (world) => {
     }
   }
   const x = goal ? Math.min(goal.x + near, Math.max(goal.x - near, crew.x)) : open * 2;
-  return outOfMarks(world, hurry ? x : around(world, x));
+  return outOfMarks(world, hurry ? x : around(world, sparing(world, intoLight(world, x, goal ? goal.half : LANE_WIDTH))));
 };
 
 /** The greedy player with human hands: it looks up only now and then, and never lands quite where it meant to. */

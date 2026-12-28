@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Members only",
+  "world": "backyard",
   "tip": "Shoot a padlock to open the gate.",
   "stars": [90, 140],
   "crew": 10,

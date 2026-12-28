@@ -1,0 +1,45 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Midnight waltz",
+  "world": "mansion",
+  "tip": "Into the light, around the guests, against the wind.",
+  "stars": [110, 190],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "popper" }, { "kind": "weapon", "weapon": "laser" }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": -12, "cost": 12 }, { "kind": "add", "value": 5, "cost": 18 }] },
+    { "at": 154, "gates": [{ "kind": "times", "value": 1, "cost": 571 }, { "kind": "add", "value": 15, "cost": 27 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 30, "cost": 27, "rise": 2 }, { "kind": "add", "value": -86, "cost": 19, "rise": 2 }], "slides": 6.8 },
+    { "at": 266, "gates": [{ "kind": "add", "value": 50, "cost": 27, "rise": 3 }, { "kind": "weapon", "weapon": "cake", "lock": 408 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -117, "cost": 19, "rise": 4 }, { "kind": "add", "value": 163, "lock": 571 }] },
+    { "at": 378, "gates": [{ "kind": "add", "value": -221, "cost": 15, "rise": 4 }, { "kind": "times", "value": 0, "cost": 449 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 26, "health": 10, "x": 0, "width": 6.8 },
+    { "at": 124, "kind": "guest", "guards": 6, "health": 5, "x": -2, "width": 2.8 },
+    { "at": 127, "kind": "bouncer", "guards": 28, "health": 12, "x": 2, "width": 2.8 },
+    { "at": 183, "kind": "bouncer", "guards": 47, "health": 16, "x": 0, "width": 3.4 },
+    { "at": 191, "kind": "runner", "guards": 24, "health": 15, "x": 0, "width": 6.8 },
+    { "at": 236, "kind": "guest", "guards": 11, "health": 17, "x": 2.4, "width": 1.8, "strong": 2 },
+    { "at": 237, "kind": "doorman", "guards": 10, "health": 33, "x": -2, "width": 2.8 },
+    { "at": 239, "kind": "bouncer", "guards": 92, "health": 19, "x": -2, "width": 2.8 },
+    { "at": 295, "kind": "bouncer", "guards": 130, "health": 26, "x": 0, "width": 6.8 },
+    { "at": 302, "kind": "photographer", "guards": 2, "health": 90, "x": 0, "width": 6 },
+    { "at": 348, "kind": "guest", "guards": 14, "health": 35, "x": -2, "width": 2.8, "strong": 4 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 40, "x": 2, "width": 2.8 },
+    { "at": 354, "kind": "pinata", "guards": 8, "health": 68, "x": 2, "width": 2.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 48, "x": 0, "width": 6.8 },
+    { "at": 415, "kind": "runner", "guards": 65, "health": 26, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 168, "kind": "speaker", "x": 0, "reach": 3, "seconds": 3.8 }
+  ],
+  "lights": [
+    { "at": 48, "long": 46, "x": 0, "reach": 2.4, "seconds": 7 },
+    { "at": 104, "long": 46, "x": 1.8, "reach": 0.6, "seconds": 7 },
+    { "at": 272, "long": 46, "x": 0, "reach": 2.6, "seconds": 6.4 },
+    { "at": 384, "long": 46, "x": 0, "reach": 2.6, "seconds": 6 }
+  ],
+  "wind": { "reach": 3.4, "seconds": 11 },
+  "boss": { "kind": "dj", "at": 464, "health": 23500 }
+}

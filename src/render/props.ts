@@ -1,5 +1,5 @@
 /** Copies of one thing that stands or flies about, in one draw call: hazards, crates and everything the crew throws. */
-import { type BufferGeometry, type InstancedBufferGeometry, type Material, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three';
+import { AdditiveBlending, type BufferGeometry, DoubleSide, type InstancedBufferGeometry, type Material, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three';
 import { changing, copiesOf, patch, send } from './instances.ts';
 
 const DECLARE = /* glsl */ `
@@ -20,12 +20,12 @@ export class Props {
   private readonly most: number;
   private filled = 0;
 
-  /** `lit` things have a bright and a dark side. Others, such as beams of light, are the same all over. */
-  constructor(shape: BufferGeometry, most: number, lit: boolean) {
+  /** `lit` things have a bright and a dark side. Others are the same all over. Things that `glow` only make brighter what is behind them. */
+  constructor(shape: BufferGeometry, most: number, lit: boolean, glow = false) {
     this.most = most;
     this.place = changing(most, 4);
     this.size = changing(most, 2);
-    const material: Material = lit ? new MeshLambertMaterial({ vertexColors: true }) : new MeshBasicMaterial({ vertexColors: true });
+    const material: Material = lit ? new MeshLambertMaterial({ vertexColors: true }) : new MeshBasicMaterial({ vertexColors: true, ...(glow && { transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false }) });
     this.mesh = new Mesh(
       copiesOf(shape, { place: this.place, size: this.size }),
       patch(material, {

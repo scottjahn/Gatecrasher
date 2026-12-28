@@ -1,0 +1,43 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Paparazzi bay",
+  "world": "yacht",
+  "tip": "Say nothing. Smile. Step aside.",
+  "stars": [165, 300],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 6, "cost": 20 }, { "kind": "add", "value": 3, "cost": 10 }] },
+    { "at": 98, "gates": [{ "kind": "weapon", "weapon": "laser", "lock": 298 }, { "kind": "add", "value": 15, "cost": 25 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": -31, "cost": 17 }, { "kind": "add", "value": 16, "cost": 25 }] },
+    { "at": 210, "gates": [{ "kind": "times", "value": 1, "cost": 521 }, { "kind": "add", "value": 28, "cost": 25, "rise": 2 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 54, "cost": 25, "rise": 3 }, { "kind": "add", "value": -126, "cost": 17, "rise": 3 }], "slides": 7 },
+    { "at": 322, "gates": [{ "kind": "add", "value": -117, "hidden": 186 }, { "kind": "add", "value": 182, "hidden": 186 }] },
+    { "at": 378, "gates": [{ "kind": "add", "value": -221, "cost": 13, "rise": 4 }, { "kind": "times", "value": 0, "cost": 409 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 24, "health": 9, "x": 0, "width": 6.8 },
+    { "at": 78, "kind": "photographer", "guards": 1, "health": 12, "x": 0, "width": 6 },
+    { "at": 127, "kind": "bouncer", "guards": 48, "health": 14, "x": 0, "width": 3.4 },
+    { "at": 134, "kind": "photographer", "guards": 2, "health": 17, "x": 0, "width": 6 },
+    { "at": 183, "kind": "bouncer", "guards": 58, "health": 17, "x": 1.4, "width": 4.8 },
+    { "at": 185, "kind": "photographer", "guards": 2, "health": 25, "x": -2, "width": 2.8 },
+    { "at": 239, "kind": "bouncer", "guards": 80, "health": 18, "x": 0, "width": 3.4 },
+    { "at": 246, "kind": "photographer", "guards": 2, "health": 47, "x": 0, "width": 6 },
+    { "at": 247, "kind": "runner", "guards": 34, "health": 17, "x": 0, "width": 6.8 },
+    { "at": 295, "kind": "bouncer", "guards": 130, "health": 27, "x": 0, "width": 6.8 },
+    { "at": 302, "kind": "photographer", "guards": 3, "health": 59, "x": 0, "width": 6 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 46, "x": 0, "width": 6.8 },
+    { "at": 358, "kind": "photographer", "guards": 2, "health": 141, "x": 0, "width": 6 },
+    { "at": 405, "kind": "doorman", "guards": 16, "health": 54, "x": 0, "width": 6.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 45, "x": 0, "width": 6.8 },
+    { "at": 414, "kind": "photographer", "guards": 3, "health": 102, "x": 0, "width": 6 }
+  ],
+  "hazards": [
+    { "at": 344, "kind": "tower", "x": 0, "health": 1040 }
+  ],
+  "crates": [
+    { "at": 172, "x": -2.4, "health": 207, "gives": { "kind": "add", "value": 24 } }
+  ],
+  "wind": { "reach": 3.4, "seconds": 10 },
+  "boss": { "kind": "captain", "at": 464, "health": 21000, "calls": { "guards": 12, "health": 39 } }
+}

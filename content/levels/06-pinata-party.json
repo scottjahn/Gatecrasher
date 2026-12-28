@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Piñata party",
+  "world": "backyard",
   "tip": "Piñatas blow up. Keep them away from you.",
   "stars": [100, 145],
   "crew": 10,

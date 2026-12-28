@@ -26,6 +26,8 @@ export const BURSTS = {
   weapon: burst([gold, orange, cream, COLORS.weapon], 1.7, 1.4, 1.4),
   gold: burst([gold, 0xffdf86, cream], 0.2, 1, 1.1),
   steam: burst([0xffffff, 0xf4dfe6], 0.5, 4.2, 0.5),
+  /** What a wave leaves behind. */
+  splash: burst([0xffffff, 0xbfe6ff, 0x7fc4f0], 1.9, 0.5, 1.5),
   cannon: burst([gold, pink, mint, sky, orange, cream], 0.3, 1, 2.6),
 };
 export type BurstName = keyof typeof BURSTS;

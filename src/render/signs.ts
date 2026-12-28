@@ -1,7 +1,7 @@
-/** What a gate or a crate has to offer, painted on a panel. Colour, words and pictures all say the same. */
+/** What a gate or a crate has to offer, painted on a panel. Colour, words, pictures and stripes all say the same. */
 import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import { COLORS } from '../art/style.ts';
-import { WEAPON_WORDS } from '../names.ts';
+import { RUN, WEAPON_WORDS } from '../words.ts';
 import { gateLabel, gateMood, type Prize } from '../sim/gates.ts';
 import type { WeaponName } from '../sim/rules.ts';
 import type { Gate } from '../sim/world.ts';
@@ -50,6 +50,7 @@ export class Sign {
     pen.beginPath();
     pen.roundRect(8, 8, width - 16, height - 16, [26 / narrow]);
     pen.fill();
+    if (cover === 'open' && gateMood(prize) === 'bad') stripes(pen, width, height, narrow);
     pen.stroke();
     pen.setLineDash([]);
     // From here on 0, 0 is the middle of the sign.
@@ -73,6 +74,23 @@ export class Sign {
   }
 }
 
+/** The stripes of a barrier, on everything that is bad for the crew. */
+function stripes(pen: CanvasRenderingContext2D, width: number, height: number, narrow: number): void {
+  pen.save();
+  pen.clip();
+  pen.fillStyle = 'rgb(42 26 74 / 0.32)';
+  const wide = 26 / narrow;
+  for (let x = -height / narrow; x < width; x += wide * 2) {
+    pen.beginPath();
+    pen.moveTo(x, height);
+    pen.lineTo(x + height / narrow, 0);
+    pen.lineTo(x + height / narrow + wide, 0);
+    pen.lineTo(x + wide, height);
+    pen.fill();
+  }
+  pen.restore();
+}
+
 function write(pen: CanvasRenderingContext2D, text: string, x: number, y: number, size: number): void {
   pen.font = `900 ${size}px system-ui, sans-serif`;
   pen.strokeStyle = INK;
@@ -87,7 +105,7 @@ function offer(pen: CanvasRenderingContext2D, prize: Prize, x: number, size: num
   const fitting = label.length > 3 ? size * 0.76 : size;
   if (prize.kind === 'rate') {
     write(pen, label, x, -14, fitting);
-    write(pen, prize.value < 0 ? 'SLOWER' : 'FASTER', x, size * 0.48, size * 0.3);
+    write(pen, (prize.value < 0 ? RUN.slower : RUN.faster).toUpperCase(), x, size * 0.48, size * 0.3);
   } else {
     write(pen, label, x, 4, fitting);
   }

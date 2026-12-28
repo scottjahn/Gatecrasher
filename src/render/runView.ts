@@ -4,6 +4,7 @@ import type { Costume } from '../art/figure.ts';
 import { isAiming } from '../sim/guards.ts';
 import { MOVES, PHOTO_EVERY, PHOTO_HALF_WIDTH, PHOTO_WARNING, TOWER_FALLS } from '../sim/rules.ts';
 import { moveOf } from '../sim/boss.ts';
+import type { WorldName } from '../sim/level.ts';
 import type { World } from '../sim/world.ts';
 import { gateMood } from '../sim/gates.ts';
 import { type BurstName, Confetti } from './confetti.ts';
@@ -12,6 +13,7 @@ import { Hazards } from './hazards.ts';
 import { Marks } from './marks.ts';
 import { Party } from './party.ts';
 import { People } from './people.ts';
+import { Shows } from './shows.ts';
 import { Shots } from './shots.ts';
 
 /** What the screen shows: the world, and how far it is on the way from one step to the next. */
@@ -47,20 +49,21 @@ export class RunView {
   private readonly shots = new Shots();
   private readonly gates = new GatePanels();
   private readonly hazards = new Hazards();
+  private readonly shows = new Shows();
   private readonly strips = new Marks(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), 16, 0.02);
   private readonly rounds = new Marks(new CircleGeometry(0.5, 28).rotateX(-Math.PI / 2), 16, 0.025);
   private readonly rings = new Marks(new RingGeometry(0.36, 0.5, 24).rotateX(-Math.PI / 2), MOST_RINGS, 0.4);
   /** Blasts: sideways, metres up the lane, radius, and seconds left. */
   private readonly blasts = new Float32Array(MOST_RINGS * 4);
   private nextBlast = 0;
-  /** Metres up the lane at which the garden ends. */
+  /** Metres up the lane at which the party beside it ends. */
   private end = 0;
   /** Seconds until the next puff of steam, or the next cannons. */
   private wait = 0;
 
   constructor() {
-    const { people, party, shots, gates, hazards, strips, rounds, rings, confetti } = this;
-    this.group.add(people.group, party.group, shots.group, hazards.group, confetti.mesh, gates.group, strips.mesh, rounds.mesh, rings.mesh);
+    const { people, party, shots, gates, hazards, shows, strips, rounds, rings, confetti } = this;
+    this.group.add(people.group, party.group, shots.group, hazards.group, shows.group, confetti.mesh, gates.group, strips.mesh, rounds.mesh, rings.mesh);
   }
 
   /** What is on screen, by name, for the debug overlay. */
@@ -83,8 +86,9 @@ export class RunView {
     this.party.group.visible = on;
   }
 
-  /** Forgets the last run. `end` is how far up the lane the garden goes. */
-  reset({ guards }: World, end: number): void {
+  /** Forgets the last run. The next is in this world, where the party beside the lane goes on until `end`. */
+  reset({ guards }: World, world: WorldName, end: number): void {
+    this.party.world = world;
     this.shake = 0;
     this.end = end;
     this.wait = 0;
@@ -94,12 +98,17 @@ export class RunView {
   }
 
   /** Takes in what happened in the last step. */
-  take({ events, happened, phase }: World): void {
+  take({ events, happened, phase, boss }: World): void {
     for (let i = 0; i < happened; i++) {
       const { type, x, at, prize, guard, before, after } = events[i];
       if (type === 'guardOut') {
         this.people.burst(guard, x, at);
         this.confetti.burst(x, at, guard === 'pinata' ? 40 : 6);
+      } else if (type === 'joined') {
+        this.confetti.burst(x, at, 5, 'good');
+      } else if (type === 'offended') {
+        this.people.burst(guard, x, at);
+        this.confetti.burst(x, at, 3, 'steam');
       } else if (type === 'bump') {
         // The boss's hands take members without a guard being gone.
         if (before === 0) this.people.burst(guard, x, at);
@@ -116,6 +125,7 @@ export class RunView {
         if (phase === 'boss') this.people.hit();
       } else if (type === 'blow') {
         this.shake = 0.35;
+        if (boss.kind === 'captain') this.confetti.burst(x, at, 26, 'splash');
       } else if (type === 'crate') {
         this.confetti.burst(x, at, 30, 'gold');
       } else if (type === 'topple') {
@@ -147,6 +157,7 @@ export class RunView {
     this.shots.draw(world, walked, moment.between);
     this.rounds.begin();
     this.hazards.draw(world, walked, seconds, this.rounds);
+    this.shows.draw(world, walked, seconds, this.rounds);
     this.rounds.end();
     this.drawStrips(world, walked);
     this.drawRings(walked, seconds);

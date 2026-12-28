@@ -37,6 +37,8 @@ export class RunSound {
   private readonly player: Player;
   private threw = 0;
   private warned = false;
+  /** Guests that came along in this run. */
+  private joined = 0;
   private scene = '';
 
   constructor(player: Player) {
@@ -45,6 +47,7 @@ export class RunSound {
 
   reset(): void {
     this.threw = 0;
+    this.joined = 0;
     this.warned = false;
   }
 
@@ -68,6 +71,9 @@ export class RunSound {
       else if (type === 'blast') player.play('blast', after > 0 ? 1 : 0.7, before > 2 ? 0.8 : 1.1);
       else if (type === 'topple') player.play('topple');
       else if (type === 'flash') player.play('shutter', after > 0 ? 1 : 0.6);
+      else if (type === 'joined') player.play('join', 0.9, ladder(this.joined++));
+      else if (type === 'offended') player.play('offend');
+      else if (type === 'lit') player.play('light');
       else if (type === 'whistle') player.play('whistle');
       else if (type === 'blow') player.play('blow', after < before ? 1 : 0.6);
       else if (type === 'won') {

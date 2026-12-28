@@ -1,0 +1,45 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Glitter bomb",
+  "world": "club",
+  "tip": "One piñata does the work of ten.",
+  "stars": [60, 95],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 5, "cost": 15 }, { "kind": "add", "value": -8, "cost": 10 }] },
+    { "at": 98, "gates": [{ "kind": "weapon", "weapon": "popper", "lock": 238 }, { "kind": "add", "value": 12, "cost": 23 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": -20, "cost": 16 }, { "kind": "add", "value": 11, "cost": 23 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 19, "cost": 23 }, { "kind": "rate", "value": 15, "cost": 8 }] },
+    { "at": 266, "gates": [{ "kind": "times", "value": 2, "lock": 487 }, { "kind": "add", "value": 27, "cost": 23, "rise": 2 }] },
+    { "at": 322, "gates": [{ "kind": "times", "value": 0, "cost": 452 }, { "kind": "add", "value": -146, "cost": 12, "rise": 3 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 11, "health": 6, "x": -2.4, "width": 1.8 },
+    { "at": 71, "kind": "bouncer", "guards": 11, "health": 6, "x": 2.4, "width": 1.8 },
+    { "at": 74, "kind": "pinata", "guards": 2, "health": 8, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 40, "health": 10, "x": -2, "width": 2.8 },
+    { "at": 130, "kind": "pinata", "guards": 3, "health": 14, "x": -2, "width": 2.8 },
+    { "at": 181, "kind": "doorman", "guards": 5, "health": 15, "x": 2, "width": 2.8 },
+    { "at": 183, "kind": "bouncer", "guards": 39, "health": 11, "x": 1.4, "width": 4.8 },
+    { "at": 186, "kind": "pinata", "guards": 3, "health": 16, "x": 2, "width": 2.8 },
+    { "at": 239, "kind": "bouncer", "guards": 26, "health": 13, "x": -2.4, "width": 1.8 },
+    { "at": 239, "kind": "bouncer", "guards": 26, "health": 13, "x": 2.4, "width": 1.8 },
+    { "at": 242, "kind": "pinata", "guards": 4, "health": 20, "x": 0, "width": 6.8 },
+    { "at": 247, "kind": "runner", "guards": 32, "health": 12, "x": 0, "width": 6.8 },
+    { "at": 295, "kind": "bouncer", "guards": 90, "health": 18, "x": 0, "width": 6.8 },
+    { "at": 298, "kind": "pinata", "guards": 7, "health": 27, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 22, "x": 0, "width": 6.8 },
+    { "at": 354, "kind": "pinata", "guards": 8, "health": 32, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 168, "kind": "sprinkler", "x": -2.3, "seconds": 3.2 },
+    { "at": 224, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 280, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.2 }
+  ],
+  "lights": [
+    { "at": 104, "long": 46, "x": -1.8, "reach": 0.8, "seconds": 8 },
+    { "at": 160, "long": 46, "x": 1.8, "reach": 0.8, "seconds": 8 },
+    { "at": 272, "long": 46, "x": 0, "reach": 2.4, "seconds": 8 }
+  ],
+  "boss": { "kind": "dj", "at": 408, "health": 10500 }
+}

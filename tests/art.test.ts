@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import type { BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
-import { DANCERS, garden, house, STRETCH } from '../src/art/backyard.ts';
 import { BOSS_FIGURES, COSTUMES, GUARD_FIGURES, guestFigure } from '../src/art/figure.ts';
+import { PLACES } from '../src/art/places.ts';
+import { MOST_DANCERS, MOST_FIRES, STRETCH } from '../src/art/scenery.ts';
 import { softBox } from '../src/art/shapes.ts';
 import { COLORS } from '../src/art/style.ts';
 import { SHOT_SHAPES, THING_SHAPES } from '../src/art/things.ts';
@@ -67,23 +68,39 @@ describe('what a phone has to draw', () => {
   it.each(Object.entries(GUARD_FIGURES))('%s stands taller than the crew, and is simple', (kind, make) => {
     expect(height(make())).toBeGreaterThan(1.3);
     // Hundreds of most of these are on screen at once.
-    expect(corners(make())).toBeLessThan(kind === 'pinata' || kind === 'photographer' ? 600 : 500);
+    expect(corners(make())).toBeLessThan(['pinata', 'photographer', 'guest'].includes(kind) ? 600 : 500);
   });
 
-  it('bosses, things and scenery stay within bounds', () => {
+  it('bosses and things stay within bounds', () => {
     for (const make of [...Object.values(BOSS_FIGURES), ...Object.values(THING_SHAPES)]) expect(corners(make())).toBeLessThan(1200);
     for (const make of Object.values(SHOT_SHAPES)) expect(corners(make())).toBeLessThan(200);
-    expect(corners(garden())).toBeLessThan(10_000);
-    expect(corners(house().walls)).toBeLessThan(6000);
   });
 });
 
-it('nothing in the garden stands on the lane', () => {
-  const shape = garden();
-  const place = shape.getAttribute('position');
-  for (let i = 0; i < place.count; i++) if (place.getY(i) > 0.02) expect(Math.abs(place.getX(i))).toBeGreaterThanOrEqual(LANE_WIDTH / 2);
-  for (const [x, z] of DANCERS) {
-    expect(Math.abs(x)).toBeGreaterThan(LANE_WIDTH / 2 + 1);
-    expect(-z).toBeLessThan(STRETCH);
-  }
+describe.each(Object.entries(PLACES))('the place of the %s', (_, { stretch, far, front, dancers, fires, sky, haze }) => {
+  const { things, shine } = stretch();
+  const { walls, lights } = front();
+
+  it('is simple enough for a phone', () => {
+    expect(corners(things) + (shine ? corners(shine) : 0)).toBeLessThan(10_500);
+    expect(corners(walls) + corners(lights)).toBeLessThan(8000);
+    expect(corners(far())).toBeLessThan(4000);
+    expect(dancers.length).toBeLessThanOrEqual(MOST_DANCERS);
+    expect(fires.length).toBeLessThanOrEqual(MOST_FIRES);
+  });
+
+  it('has nothing standing on the lane', () => {
+    for (const shape of shine ? [things, shine] : [things]) {
+      const place = shape.getAttribute('position');
+      for (let i = 0; i < place.count; i++) if (place.getY(i) > 0.02) expect(Math.abs(place.getX(i))).toBeGreaterThanOrEqual(LANE_WIDTH / 2);
+    }
+    for (const [x, z] of dancers) {
+      expect(Math.abs(x)).toBeGreaterThan(LANE_WIDTH / 2 + 1);
+      expect(-z).toBeLessThan(STRETCH);
+    }
+  });
+
+  it('fades into its own sky', () => {
+    expect(sky[3]).toBe(`#${haze.toString(16).padStart(6, '0')}`);
+  });
 });

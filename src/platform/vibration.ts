@@ -23,7 +23,7 @@ export class Vibration {
       else if (type === 'blow') this.shake(after < before ? 110 : 40, true);
       else if (type === 'gate') this.shake(after < before ? [30, 40, 30] : 22, true);
       else if (type === 'crate' || type === 'topple' || type === 'gateOpened') this.shake(20);
-      else if (type === 'bump' || type === 'tripped') this.shake(14);
+      else if (type === 'bump' || type === 'tripped' || type === 'offended') this.shake(14);
       else if (type === 'blast' && after > 0) this.shake(50);
     }
   }

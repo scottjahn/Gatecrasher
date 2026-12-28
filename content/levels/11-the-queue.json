@@ -1,0 +1,37 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "The queue",
+  "world": "club",
+  "tip": "Stand in the light and you throw faster.",
+  "stars": [180, 305],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 5, "cost": 18 }, { "kind": "add", "value": 3, "cost": 9 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": -18, "cost": 14 }, { "kind": "add", "value": 10, "cost": 20 }] },
+    { "at": 154, "gates": [{ "kind": "rate", "value": 10, "cost": 8 }, { "kind": "add", "value": 21, "cost": 22 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 14, "cost": 22, "rise": 2 }, { "kind": "add", "value": 35, "cost": 22, "rise": 2 }] },
+    { "at": 266, "gates": [{ "kind": "times", "value": 1, "cost": 403 }, { "kind": "add", "value": 61, "cost": 22, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 22, "health": 9, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 38, "health": 14, "x": -1.4, "width": 4.8 },
+    { "at": 183, "kind": "bouncer", "guards": 62, "health": 16, "x": 1.4, "width": 4.8 },
+    { "at": 191, "kind": "runner", "guards": 24, "health": 14, "x": 0, "width": 6.8 },
+    { "at": 239, "kind": "bouncer", "guards": 64, "health": 19, "x": -2.4, "width": 1.8 },
+    { "at": 239, "kind": "bouncer", "guards": 64, "health": 19, "x": 2.4, "width": 1.8 },
+    { "at": 293, "kind": "doorman", "guards": 14, "health": 41, "x": -2, "width": 2.8 },
+    { "at": 295, "kind": "bouncer", "guards": 130, "health": 30, "x": -2, "width": 2.8 }
+  ],
+  "hazards": [
+    { "at": 112, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 168, "kind": "sprinkler", "x": -2.3, "seconds": 3.2 }
+  ],
+  "lights": [
+    { "at": 48, "long": 46, "x": 0, "reach": 1.6, "seconds": 10 },
+    { "at": 104, "long": 46, "x": -1.6, "reach": 0.8, "seconds": 9 },
+    { "at": 160, "long": 46, "x": 1.6, "reach": 0.8, "seconds": 9 },
+    { "at": 216, "long": 46, "x": 0, "reach": 2.4, "seconds": 10 },
+    { "at": 272, "long": 46, "x": -1.8, "reach": 0.6, "seconds": 8 }
+  ],
+  "boss": { "kind": "security", "at": 352, "health": 17200, "calls": { "guards": 12, "health": 41 } }
+}

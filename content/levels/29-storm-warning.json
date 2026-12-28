@@ -1,0 +1,39 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Storm warning",
+  "world": "yacht",
+  "tip": "Hold on to your hats.",
+  "stars": [95, 170],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "cake" }, { "kind": "weapon", "weapon": "popper" }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 6, "cost": 17 }, { "kind": "add", "value": -11, "cost": 12 }], "slides": 6.6 },
+    { "at": 154, "gates": [{ "kind": "times", "value": 2, "lock": 474 }, { "kind": "add", "value": 10, "cost": 24 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": -56, "cost": 18 }, { "kind": "add", "value": 21, "cost": 26 }] },
+    { "at": 266, "gates": [{ "kind": "weapon", "weapon": "laser", "lock": 384 }, { "kind": "add", "value": 34, "cost": 26, "rise": 2 }] },
+    { "at": 322, "gates": [{ "kind": "times", "value": 1, "cost": 422 }, { "kind": "add", "value": 35, "cost": 26, "rise": 2 }], "slides": 6.4 },
+    { "at": 378, "gates": [{ "kind": "times", "value": 0, "cost": 422 }, { "kind": "add", "value": -171, "cost": 14, "rise": 3 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 24, "health": 7, "x": 0, "width": 6.8 },
+    { "at": 127, "kind": "bouncer", "guards": 26, "health": 8, "x": -1.4, "width": 4.8 },
+    { "at": 183, "kind": "bouncer", "guards": 39, "health": 10, "x": 0, "width": 6.8 },
+    { "at": 186, "kind": "pinata", "guards": 3, "health": 15, "x": 0, "width": 6.8 },
+    { "at": 239, "kind": "bouncer", "guards": 49, "health": 12, "x": 0, "width": 3.4 },
+    { "at": 247, "kind": "runner", "guards": 34, "health": 12, "x": 0, "width": 6.8 },
+    { "at": 293, "kind": "doorman", "guards": 10, "health": 27, "x": -1.4, "width": 4.8 },
+    { "at": 295, "kind": "bouncer", "guards": 100, "health": 15, "x": -1.4, "width": 4.8 },
+    { "at": 351, "kind": "bouncer", "guards": 112, "health": 19, "x": 0, "width": 6.8 },
+    { "at": 358, "kind": "photographer", "guards": 1, "health": 103, "x": 0, "width": 6 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 24, "x": 0, "width": 6.8 },
+    { "at": 410, "kind": "pinata", "guards": 8, "health": 35, "x": 0, "width": 6.8 },
+    { "at": 415, "kind": "runner", "guards": 60, "health": 17, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 112, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 168, "kind": "sprinkler", "x": -2.3, "seconds": 3.2 },
+    { "at": 280, "kind": "speaker", "x": 0, "reach": 3, "seconds": 3.8 }
+  ],
+  "wind": { "reach": 5, "seconds": 8 },
+  "boss": { "kind": "captain", "at": 464, "health": 11700, "calls": { "guards": 12, "health": 22 } }
+}

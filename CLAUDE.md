@@ -22,12 +22,14 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
 - **A new thing on screen joins an instanced crowd** (`src/render/instances.ts`) and is there from the start, so that
   `Stage.prepare` readies it and nothing hitches when it appears.
 - **A change to `src/sim/rules.ts` or a level needs `npm run bots`.** `best` must win every level, `random` and `idle` must lose nearly
-  always from level 4 on, and `casual` (ordinary aim) should go from about 100% on the first levels to about 60% on level 10. Real
-  people are worse than `casual`. Without upgrades, that is.
+  always from level 4 on, and `casual` (ordinary aim) should go from about 100% on the first levels to about 60% on level 10, without
+  upgrades. From level 11 on the bots have what people have bought by then (`tools/usual.ts`): each world starts at about 90% and
+  ends at about 60%. Real people are worse than `casual`. No place in front of a boss may be safe to stand still in.
 - **A change to coins, prices or leaders needs `npm run economy`.** A `beginner` has to get through the first world without playing a level
-  again for coins, in about 14 runs. No timers, no energy, nothing to buy with money.
+  again for coins, in about 14 runs, and through all four in about 80. No timers, no energy, nothing to buy with money.
 - **Everything that hurts is shown before it lands,** and nothing large flashes more than twice a second, because that can cause seizures.
 - **The browser allows sound and vibration only after the first touch.** Nothing may ask for them earlier.
+- **Every word the player sees is in `src/words.ts`,** except names and tips of levels. Words over a run have about 20 letters at most.
 - **Everything drawn follows `docs/STYLE.md`,** with its colours from `src/art/style.ts`. The screens use the same ones, and a test compares them.
 - **Any window shape works.** `tests/camera.test.ts` lists the shapes.
 - **Never put a real host name of Scott's server in the repository.**
@@ -39,9 +41,9 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   and thing close up
 - `npm test`: unit tests
 - `npm run build`, then `npm run smoke`: opens the finished build in Chrome at phone and desktop size, and offline
-- `npm run bots`: players made of code play every level and report wins and crew sizes (about 35 seconds). `npm run bots -- 3 7` does two
+- `npm run bots`: players made of code play every level and report wins and crew sizes (about five minutes). `npm run bots -- 3 7` does two
 - `npm run economy`: whole careers from an empty save: runs for each level, with and without buying, and after which run each upgrade
-  comes (about a minute)
+  comes (about three minutes)
 - `npm run bench`, after a build: the cost of the rules, and the stress scene in Chrome at full and at a sixth of the processor's speed.
   On a phone: tap the version in the menu, then the frame rate, then "Stress test". Any level can be picked there too
 - `npm run preview`: serves the finished build at http://localhost:4173/Gatecrasher/
@@ -51,26 +53,28 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
 
 - `content/levels/`: the levels, in order of their file names, and `content/level.schema.json`, which must say the same as `src/sim/level.ts`
 - `src/sim/`: `rules.ts` the numbers, with tables for weapons, guards and bosses; `state.ts` what a run is at any moment; `setUp.ts` a level
-  laid out for a run; `world.ts` `step`; `crew.ts`, `guards.ts`, `shots.ts`, `things.ts` (hazards and crates) and `boss.ts` what each
-  does in a step; `level.ts` the level format, `gates.ts` gate sums, `formation.ts` who stands where, `grid.ts` finding guards near a shot,
+  laid out for a run; `world.ts` `step`; `crew.ts`, `guards.ts`, `shots.ts`, `things.ts` (hazards and crates), `lights.ts` (spotlights) and `boss.ts`
+  what each does in a step; `level.ts` the level format, `gates.ts` gate sums, `formation.ts` who stands where, `grid.ts` finding guards near a shot,
   `rng.ts` repeatable chance, `stress.ts` the stress test's lane, `perks.ts` what upgrades and leaders change, `chanceParties.ts` today's
   party and the endless one
 - `src/progress/`: `save.ts` the save and its versions, `rewards.ts` stars and coins after a run, `upgrades.ts` and `leaders.ts` the tables,
   `way.ts` which levels are open, `day.ts` the seed of a day
-- `src/render/`: `stage.ts` canvas, sky and scenery; `light.ts` sun and haze; `party.ts` guests and grill smoke; `runView.ts` everything that
-  moves on the lane, made of `people.ts`, `hazards.ts`, `shots.ts`, `gatePanels.ts` and `confetti.ts`; `figures.ts` crowds animated in the shader, `props.ts` crowds of things, `marks.ts` marks on the
+- `src/render/`: `stage.ts` canvas and camera; `scenery.ts` the place around the lane; `light.ts` sun, sky and haze; `party.ts` guests and grill smoke; `runView.ts` everything that
+  moves on the lane, made of `people.ts`, `hazards.ts`, `shots.ts`, `gatePanels.ts`, `shows.ts` (light and wind) and `confetti.ts`; `figures.ts` crowds animated in the shader, `props.ts` crowds of things, `marks.ts` marks on the
   ground, `signs.ts` what is painted on gates, `instances.ts` what those share, `camera.ts` framing,
   `portraits.ts` pictures of the crew for the screens
 - `src/art/`: `style.ts` the colours, `shapes.ts` soft boxes and what is made of them, `figure.ts` the character kit, `things.ts` hazards, crates
-  and shots, `backyard.ts` the garden and the house
+  and shots, `scenery.ts` what a place is made of, `backyard.ts`, `club.ts`, `yacht.ts` and `mansion.ts` the four places, `places.ts` which
+  world has which
 - `src/audio/`: `synth.ts` tones and noise, `sounds.ts` and `music.ts` the recipes, `kitchen.ts` the worker that makes them all at the start,
   `speaker.ts` plays them, `runSound.ts` which sound goes with what happened and how clearly the party is heard
 - `src/game.ts` ties it all together frame by frame, `src/levels.ts` loads the levels, `src/parties.ts` what can be played: a level, today's
-  party or the endless one, `src/names.ts` what things are called,
+  party or the endless one, `src/words.ts` everything there is to read,
   `src/quality.ts` draws less on slow devices, `src/input/steering.ts` drag and keys, `src/ui/` title, `home.ts` with the map
   (`trail.ts`), the upgrades and the crew, menu, the words over the run, `result.ts` and the stress test's report, `src/platform/` offline
   copy, saved things, `progress.ts` the save in the browser, copies of it as files, sharing, settings, vibration and keeping the screen on
 - `tools/`: `bots.ts` the players made of code, `botRuns.ts` many runs at once, `botReport.ts` the report, `careers.ts` bots that play from an
-  empty save on, `economyReport.ts` that report, `pool.ts` work spread over the processors, `levels.ts` reads and checks
+  empty save on, `economyReport.ts` that report, `usual.ts` what people have
+  bought by a level, `pool.ts` work spread over the processors, `levels.ts` reads and checks
   levels, `levelPage.ts` and `artPage.ts` the pages for looking at levels and shapes, `bench.ts`. `pwa/`: the service worker and the build step that fills it in
 - Raise `version` in `package.json` with each milestone; the debug numbers show it

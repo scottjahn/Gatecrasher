@@ -1,0 +1,41 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Man overboard",
+  "world": "yacht",
+  "tip": "Runners first. They are not here to talk.",
+  "stars": [175, 440],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "popper" }, { "kind": "add", "value": 5, "cost": 16 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": -14, "cost": 12 }, { "kind": "add", "value": 7, "cost": 17 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 16, "cost": 25 }, { "kind": "rate", "value": 15, "cost": 8 }] },
+    { "at": 210, "gates": [{ "kind": "times", "value": 2, "lock": 521 }, { "kind": "add", "value": 25, "cost": 25, "rise": 2 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 46, "cost": 25, "rise": 3 }, { "kind": "add", "value": -130, "cost": 17, "rise": 3 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -78, "cost": 17, "rise": 4 }, { "kind": "times", "value": 1, "cost": 521 }] },
+    { "at": 378, "gates": [{ "kind": "times", "value": 0, "cost": 409 }, { "kind": "add", "value": -221, "cost": 13, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 11, "health": 11, "x": 0, "width": 3.4 },
+    { "at": 79, "kind": "runner", "guards": 15, "health": 10, "x": 0, "width": 6.8 },
+    { "at": 127, "kind": "bouncer", "guards": 18, "health": 14, "x": -1.4, "width": 4.8 },
+    { "at": 135, "kind": "runner", "guards": 19, "health": 15, "x": 0, "width": 6.8 },
+    { "at": 183, "kind": "bouncer", "guards": 23, "health": 19, "x": 0, "width": 6.8 },
+    { "at": 191, "kind": "runner", "guards": 43, "health": 21, "x": 0, "width": 6.8 },
+    { "at": 237, "kind": "doorman", "guards": 8, "health": 39, "x": 0, "width": 3.4 },
+    { "at": 239, "kind": "bouncer", "guards": 58, "health": 23, "x": 1.4, "width": 4.8 },
+    { "at": 247, "kind": "runner", "guards": 40, "health": 22, "x": 0, "width": 3.4 },
+    { "at": 295, "kind": "bouncer", "guards": 72, "health": 27, "x": 0, "width": 6.8 },
+    { "at": 298, "kind": "pinata", "guards": 8, "health": 54, "x": 0, "width": 6.8 },
+    { "at": 303, "kind": "runner", "guards": 70, "health": 37, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 35, "x": 0, "width": 3.4 },
+    { "at": 359, "kind": "runner", "guards": 70, "health": 64, "x": 0, "width": 6.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 44, "x": 0, "width": 6.8 },
+    { "at": 415, "kind": "runner", "guards": 70, "health": 58, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 112, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 336, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 }
+  ],
+  "wind": { "reach": 3.4, "seconds": 10 },
+  "boss": { "kind": "captain", "at": 464, "health": 28000, "calls": { "guards": 12, "health": 52 } }
+}

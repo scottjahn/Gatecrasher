@@ -1,6 +1,7 @@
 {
   "$schema": "../level.schema.json",
   "name": "Pop!",
+  "world": "backyard",
   "tip": "Party poppers spread wide but do not reach far.",
   "stars": [90, 130],
   "crew": 10,

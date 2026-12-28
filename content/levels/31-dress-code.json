@@ -1,0 +1,39 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Dress code",
+  "world": "mansion",
+  "tip": "Guests in masks join you. Do not hit them!",
+  "stars": [185, 355],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 3, "cost": 10 }, { "kind": "add", "value": 6, "cost": 20 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 14, "cost": 26 }, { "kind": "add", "value": -25, "cost": 18 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 27, "cost": 26, "rise": 2 }, { "kind": "rate", "value": 10, "cost": 8 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 46, "cost": 26, "rise": 3 }, { "kind": "add", "value": -98, "cost": 18, "rise": 3 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 70, "cost": 26, "rise": 4 }, { "kind": "times", "value": 1, "cost": 499 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -182, "cost": 14, "rise": 4 }, { "kind": "times", "value": 0, "cost": 422 }] }
+  ],
+  "hordes": [
+    { "at": 68, "kind": "guest", "guards": 6, "health": 4.5, "x": 2, "width": 2.8 },
+    { "at": 71, "kind": "bouncer", "guards": 20, "health": 11, "x": -2, "width": 2.8 },
+    { "at": 124, "kind": "guest", "guards": 8, "health": 9, "x": -2, "width": 2.8, "strong": 2 },
+    { "at": 127, "kind": "bouncer", "guards": 48, "health": 17, "x": 2, "width": 2.8 },
+    { "at": 183, "kind": "bouncer", "guards": 43, "health": 20, "x": -2.4, "width": 1.8 },
+    { "at": 183, "kind": "bouncer", "guards": 43, "health": 20, "x": 2.4, "width": 1.8 },
+    { "at": 236, "kind": "guest", "guards": 12, "health": 25, "x": 2, "width": 2.8, "strong": 4 },
+    { "at": 239, "kind": "bouncer", "guards": 130, "health": 25, "x": -2, "width": 2.8 },
+    { "at": 295, "kind": "bouncer", "guards": 82, "health": 27, "x": -2.4, "width": 1.8 },
+    { "at": 295, "kind": "bouncer", "guards": 82, "health": 27, "x": 2.4, "width": 1.8 },
+    { "at": 303, "kind": "runner", "guards": 65, "health": 26, "x": 0, "width": 6.8 },
+    { "at": 348, "kind": "guest", "guards": 12, "health": 39, "x": -2, "width": 2.8, "strong": 5 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 54, "x": 2, "width": 2.8 }
+  ],
+  "hazards": [
+    { "at": 168, "kind": "sprinkler", "x": 2.3, "seconds": 3.2 },
+    { "at": 280, "kind": "sprinkler", "x": -2.3, "seconds": 3.2 }
+  ],
+  "crates": [
+    { "at": 228, "x": -2.4, "health": 554, "gives": { "kind": "add", "value": 65 } }
+  ],
+  "boss": { "kind": "security", "at": 408, "health": 21100, "calls": { "guards": 12, "health": 51 } }
+}
