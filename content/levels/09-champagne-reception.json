@@ -2,6 +2,7 @@
   "$schema": "../level.schema.json",
   "name": "Champagne reception",
   "tip": "Shoot down a tower and it falls on whoever is behind it.",
+  "stars": [80, 130],
   "crew": 12,
   "rows": [
     { "at": 42, "gates": [{ "kind": "add", "value": 5, "cost": 13 }, { "kind": "add", "value": -8, "cost": 9 }] },

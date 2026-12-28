@@ -1,5 +1,5 @@
 /** The other side: who comes down the lane, and what each kind does. */
-import { lose } from './crew.ts';
+import { losePart } from './crew.ts';
 import { halfLength, halfWidth } from './formation.ts';
 import {
   DAZZLED,
@@ -91,7 +91,7 @@ export function moveGuards(world: World): void {
       if (kind === 'pinata') {
         hurt(world, guard, guard.health);
       } else {
-        lose(world, takes);
+        losePart(world, takes * guard.strong * world.perks.guards);
         tell(world, 'bump', guard.x, guard.at).guard = kind;
       }
     } else if (ahead > LEFT_BEHIND) {

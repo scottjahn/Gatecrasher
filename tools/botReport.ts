@@ -3,7 +3,7 @@ import { playAll, type Job } from './botRuns.ts';
 import { PLAYERS, type PlayerName } from './bots.ts';
 import { readLevels } from './levels.ts';
 
-const RUNS: Record<PlayerName, number> = { idle: 20, random: 40, casual: 60, greedy: 40, best: 4 };
+const RUNS: Record<PlayerName, number> = { idle: 20, random: 40, beginner: 60, casual: 60, greedy: 40, best: 4 };
 
 const wanted = process.argv.slice(2).map(Number);
 const levels = readLevels().flatMap((level, i) => (wanted.length === 0 || wanted.includes(i + 1) ? [{ level, number: i + 1 }] : []));

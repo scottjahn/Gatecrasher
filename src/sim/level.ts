@@ -15,6 +15,8 @@ export interface PrizeSpec {
 export interface GateSpec extends PrizeSpec {
   /** Shots it takes to raise the gate by one. Without it the value stays, and shots fly through. */
   cost?: number;
+  /** How much it rises each time, if not by one. For crews so big that one more is nothing. */
+  rise?: number;
   /** Shots it takes to open the gate. Until then it does nothing for a crew that goes through. */
   lock?: number;
   /** Shots it takes to see what it is. Until then it shows a question mark, and still does what it does. */
@@ -36,6 +38,8 @@ export interface HordeSpec {
   guards: number;
   /** Hits each guard takes. */
   health: number;
+  /** Times as many of the crew as usual that each of them drags off. They are drawn bigger too. */
+  strong?: number;
   /** Middle of the horde, and how wide it is. */
   x: number;
   width: number;
@@ -73,6 +77,10 @@ export interface Level {
   name: string;
   /** Shown before the start, when there is something new to know. */
   tip?: string;
+  /** Members that have to get in for two stars, and for three. */
+  stars?: [number, number];
+  /** Goes on until the crew is thrown out. */
+  endless?: boolean;
   crew: number;
   weapon?: WeaponName;
   rows: GateRow[];
@@ -88,3 +96,6 @@ export interface Level {
 export type LevelFile = Omit<Level, 'hazards' | 'crates'> & Partial<Pick<Level, 'hazards' | 'crates'>>;
 
 export const levelFrom = ({ hazards = [], crates = [], ...rest }: LevelFile): Level => ({ ...rest, hazards, crates });
+
+/** What a level is called in a save: the name of its file without the number, so that levels can change places. */
+export const idOf = (file: string): string => file.replace(/^.*\//, '').replace(/^\d+-|\.json$/g, '');

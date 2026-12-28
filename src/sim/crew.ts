@@ -25,15 +25,19 @@ export function lose({ crew }: World, many: number): void {
   crew.count = Math.max(0, crew.count - many);
 }
 
-/** Takes members one after the other: `many` each second, for this step. */
-export function wearDown(world: World, many: number, type: RunEvent['type'], x: number, at: number): void {
-  const before = world.crew.count;
-  world.owed += many * STEP;
-  if (world.owed < 1) return;
+/** Takes members, of whom parts can be left over for the next time. */
+export function losePart(world: World, many: number): void {
+  world.owed += many;
   const whole = Math.floor(world.owed);
   world.owed -= whole;
   lose(world, whole);
-  tell(world, type, x, at, null, before, world.crew.count);
+}
+
+/** Takes members one after the other: `many` each second, for this step. */
+export function wearDown(world: World, many: number, type: RunEvent['type'], x: number, at: number): void {
+  const before = world.crew.count;
+  losePart(world, many * STEP);
+  if (world.crew.count < before) tell(world, type, x, at, null, before, world.crew.count);
 }
 
 /** How deep something round is in the crowd: 0 at its edge, 1 in the middle, and below 0 when it does not touch. */

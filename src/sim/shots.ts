@@ -1,5 +1,5 @@
 /** Throwing, and what the shots hit on their way. */
-import { depth, lose } from './crew.ts';
+import { depth, losePart } from './crew.ts';
 import { forwards, shown, sideways } from './formation.ts';
 import { Grid, type Box } from './grid.ts';
 import { hurt } from './guards.ts';
@@ -19,14 +19,14 @@ import { light, swap, tell, type Blast, type Gate, type Guard, type Shot, type W
 import { hitThing, isSolid } from './things.ts';
 
 export function throwShots(world: World): void {
-  const { crew, throwing, shots, walked } = world;
+  const { crew, throwing, shots, walked, perks } = world;
   if (crew.dazzled > 0) {
     crew.dazzled -= STEP;
     return;
   }
   const weapon = WEAPONS[crew.weapon];
   const throwers = Math.min(crew.count, throwing.most);
-  throwing.due += throwers * weapon.throws * crew.rate * STEP;
+  throwing.due += throwers * weapon.throws * crew.rate * perks.rate * STEP;
   while (throwing.due >= 1) {
     throwing.due -= 1;
     // Going round the crew in turn spreads the shots over its whole width.
@@ -37,7 +37,7 @@ export function throwShots(world: World): void {
       shot.x = crew.x + sideways(thrower, crew.count);
       shot.at = walked + forwards(thrower, crew.count);
       shot.until = walked + weapon.range;
-      shot.strength = crew.count / throwers;
+      shot.strength = (crew.count / throwers) * perks.power;
       shot.aside = weapon.shots > 1 ? (i / (weapon.shots - 1) - 0.5) * 2 * weapon.spread * STEP : 0;
     }
   }
@@ -170,13 +170,13 @@ function strike(world: World, shot: Shot, { speed, pierces, power, heavy, charge
 
 function hitBoss(world: World, power: number, x: number): void {
   const { boss } = world;
-  boss.health = Math.max(0, boss.health - power);
+  boss.health = Math.max(0, boss.health - power * world.perks.heavy);
   tell(world, 'hit', x, boss.at - BOSS_RADIUS);
 }
 
 /** Shots first open a gate, then show what it is, and after that raise it. */
 function chargeGate(world: World, gate: Gate, charge: number): void {
-  gate.charge += charge;
+  gate.charge += charge * world.perks.charge;
   tell(world, 'hit', gate.x, gate.at);
   const needed = gate.lock || gate.hidden || gate.cost;
   if (gate.charge < needed) return;
@@ -186,7 +186,7 @@ function chargeGate(world: World, gate: Gate, charge: number): void {
     else gate.hidden = 0;
     tell(world, 'gateOpened', gate.x, gate.at, gate);
   } else {
-    gate.value += 1;
+    gate.value += gate.rise;
     tell(world, 'gateRaised', gate.x, gate.at, gate);
   }
 }
@@ -221,7 +221,7 @@ export function setOff(world: World): void {
     if (world.phase === 'boss' && Math.hypot(boss.x - x, boss.at - at) < radius + BOSS_RADIUS) hitBoss(world, heavy, x);
     if (takes > 0 && depth(world, burning, radius * 0.7) > 0) {
       const before = crew.count;
-      lose(world, takes);
+      losePart(world, takes * world.perks.hazards);
       tell(world, 'tripped', x, at, null, before, crew.count);
     }
   }

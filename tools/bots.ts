@@ -3,6 +3,7 @@ import { halfLength, halfWidth, steerLimit } from '../src/sim/formation.ts';
 import { through } from '../src/sim/gates.ts';
 import { isAiming } from '../src/sim/guards.ts';
 import type { Level } from '../src/sim/level.ts';
+import type { Perks } from '../src/sim/perks.ts';
 import { next, type Rng } from '../src/sim/rng.ts';
 import { MARCH_SPEED, PHOTO_HALF_WIDTH, STEPS_PER_SECOND, WEAPONS } from '../src/sim/rules.ts';
 import { isHarmful } from '../src/sim/things.ts';
@@ -112,16 +113,20 @@ export const greedy = (): Bot => (world) => {
   return outOfMarks(world, hurry ? x : around(world, x));
 };
 
-/** The greedy player with human hands: it looks up twice a second and never lands quite where it meant to. */
-export const casual = (seed: number): Bot => {
+/** The greedy player with human hands: it looks up only now and then, and never lands quite where it meant to. */
+const withHands = (seed: number, seconds: number, miss: number): Bot => {
   const rng: Rng = { state: seed };
   const plan = greedy();
   let x = 0;
   return (world) => {
-    if (world.tick % (STEPS_PER_SECOND / 2) === 0) x = plan(world) + (next(rng) - 0.5) * 2;
+    if (world.tick % Math.round(STEPS_PER_SECOND * seconds) === 0) x = plan(world) + (next(rng) - 0.5) * 2 * miss;
     return x;
   };
 };
+
+/** Somebody who has played a few of these games, and somebody who has not. */
+export const casual = (seed: number): Bot => withHands(seed, 0.5, 1);
+export const beginner = (seed: number): Bot => withHands(seed, 0.8, 1.7);
 
 /** Makes `to` the same as `from`, inside the objects it has. Events are only for the screen, and stay behind. */
 function copy(to: Record<string, unknown>, from: Record<string, unknown>): void {
@@ -179,7 +184,7 @@ export const best = (): Bot => {
 };
 
 /** By how skilled they are. */
-export const PLAYERS = { idle, random, casual, greedy, best } satisfies Record<string, (seed: number) => Bot>;
+export const PLAYERS = { idle, random, beginner, casual, greedy, best } satisfies Record<string, (seed: number) => Bot>;
 export type PlayerName = keyof typeof PLAYERS;
 
 /** The crew at a moment of a run. */
@@ -192,6 +197,9 @@ export interface Spot {
 export interface Result {
   won: boolean;
   seconds: number;
+  /** Metres it came, and guards it knocked out. */
+  walked: number;
+  beaten: number;
   /** Crew at the end, and the biggest it ever was. */
   crew: number;
   most: number;
@@ -200,16 +208,16 @@ export interface Result {
   path: Spot[];
 }
 
-export function play(level: Level, seed: number, bot: Bot): Result {
-  const world = newWorld(level, seed);
+export function play(level: Level, seed: number, bot: Bot, perks?: Perks): Result {
+  const world = newWorld(level, seed, perks);
   const path: Spot[] = [];
   let most = 0;
   let mostShots = 0;
-  while (!isOver(world) && world.tick < STEPS_PER_SECOND * 300) {
+  while (!isOver(world) && world.tick < STEPS_PER_SECOND * 720) {
     if (world.tick % (STEPS_PER_SECOND / 4) === 0) path.push({ walked: world.walked, x: world.crew.x, crew: world.crew.count });
     step(world, { x: bot(world) });
     most = Math.max(most, world.crew.count);
     mostShots = Math.max(mostShots, world.flying);
   }
-  return { won: world.phase === 'won', seconds: world.tick / STEPS_PER_SECOND, crew: world.crew.count, most, mostShots, path };
+  return { won: world.phase === 'won', seconds: world.tick / STEPS_PER_SECOND, walked: world.walked, beaten: world.knockedOut, crew: world.crew.count, most, mostShots, path };
 }

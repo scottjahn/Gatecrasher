@@ -20,6 +20,8 @@ const FIGHT: Mix = { drums: 1, bass: 0, chords: 0, lead: 0, boss: 0.9, clear: 90
 /** What gets through at the start of the lane, and in front of the door. */
 const FAR_OFF = 1100;
 const AT_THE_DOOR = 9000;
+/** Metres after which the music is at its clearest, whatever is left of the way. */
+const FARTHEST = 700;
 
 /** The steps of a gate that is shot up, in half tones. They stay in key, and start again after ten. */
 const LADDER = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];
@@ -87,7 +89,8 @@ export class RunSound {
 
   /** Call this every frame. The music changes only when there is a reason to. */
   draw({ phase, walked, boss, tick }: World, playing: boolean): void {
-    const near = Math.min(1, walked / (boss.at - BOSS_STOP));
+    // The party without end is as clear as it gets long before the door.
+    const near = Math.min(1, walked / Math.min(FARTHEST, boss.at - BOSS_STOP));
     // Fine enough that nobody hears the steps, and no work in between.
     const step = Math.floor(near * 40);
     const scene = phase === 'won' || phase === 'lost' ? phase : tick === 0 ? 'outside' : `${playing ? '' : 'paused '}${phase === 'boss' ? phase : step}`;

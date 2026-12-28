@@ -1,6 +1,7 @@
 /** Lays out a level for a run. */
 import type { Prize } from './gates.ts';
 import type { GateSpec, HazardSpec, Level, PrizeSpec } from './level.ts';
+import { NO_PERKS, type Perks } from './perks.ts';
 import { next, type Rng } from './rng.ts';
 import {
   CRATE_RADIUS,
@@ -24,9 +25,9 @@ const RADII: Record<HazardSpec['kind'], number> = { speaker: SPEAKER_RADIUS, tow
 
 const prizeOf = ({ kind, value = 0, weapon = undefined }: PrizeSpec): Prize => ({ kind, value, weapon: weapon ?? null });
 
-const newGuard = (): Guard => ({ id: 0, kind: 'bouncer', x: 0, at: 0, was: 0, health: 0, clock: 0, aim: 0 });
+const newGuard = (): Guard => ({ id: 0, kind: 'bouncer', x: 0, at: 0, was: 0, health: 0, strong: 1, clock: 0, aim: 0 });
 
-export function newWorld(level: Level, seed: number): World {
+export function newWorld(level: Level, seed: number, perks: Readonly<Perks> = NO_PERKS): World {
   const rng: Rng = { state: seed | 0 };
   const rows = [...level.rows].sort((a, b) => a.at - b.at);
   // Each row of gates is swapped left to right by chance, together with all that comes between it and the row before. So
@@ -41,14 +42,14 @@ export function newWorld(level: Level, seed: number): World {
     const phase = next(rng);
     const made = pair.map((spec, i): Gate | null => {
       if (!spec) return null;
-      const { cost = 0, lock = 0, hidden = 0 }: GateSpec = spec;
+      const { cost = 0, lock = 0, hidden = 0, rise = 1 }: GateSpec = spec;
       const middle = slides && alone ? 0 : (i ? 1 : -1) * half * sideAt(at);
-      return { ...prizeOf(spec), x: middle, half, at, middle, reach, seconds: slides, phase, cost, lock, hidden, charge: 0 };
+      return { ...prizeOf(spec), x: middle, half, at, middle, reach, seconds: slides, phase, cost, lock, hidden, charge: 0, rise };
     });
     return made.filter((gate) => gate !== null).sort((a, b) => a.x - b.x);
   });
 
-  const guards = level.hordes.flatMap(({ at, kind, guards: many, health, x, width }) => {
+  const guards = level.hordes.flatMap(({ at, kind, guards: many, health, strong = 1, x, width }) => {
     const { radius } = GUARDS[kind];
     const middle = x * sideAt(at);
     const perRow = Math.max(1, Math.floor(width / (radius * 2.3)));
@@ -62,6 +63,7 @@ export function newWorld(level: Level, seed: number): World {
         at: deep,
         was: deep,
         health,
+        strong,
         // Photographers do not all press the button at once.
         clock: next(rng),
       };
@@ -88,8 +90,9 @@ export function newWorld(level: Level, seed: number): World {
     tick: 0,
     phase: 'marching',
     rng,
+    perks: { ...perks },
     walked: 0,
-    crew: { x: 0, count: level.crew, weapon: level.weapon ?? 'confetti', rate: 1, dazzled: 0 },
+    crew: { x: 0, count: level.crew + perks.crew, weapon: level.weapon ?? 'confetti', rate: 1, dazzled: 0 },
     throwing: { due: 0, next: 0, most: level.throwers ?? MOST_THROWERS },
     shots: Array.from({ length: MOST_SHOTS }, (): Shot => ({ weapon: 'confetti', x: 0, at: 0, until: 0, strength: 0, aside: 0 })),
     flying: 0,

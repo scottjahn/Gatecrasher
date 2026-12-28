@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { newWorld } from '../src/sim/world.ts';
-import { news, verdict } from '../src/ui/hud.ts';
+import { news } from '../src/ui/hud.ts';
+import { verdict } from '../src/ui/result.ts';
 import { lane } from './lane.ts';
 
 it('says how the run ended, and how near a lost one was', () => {

@@ -12,5 +12,6 @@ export default defineConfig({
   plugins: [levelCheck(), offlineCopy()],
   define: { __BUILD__: JSON.stringify(build) },
   build: { chunkSizeWarningLimit: 800 },
-  test: { include: ['tests/**/*.test.ts'] },
+  // The machines at GitHub are slow, and the bots keep all their processors busy.
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
 });

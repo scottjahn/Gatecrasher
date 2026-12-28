@@ -1,5 +1,5 @@
 /** Hazards and crates: what they do to the crew, and what shots do to them. */
-import { depth, lose, receive, wearDown } from './crew.ts';
+import { depth, losePart, receive, wearDown } from './crew.ts';
 import { hurt, LEFT_BEHIND } from './guards.ts';
 import { CRATE_TRIPS, HAZARD_LEAST, HAZARD_SHARE, SPRINKLER_ON, STEP, TOWER_FALLS, TOWER_HALF_WIDTH } from './rules.ts';
 import { tell, turnOf, type Thing, type World } from './state.ts';
@@ -14,7 +14,7 @@ export const isSolid = ({ kind, gone }: Thing): boolean => !gone && kind !== 'sp
 export const isHarmful = ({ kind, gone, turn }: Thing): boolean => !gone && kind !== 'crate' && (kind !== 'sprinkler' || turn < SPRINKLER_ON);
 
 export function moveThings(world: World): void {
-  const { things, walked, crew } = world;
+  const { things, walked, crew, perks } = world;
   while (world.nextThing < things.length && things[world.nextThing].at - walked < LEFT_BEHIND) world.nextThing += 1;
   for (let i = world.nextThing; i < things.length && things[i].at - walked < AHEAD; i++) {
     const thing = things[i];
@@ -28,18 +28,18 @@ export function moveThings(world: World): void {
     if (thing.kind === 'crate') {
       thing.gone = true;
       const before = crew.count;
-      lose(world, CRATE_TRIPS);
+      losePart(world, CRATE_TRIPS * perks.hazards);
       tell(world, 'tripped', thing.x, thing.at, null, before, crew.count);
     } else if (isHarmful(thing)) {
       // Brushing past costs less than going through the middle.
-      wearDown(world, Math.max(HAZARD_LEAST, crew.count * HAZARD_SHARE) * Math.min(1, inside * 1.5), 'tripped', thing.x, thing.at);
+      wearDown(world, Math.max(HAZARD_LEAST, crew.count * HAZARD_SHARE) * Math.min(1, inside * 1.5) * perks.hazards, 'tripped', thing.x, thing.at);
     }
   }
 }
 
 export function hitThing(world: World, thing: Thing, power: number): void {
   if (thing.gone || (thing.kind !== 'crate' && thing.kind !== 'tower')) return;
-  thing.health -= power;
+  thing.health -= power * world.perks.heavy;
   if (thing.health > 0) return;
   thing.gone = true;
   if (thing.prize) receive(world, thing.prize, 'crate', thing.x, thing.at);

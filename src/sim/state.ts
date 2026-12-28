@@ -3,6 +3,7 @@
  * lists, so the browser never has to stop the game to clear up memory.
  */
 import type { Prize } from './gates.ts';
+import type { Perks } from './perks.ts';
 import type { Rng } from './rng.ts';
 import { type BossKind, type GuardKind, LANE_WIDTH, type WeaponName } from './rules.ts';
 
@@ -28,6 +29,8 @@ export interface Guard {
   was: number;
   /** At 0 the guard is out, and leaves the list in the same step. */
   health: number;
+  /** Times as many of the crew as usual that it takes along. */
+  strong: number;
   /** For a photographer: seconds since the last picture, and where the next one is pointed. */
   clock: number;
   aim: number;
@@ -55,6 +58,8 @@ export interface Gate extends Prize, Turning {
   hidden: number;
   /** Shots taken towards the next of those. */
   charge: number;
+  /** How much the value goes up each time. */
+  rise: number;
 }
 
 export type ThingKind = 'speaker' | 'tower' | 'sprinkler' | 'crate';
@@ -152,6 +157,7 @@ export interface World {
   tick: number;
   phase: Phase;
   rng: Rng;
+  perks: Perks;
   /** Metres the crew has come up the lane. */
   walked: number;
   /** `rate` is how fast it throws, with 1 as usual, and `dazzled` how many seconds it cannot. */

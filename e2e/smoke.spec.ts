@@ -3,6 +3,12 @@ import { expect, test, type Page } from '@playwright/test';
 /** Has the numbers for testing on screen from the start. */
 const withNumbers = (page: Page) => page.addInitScript(() => localStorage.setItem('gatecrasher.numbers', 'on'));
 
+/** Plays on with this save, which stays as the game leaves it when the page is opened again. */
+const withSave = (page: Page, parts: object) =>
+  page.addInitScript((text) => localStorage.getItem('gatecrasher.save') ?? localStorage.setItem('gatecrasher.save', text), JSON.stringify({ game: 'Gatecrasher', version: 2, ...parts }));
+
+const won = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, { stars: 2, best: 99 }]));
+
 const pastTheTitle = (page: Page) => page.getByRole('button', { name: 'Tap to play' }).click();
 
 /** Waits until the rules are moving and the scene is being drawn. */
@@ -31,7 +37,7 @@ async function onDevice(page: Page): Promise<void> {
 test('the crew follows a drag', async ({ page }) => {
   await page.goto('./');
   await pastTheTitle(page);
-  const crew = page.getByText('8', { exact: true });
+  const crew = page.getByText('10', { exact: true });
   const place = async () => (await crew.boundingBox())!.x;
   const start = await place();
   await page.mouse.move(200, 500);
@@ -108,7 +114,7 @@ test('the stress test runs and reports', async ({ page }) => {
   await expect(page.getByText('Drag to steer')).toBeVisible();
 });
 
-test('winning leads to the next level, which is still there after a reload', async ({ page }) => {
+test('a link opens a spot in a level, and any level can be picked for testing', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(String(error)));
   await withNumbers(page);
@@ -120,16 +126,123 @@ test('winning leads to the next level, which is still there after a reload', asy
   await expect(result).toContainText('You’re in!', { timeout: 15_000 });
   await result.getByRole('button', { name: 'Next party' }).click();
   await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
-  await page.goto('./');
-  await pastTheTitle(page);
-  await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
+  // Such a run does not count.
+  expect(await page.evaluate(() => localStorage.getItem('gatecrasher.save'))).toBeNull();
 
-  // Any level can be picked, for testing.
   await page.getByRole('button', { name: 'Debug numbers' }).click();
   await page.getByRole('combobox', { name: 'Level' }).selectOption('10. Full house');
   await expect(page.getByRole('heading', { name: '10. Full house' })).toBeVisible();
   await expect(page.getByText('Drag to steer')).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test('a win brings stars and coins, and opens the next level for good', async ({ page, isMobile }) => {
+  // It is the same on every screen, and takes a while.
+  test.skip(!isMobile);
+  test.setTimeout(240_000);
+  await page.addInitScript(() => {
+    localStorage.setItem('gatecrasher.quality', '0');
+    // Time goes five times as fast, which is the most the game keeps up with.
+    const [now, frame] = [performance.now.bind(performance), requestAnimationFrame.bind(window)];
+    performance.now = () => now() * 5;
+    window.requestAnimationFrame = (call) => frame((time) => call(time * 5));
+  });
+  // Strong enough to win by standing on the right.
+  await withSave(page, { upgrades: { crew: 10, power: 10, rate: 10 } });
+  await page.goto('./');
+  await pastTheTitle(page);
+  await expect(page.getByRole('heading', { name: '1. The driveway' })).toBeVisible();
+  // A small picture is quicker to draw for machines without a graphics card.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 240, height: 320 });
+  await page.keyboard.down('ArrowRight');
+  const result = page.getByRole('dialog', { name: 'How it went' });
+  await expect(result).toContainText('You’re in!', { timeout: 200_000 });
+  await page.setViewportSize(size);
+  await expect(result.getByRole('img', { name: '3 of 3 stars' })).toBeVisible();
+  await result.getByRole('button', { name: 'Next party' }).click();
+  await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
+
+  await page.reload();
+  await pastTheTitle(page);
+  await expect(page.getByRole('button', { name: '1. The driveway, 3 of 3 stars' })).toBeEnabled();
+  await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '3. Pop!, locked' })).toBeDisabled();
+  await expect(page.getByLabel('3 of 30 stars', { exact: true })).toBeVisible();
+  expect(Number((await page.getByLabel(/^\d+ coins$/).textContent())!)).toBeGreaterThan(40);
+});
+
+test('coins buy upgrades, stars bring leaders, and there is a party every day', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(String(error)));
+  await withSave(page, { coins: 100, levels: won('the-driveway', 'skate-night', 'pop', 'members-only') });
+  await page.goto('./');
+  await pastTheTitle(page);
+  await expect(page.getByRole('heading', { name: '5. Lawn care' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Upgrades' }).click();
+  await page.getByRole('button', { name: 'More friends for 80 coins' }).click();
+  await expect(page.getByLabel('20 coins', { exact: true })).toBeVisible();
+  await expect(page.getByRole('img', { name: '1 of 10 bought' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stronger arms for 80 coins' })).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Crew' }).click();
+  const cone = page.getByRole('button', { name: 'Traffic cone' });
+  await cone.click();
+  await expect(cone).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Robot' })).toBeDisabled();
+  // The pictures are really there.
+  await expect.poll(() => cone.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(100);
+
+  await page.reload();
+  await pastTheTitle(page);
+  await expect(page.getByLabel('20 coins', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Today’s party' }).click();
+  const party = (await page.getByRole('heading', { name: /^The / }).textContent())!;
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByRole('heading', { name: party })).toBeVisible();
+  // Nobody brings anything to that one: 12 for everyone.
+  await expect(page.getByText('12', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Pause and settings' }).click();
+  await page.getByRole('button', { name: 'Leave for the map' }).click();
+  await page.getByRole('button', { name: 'Endless party' }).click();
+  await page.getByRole('button', { name: 'Play' }).click();
+  // 12, and the one that was bought.
+  await expect(page.getByText('13', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 m', { exact: true })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('a copy of the save goes out and comes back', async ({ page }) => {
+  await withSave(page, { coins: 321, levels: won('the-driveway') });
+  await page.goto('./');
+  await pastTheTitle(page);
+  await page.getByRole('button', { name: 'Pause and settings' }).click();
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Keep a copy' }).click();
+  const copy = await (await downloading).path();
+
+  const load = async (file: string | { name: string; mimeType: string; buffer: Buffer }) => {
+    const choosing = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Load a copy' }).click();
+    await (await choosing).setFiles(file);
+  };
+  const use = page.getByRole('button', { name: 'Use the copy' });
+  await load({ name: 'holiday.json', mimeType: 'application/json', buffer: Buffer.from('{"not": "ours"}') });
+  await expect(page.getByText('That is not a Gatecrasher save, or it is damaged.')).toBeVisible();
+  await expect(use).toBeHidden();
+
+  // As on another device, where nothing has been played yet.
+  await page.evaluate(() => localStorage.setItem('gatecrasher.save', '{"game":"Gatecrasher","version":2}'));
+  await page.reload();
+  await pastTheTitle(page);
+  await page.getByRole('button', { name: 'Pause and settings' }).click();
+  await load(copy);
+  await expect(page.getByText('That copy has 2 stars and 321 coins. It takes the place of the 0 stars and 0 coins here.')).toBeVisible();
+  await use.click();
+  await expect(page.getByLabel('321 coins', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '1. The driveway, 2 of 3 stars' })).toBeVisible();
 });
 
 test('pauses, remembers what is switched off, and makes sound after the first tap', async ({ page }) => {

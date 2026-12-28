@@ -2,6 +2,7 @@
   "$schema": "../level.schema.json",
   "name": "Laser show",
   "tip": "A laser goes through everyone, except a silver tray.",
+  "stars": [90, 150],
   "crew": 12,
   "rows": [
     { "at": 42, "gates": [{ "kind": "weapon", "weapon": "laser" }, { "kind": "add", "value": 10, "cost": 14 }] },

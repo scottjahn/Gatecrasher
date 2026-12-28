@@ -2,6 +2,7 @@
   "$schema": "../level.schema.json",
   "name": "Members only",
   "tip": "Shoot a padlock to open the gate.",
+  "stars": [90, 140],
   "crew": 10,
   "rows": [
     { "at": 42, "gates": [{ "kind": "add", "value": 20, "lock": 70 }, { "kind": "add", "value": 4, "cost": 14 }] },

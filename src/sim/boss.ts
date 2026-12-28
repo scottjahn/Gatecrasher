@@ -88,7 +88,7 @@ function land(world: World): void {
   }
   const before = crew.count;
   const [first, second] = boss.strips;
-  if (isIn(first, crew.x) || isIn(second, crew.x)) lose(world, Math.max(BLOW_LEAST, Math.round(before * MOVES[move].share)));
+  if (isIn(first, crew.x) || isIn(second, crew.x)) lose(world, Math.max(BLOW_LEAST, Math.round(before * MOVES[move].share * world.perks.blows)));
   for (const strip of boss.strips) {
     if (strip.half > 0) tell(world, 'blow', strip.x, world.walked, null, before, crew.count);
     strip.half = 0;

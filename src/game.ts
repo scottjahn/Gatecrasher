@@ -3,22 +3,32 @@ import { RunSound } from './audio/runSound.ts';
 import { Speaker } from './audio/speaker.ts';
 import { FixedStep } from './fixedStep.ts';
 import { Steer } from './input/steering.ts';
-import { LEVELS, onLevelChange } from './levels.ts';
+import { LEVEL_IDS, LEVELS, onLevelChange } from './levels.ts';
+import { levelParty, onceMore, type Party } from './parties.ts';
+import { Progress } from './platform/progress.ts';
 import { load, save } from './platform/saved.ts';
 import { Settings } from './platform/settings.ts';
+import { share } from './platform/share.ts';
 import { stayAwake } from './platform/stayAwake.ts';
 import { Vibration } from './platform/vibration.ts';
+import { LEADERS, type LeaderName } from './progress/leaders.ts';
+import { settle, type Reward } from './progress/rewards.ts';
+import { costOf, perksOf } from './progress/upgrades.ts';
+import { nextLevel } from './progress/way.ts';
 import { HIGHEST, QUALITIES, QualityGovernor } from './quality.ts';
 import { RunView, type Moment } from './render/runView.ts';
 import { Stage } from './render/stage.ts';
 import { halfLength, steerLimit } from './sim/formation.ts';
 import type { Level } from './sim/level.ts';
-import { STEPS_PER_SECOND, type WeaponName } from './sim/rules.ts';
+import { NO_PERKS, type Perks } from './sim/perks.ts';
+import { BOSS_STOP, STEPS_PER_SECOND, type WeaponName } from './sim/rules.ts';
 import { stressLevel } from './sim/stress.ts';
 import { isOver, newWorld, startAt, step, type World } from './sim/world.ts';
 import { DebugOverlay, type FrameReport } from './ui/debugOverlay.ts';
+import { canBuy, Home, type PageName } from './ui/home.ts';
 import { Hud } from './ui/hud.ts';
 import { Menu } from './ui/menu.ts';
+import { Result } from './ui/result.ts';
 import { StressLog } from './ui/stressLog.ts';
 import { StressPanel } from './ui/stressPanel.ts';
 import { Title } from './ui/title.ts';
@@ -58,15 +68,20 @@ export class Game {
   private readonly stressPanel: StressPanel;
   private readonly title: Title;
   private readonly menu: Menu;
+  private readonly home: Home;
+  private readonly result: Result;
+  private readonly progress = new Progress(() => this.home.open && this.home.draw());
+  private portraits: Record<LeaderName, string> | null = null;
   private readonly speaker = new Speaker();
   private readonly runSound = new RunSound(this.speaker);
   private readonly vibration = new Vibration();
   private readonly governor = new QualityGovernor(Number(load('quality') ?? HIGHEST));
   private steps = new FixedStep(STEPS_PER_SECOND);
   private levels = LEVELS;
-  /** The level being played, as a place in the list. */
-  private number = 0;
+  private party: Party = levelParty(LEVELS[0], LEVEL_IDS[0], 1);
   private from: Start | null = null;
+  /** What the run that has just ended has brought. */
+  private reward: Reward | null = null;
   private world: World = newWorld(LEVELS[0], Date.now());
   /** Where things were one step ago, to draw the moments in between. */
   private walkedBefore = 0;
@@ -86,7 +101,22 @@ export class Game {
     this.stage.add(this.view.group);
     this.stage.prepare();
     this.steer = new Steer(canvas, () => this.stage.metre, () => this.takeHold());
-    this.hud = new Hud(root, () => this.restart(true), () => this.open(this.number + 1));
+    this.hud = new Hud(root);
+    this.result = new Result(root, {
+      again: () => this.restart(true),
+      onward: () => this.open(this.number + 1),
+      upgrades: () => this.goHome('upgrades'),
+      map: () => this.goHome('map'),
+      tell: () => this.tell(),
+    });
+    this.home = new Home(root, {
+      save: () => this.progress.save,
+      levels: () => ({ list: this.levels, ids: LEVEL_IDS }),
+      play: (party) => this.start(party),
+      buy: (name) => this.buy(name),
+      lead: (name) => this.lead(name),
+      portraits: () => (this.portraits ??= this.stage.portraits()),
+    });
     this.stressPanel = new StressPanel(root, () => this.endStress(), () => this.restart(false));
     this.overlay = new DebugOverlay(root, () => this.startStress(STRESS_MINUTES), (index) => this.open(index));
     const settings = new Settings((choice, on) => {
@@ -96,15 +126,25 @@ export class Game {
       else this.overlay.shown = on;
     });
     settings.apply();
-    this.menu = new Menu(root, settings, () => this.pause(), () => this.goOn(), () => this.restart(false));
-    this.title = new Title(root, () => {});
+    this.menu = new Menu(root, settings, {
+      opened: () => this.pause(),
+      closed: () => this.goOn(),
+      restart: () => this.restart(false),
+      map: () => this.goHome('map'),
+      save: () => this.progress.save,
+      take: (save) => {
+        this.progress.replace(save);
+        this.goHome('map');
+      },
+    });
+    this.title = new Title(root, () => this.arrive());
     this.listen();
 
     this.useQuality();
     const resize = () => this.stage.resize(root.clientWidth, root.clientHeight);
     new ResizeObserver(resize).observe(root);
     resize();
-    this.open(Number(load('level') ?? 0));
+    this.open(nextLevel(this.progress.save, LEVEL_IDS));
     onLevelChange((levels) => this.changeLevels(levels));
     this.watchGraphics(canvas);
     // A call or another app stops the run until the player takes hold again.
@@ -129,37 +169,89 @@ export class Game {
     });
   }
 
+  /** After the title. A new player starts at once, and everyone else comes to the map. */
+  private arrive(): void {
+    if (Object.keys(this.progress.save.levels).length) this.goHome('map');
+  }
+
+  private goHome(page: PageName): void {
+    this.play(false, '');
+    this.result.hide();
+    this.root.classList.add('at-home');
+    this.menu.idle = true;
+    this.home.show(page);
+  }
+
+  private leaveHome(): void {
+    this.home.close();
+    this.root.classList.remove('at-home');
+    this.menu.idle = false;
+  }
+
+  private buy(name: Parameters<typeof costOf>[0]): void {
+    const { save } = this.progress;
+    const cost = costOf(name, save.upgrades);
+    if (cost === null || cost > save.coins) return;
+    save.coins -= cost;
+    save.upgrades[name] += 1;
+    this.progress.keep();
+    this.speaker.play('crate');
+  }
+
+  private lead(name: LeaderName): void {
+    this.progress.save.leader = name;
+    this.progress.keep();
+  }
+
+  /** What the player can send to a friend after today's party. */
+  private async tell(): Promise<string> {
+    const { stars, best } = this.progress.save.daily;
+    const how = await share(`Gatecrasher, ${this.party.heading}: ${best} of us got in ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`);
+    return how === 'copied' ? 'Copied' : how === 'shared' ? 'Sent' : 'Tell a friend';
+  }
+
   /** For the menu. Says whether there is a run to go on with. */
   private pause(): boolean {
-    if (isOver(this.world)) return false;
+    if (isOver(this.world) || this.home.open) return false;
     this.play(false, '');
     return this.world.tick > 0;
   }
 
   private goOn(): void {
-    if (!isOver(this.world)) this.play(false, this.world.tick ? 'Drag to go on' : undefined);
+    if (!isOver(this.world) && !this.home.open) this.play(false, this.world.tick ? 'Drag to go on' : undefined);
   }
 
-  /** Lays out a level, which starts when the player takes hold. */
+  /** The place in the list of the level that is played, or of the first one at any other party. */
+  private get number(): number {
+    const { occasion } = this.party;
+    return occasion.kind === 'level' ? occasion.number - 1 : 0;
+  }
+
+  /** Lays out a level by its place in the list, which starts when the player takes hold. */
   open(number: number, from: Start | null = null): void {
-    this.number = Math.min(this.levels.length - 1, Math.max(0, Math.round(number) || 0));
+    const i = Math.min(this.levels.length - 1, Math.max(0, Math.round(number) || 0));
+    this.start(levelParty(this.levels[i], LEVEL_IDS[i], i + 1), from);
+  }
+
+  private start(party: Party, from: Start | null = null): void {
+    this.party = party;
     this.from = from;
-    save('level', String(this.number));
     this.overlay.list(this.levels.map(({ name }) => name), this.number);
-    this.restart(false);
+    this.lay();
+    this.play(false);
   }
 
   /** Only while working on levels: starts again with what has just been saved. */
   private changeLevels(levels: Level[]): void {
     this.levels = levels;
-    if (!this.stress) this.open(this.number, this.from);
+    if (!this.stress && this.party.occasion.kind === 'level') this.open(this.number, this.from);
   }
 
   /** The hardest thing the game can ask of a device, followed by a report. */
   startStress(minutes: number): void {
     if (this.stress) return;
     const level = stressLevel(minutes);
-    this.begin(newWorld(level, 1), level);
+    this.begin(newWorld(level, 1), { ...this.party, level });
     this.stress = { warmUp: WARM_UP, log: new StressLog(), minutes, letSleep: stayAwake() };
     this.root.classList.add('stressing');
     this.play(true);
@@ -186,30 +278,68 @@ export class Game {
     this.stressPanel.finish(!whole ? 'Stopped early' : log.passed ? 'It holds up!' : 'Too slow', report);
   }
 
-  private begin(world: World, level: Level): void {
+  private begin(world: World, party: Party): void {
+    this.leaveHome();
+    this.result.hide();
     this.world = world;
+    this.reward = null;
     this.walkedBefore = world.walked;
     this.crewBefore = this.sinceEnd = 0;
     this.steps = new FixedStep(STEPS_PER_SECOND);
-    this.view.reset(world, this.stage.build(level.boss.at));
+    this.view.reset(world, this.stage.build(party.level.boss.at));
     this.steer.reset();
     this.runSound.reset();
-    this.hud.start(level, this.number + 1);
+    this.hud.start(party, this.progress.save.endless);
     this.stressPanel.hide();
     this.root.classList.remove('stressing');
   }
 
+  /** The same party once more. */
   private restart(atOnce: boolean): void {
-    const level = this.levels[this.number];
-    const world = newWorld(level, Date.now());
-    if (this.from) startAt(world, this.from.at, this.from.crew, this.from.weapon);
-    this.begin(world, level);
+    this.party = onceMore(this.party);
+    this.lay();
     this.play(atOnce);
   }
 
+  private lay(): void {
+    const { party, from } = this;
+    const { upgrades, leader } = this.progress.save;
+    // Today's party is the same for everyone, so nobody brings anything.
+    const perks: Readonly<Perks> = party.occasion.kind === 'daily' ? NO_PERKS : perksOf(upgrades, LEADERS[leader].perks);
+    const world = newWorld(party.level, party.seed, perks);
+    if (from) startAt(world, from.at, from.crew, from.weapon);
+    this.view.leader = leader;
+    this.begin(world, party);
+  }
+
+  /** Writes down what the run has brought, at once, in case the game is closed now. */
+  private settle(): void {
+    const { world, party, from, progress } = this;
+    if (from || this.stress) return;
+    const { phase, crew, walked, knockedOut, boss } = world;
+    const outcome = { won: phase === 'won', crew: crew.count, walked, way: Math.min(1, walked / (boss.at - BOSS_STOP)), beaten: knockedOut };
+    this.reward = settle(progress.save, party.occasion, outcome, party.level.stars);
+    progress.keep();
+  }
+
+  private showResult(): void {
+    const { world, party, reward, hud } = this;
+    hud.finish();
+    this.result.show({
+      world,
+      kind: party.occasion.kind,
+      reward,
+      biggest: hud.biggest,
+      goals: party.level.stars,
+      tip: party.level.tip,
+      more: party.occasion.kind === 'level' && this.number < this.levels.length - 1,
+      rich: canBuy(this.progress.save),
+    });
+  }
+
   private takeHold(): void {
-    if (this.title.open) {
-      this.title.close();
+    if (this.title.open || this.home.open) {
+      this.title.enter();
       return;
     }
     this.menu.close();
@@ -239,6 +369,9 @@ export class Game {
     canvas.addEventListener('webglcontextrestored', () => {
       this.graphicsLost = false;
       clearTimeout(patience);
+      // Any that were taken in the meantime are blank.
+      this.portraits = null;
+      if (this.home.open) this.home.draw();
       if (this.stress) this.play(true);
       else if (!isOver(this.world)) this.play(false, this.world.tick ? 'Drag to go on' : undefined);
     });
@@ -266,7 +399,9 @@ export class Game {
         hud.take(world);
         this.vibration.take(world);
       }
-      if (isOver(world)) this.play(false, '');
+      if (!isOver(world)) continue;
+      this.settle();
+      this.play(false, '');
     }
   }
   private readonly steering = { x: 0 };
@@ -283,9 +418,9 @@ export class Game {
     if (this.playing) {
       this.judge(length);
       this.advance(length / 1000);
-    } else if (isOver(world) && this.sinceEnd < LOOK_AT_THE_END) {
+    } else if (isOver(world) && !this.home.open && this.sinceEnd < LOOK_AT_THE_END) {
       this.sinceEnd += seconds;
-      if (this.sinceEnd >= LOOK_AT_THE_END) hud.finish(world, this.number === this.levels.length - 1);
+      if (this.sinceEnd >= LOOK_AT_THE_END) this.showResult();
     }
 
     const between = this.playing ? this.steps.between : 1;
@@ -294,6 +429,11 @@ export class Game {
     moment.walked = this.walkedBefore + (world.walked - this.walkedBefore) * between;
     moment.crewX = this.crewBefore + (world.crew.x - this.crewBefore) * between;
     this.runSound.draw(world, this.playing);
+    // Nothing of the lane can be seen from there, so the device can rest.
+    if (this.home.open) {
+      this.overlay.frame(now, length, performance.now() - began, this.report);
+      return;
+    }
     view.draw(moment, seconds);
     if (world.phase === 'won') stage.door = Math.min(1, this.sinceEnd * 1.6);
     stage.draw(moment.walked, this.calm.matches ? 0 : view.shake, seconds);

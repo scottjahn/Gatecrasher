@@ -2,6 +2,7 @@
   "$schema": "../level.schema.json",
   "name": "Full house",
   "tip": "Everyone is here. Even you.",
+  "stars": [60, 105],
   "crew": 12,
   "rows": [
     { "at": 42, "gates": [{ "kind": "weapon", "weapon": "popper" }, { "kind": "weapon", "weapon": "cake" }] },

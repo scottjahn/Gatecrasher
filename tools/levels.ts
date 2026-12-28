@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import type { Plugin } from 'vite';
-import { levelFrom, type Level, type LevelFile } from '../src/sim/level.ts';
+import { idOf, levelFrom, type Level, type LevelFile } from '../src/sim/level.ts';
 import { BOSS_STOP, GUARDS, LANE_WIDTH, MARCH_SPEED, SPRINKLER_RADIUS } from '../src/sim/rules.ts';
 
 const FOLDER = join(import.meta.dirname, '../content/levels');
@@ -28,8 +28,9 @@ export function problemsIn(data: unknown): string[] {
       return `${instancePath || 'the level'} ${message}${what ? `: ${what}` : ''}${params.allowedValues ? `: ${params.allowedValues.join(', ')}` : ''}`;
     });
   }
-  const { rows, hordes, hazards = [], crates = [], boss } = data as LevelFile;
+  const { rows, hordes, hazards = [], crates = [], boss, stars } = data as LevelFile;
   const problems: string[] = [];
+  if (stars && stars[0] >= stars[1]) problems.push('three stars have to take more members than two');
   const door = boss.at - BOSS_STOP;
   if (door > LONGEST * MARCH_SPEED) problems.push(`the way to the boss takes ${Math.round(door / MARCH_SPEED)} seconds, and ${LONGEST} is the most`);
   for (const [name, list] of Object.entries({ rows, hordes, hazards, crates })) {
@@ -69,9 +70,13 @@ export function parseLevel(text: string, name: string): Level {
   return levelFrom(data as LevelFile);
 }
 
+const files = () => readdirSync(FOLDER).filter((file) => file.endsWith('.json')).sort();
+
+/** What the levels are called in a save, in the same order as `readLevels`. */
+export const levelIds = (): string[] => files().map(idOf);
+
 export function readLevels(): Level[] {
-  const files = readdirSync(FOLDER).filter((file) => file.endsWith('.json')).sort();
-  return files.map((file) => parseLevel(readFileSync(join(FOLDER, file), 'utf8'), file));
+  return files().map((file) => parseLevel(readFileSync(join(FOLDER, file), 'utf8'), file));
 }
 
 /** Stops the build at a broken level, and shows what is wrong with it over the page of the dev server. */

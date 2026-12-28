@@ -2,6 +2,7 @@
   "$schema": "../level.schema.json",
   "name": "Lawn care",
   "tip": "Keep off the wet grass.",
+  "stars": [80, 150],
   "crew": 12,
   "rows": [
     { "at": 42, "gates": [{ "kind": "add", "value": 4, "cost": 14 }, { "kind": "add", "value": -6, "cost": 10 }], "slides": 8 },

@@ -26,11 +26,16 @@ const GAIT: Record<GuardKind, [number, number]> = { bouncer: [7, 0.6], runner: [
 
 const WORN = Object.keys(COSTUMES) as Costume[];
 /**
- * Who wears what. The first are in the middle of the crowd, and are all there is of a small crew, so they show every
- * costume. The others come in no order, because any order that repeats shows up as stripes in the spiral they stand in.
+ * Who wears what: every second one the same as whoever leads. The first are in the middle of the crowd, and are all there
+ * is of a small crew, so they show every costume. The others come in no order, because any order that repeats shows up as
+ * stripes in the spiral they stand in.
  */
-const FIRST: Costume[] = ['hat', 'shark', 'banana', 'cone', 'hat', 'duck', 'robot', 'hat'];
-const LINE_UP = Array.from({ length: MOST_SHOWN }, (_, i) => FIRST[i < FIRST.length ? i : Math.floor(((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) * 4) % FIRST.length]);
+function lineUp(leader: Costume): Costume[] {
+  const others = WORN.filter((costume) => costume !== leader);
+  const first = [leader, others[0], leader, others[1], others[2], leader, others[3], others[4]];
+  const chance = (i: number) => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+  return Array.from({ length: MOST_SHOWN }, (_, i) => first[i] ?? (chance(i) < 0.5 ? leader : others[Math.floor(chance(i + 0.5) * others.length)]));
+}
 /** Members in the air at once after they have been lost, and how many seconds they fly. */
 const MOST_TOSSED = 48;
 const TOSS = 0.8;
@@ -38,13 +43,13 @@ const TOSS = 0.8;
 const FLASH = 0.12;
 const FLASH_GAP = 0.55;
 
+/** Guards who take more along are drawn bigger. */
+const sizeOf = (strong: number): number => 1 + Math.min(0.5, Math.log2(strong) * 0.09);
+
 export class People {
   readonly group = new Group();
   private readonly crew = Object.fromEntries(
-    WORN.map((costume) => {
-      const most = LINE_UP.filter((worn) => worn === costume).length + MOST_TOSSED;
-      return [costume, new Figures(COSTUMES[costume](), most, 0.24, CLOTHES)];
-    }),
+    WORN.map((costume) => [costume, new Figures(COSTUMES[costume](), MOST_SHOWN + MOST_TOSSED, 0.24, CLOTHES)]),
   ) as Record<Costume, Figures>;
   private readonly guards = Object.fromEntries(
     KINDS.map((kind) => [kind, new Figures(GUARD_FIGURES[kind](), MOST[kind] + MOST_BURSTING, kind === 'pinata' ? 0.55 : 0.42)]),
@@ -53,6 +58,7 @@ export class People {
   /** Where each member is drawn, on its way to its place in the crowd: sideways, forwards, size, and its throw. */
   private readonly members = new Float32Array(MOST_SHOWN * 4);
   private membersShown = 0;
+  private wears = lineUp('hat');
   private threw = 0;
   /** Members on their way off the lane: sideways, metres up the lane, speed sideways, seconds left, and place in the line-up. */
   private readonly tossed = new Float32Array(MOST_TOSSED * 5);
@@ -78,6 +84,11 @@ export class People {
   set shadows(on: boolean) {
     for (const costume of WORN) this.crew[costume].shadows = on;
     for (const kind of KINDS) this.guards[kind].shadows = on;
+  }
+
+  /** Whoever leads the crew. */
+  set leader(costume: Costume) {
+    this.wears = lineUp(costume);
   }
 
   /** Gets ready for a run with this many guards. */
@@ -121,7 +132,7 @@ export class People {
 
   private drawCrew({ world, walked, crewX }: Moment, seconds: number): void {
     const { count } = world.crew;
-    const { crew, members, time } = this;
+    const { crew, members, time, wears } = this;
     const many = shown(count);
     const close = 1 - Math.exp(-10 * seconds);
     const cheering = world.phase === 'won';
@@ -145,7 +156,7 @@ export class People {
       members[m + 1] += (z - members[m + 1]) * close;
       members[m + 2] += (1 - members[m + 2]) * close;
       members[m + 3] = Math.max(0, members[m + 3] - seconds * 5);
-      const figures = crew[LINE_UP[i]];
+      const figures = crew[wears[i]];
       // A crew that is in jumps up and down with an arm in the air.
       if (cheering) figures.put(crewX + members[m], members[m + 1], members[m + 2], time * 9 + i * 1.7, 2.6, 0.85);
       else figures.put(crewX + members[m], members[m + 1], members[m + 2], time * 10 + i * 1.7, 0.75, members[m + 3]);
@@ -158,7 +169,7 @@ export class People {
       tossed[t + 3] -= seconds;
       tossed[t] += tossed[t + 2] * seconds;
       const gone = Math.min(1, 1 - tossed[t + 3] / TOSS);
-      crew[LINE_UP[tossed[t + 4]]].put(tossed[t], walked - tossed[t + 1], 1, 0, 0, 0, -gone);
+      crew[wears[tossed[t + 4]]].put(tossed[t], walked - tossed[t + 1], 1, 0, 0, 0, -gone);
     }
     for (const costume of WORN) crew[costume].end();
   }
@@ -181,17 +192,17 @@ export class People {
     for (const kind of KINDS) this.guards[kind].begin();
     for (let i = 0; i < awake; i++) {
       const guard = guards[i];
-      const { kind, x, at, was, id } = guard;
+      const { kind, x, at, was, id, strong } = guard;
       const [pace, swing] = GAIT[kind];
       lit[id] += seconds;
       if (guard.health < health[id] && lit[id] >= FLASH_GAP) lit[id] = 0;
       health[id] = guard.health;
       const flash = lit[id] < FLASH ? 0.7 * (1 - lit[id] / FLASH) : 0;
       // An aiming photographer lifts the camera with both hands.
-      this.guards[kind].put(x, walked - at - (was - at) * (1 - between), 1 + flash * 0.12, time * pace + id * 2.3, swing, isAiming(guard) ? 0.7 : 0, 0, flash);
+      this.guards[kind].put(x, walked - at - (was - at) * (1 - between), sizeOf(strong) + flash * 0.12, time * pace + id * 2.3, swing, isAiming(guard) ? 0.7 : 0, 0, flash);
     }
     // Those further off stand and wait.
-    for (let i = asleep; i < guards.length && guards[i].at - walked < SIGHT; i++) this.guards[guards[i].kind].put(guards[i].x, walked - guards[i].at, 1, 0, 0);
+    for (let i = asleep; i < guards.length && guards[i].at - walked < SIGHT; i++) this.guards[guards[i].kind].put(guards[i].x, walked - guards[i].at, sizeOf(guards[i].strong), 0, 0);
     for (let b = 0; b < bursting.length; b += 5) {
       if (bursting[b + 2] <= 0) continue;
       bursting[b + 2] -= seconds;

@@ -2,6 +2,7 @@
   "$schema": "../level.schema.json",
   "name": "Pop!",
   "tip": "Party poppers spread wide but do not reach far.",
+  "stars": [90, 130],
   "crew": 10,
   "rows": [
     { "at": 40, "gates": [{ "kind": "weapon", "weapon": "popper" }, { "kind": "add", "value": 8, "cost": 14 }] },

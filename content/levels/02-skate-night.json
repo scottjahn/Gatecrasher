@@ -2,6 +2,7 @@
   "$schema": "../level.schema.json",
   "name": "Skate night",
   "tip": "Skaters are fast. Deal with them first.",
+  "stars": [190, 225],
   "crew": 8,
   "rows": [
     { "at": 40, "gates": [{ "kind": "add", "value": 6, "cost": 14 }, { "kind": "rate", "value": 10, "cost": 8 }] },

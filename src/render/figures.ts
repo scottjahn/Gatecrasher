@@ -106,6 +106,14 @@ export class Figures {
     this.group.add(this.shade, this.people);
   }
 
+  /** Gives back what it holds on the graphics chip. */
+  dispose(): void {
+    for (const { geometry, material } of [this.people, this.shade]) {
+      geometry.dispose();
+      (material as MeshLambertMaterial).dispose();
+    }
+  }
+
   get count(): number {
     return this.people.geometry.instanceCount;
   }

@@ -2,6 +2,7 @@
   "$schema": "../level.schema.json",
   "name": "Piñata party",
   "tip": "Piñatas blow up. Keep them away from you.",
+  "stars": [100, 145],
   "crew": 10,
   "rows": [
     { "at": 42, "gates": [{ "kind": "add", "value": 4, "cost": 13 }, { "kind": "weapon", "weapon": "cake" }] },

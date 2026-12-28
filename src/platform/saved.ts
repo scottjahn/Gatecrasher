@@ -17,3 +17,10 @@ export function save(name: string, value: string): void {
     // As above, or the storage is full.
   }
 }
+
+/** Calls `changed` when another window of the game has written something under this name. */
+export function whenChanged(name: string, changed: () => void): void {
+  globalThis.addEventListener?.('storage', (event) => {
+    if (event.key === PREFIX + name) changed();
+  });
+}

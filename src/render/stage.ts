@@ -24,10 +24,12 @@ import {
   WebGLRenderer,
 } from 'three';
 import { BACKYARD, DOOR, garden, house, neighbours, STRETCH } from '../art/backyard.ts';
+import type { Costume } from '../art/figure.ts';
 import { PARTY_COLORS } from '../art/things.ts';
 import { LANE_WIDTH } from '../sim/rules.ts';
 import { chaseCamera, fitCamera, pixelsPerMetre } from './camera.ts';
 import { sunset } from './light.ts';
+import { takePortraits } from './portraits.ts';
 
 /** Metres from behind the camera to where the haze hides the lane. */
 const NEAR = 14;
@@ -92,6 +94,11 @@ export class Stage {
 
   add(thing: Object3D): void {
     this.scene.add(thing);
+  }
+
+  /** Pictures of the crew for the screens. */
+  portraits(): Record<Costume, string> {
+    return takePortraits(this.renderer);
   }
 
   /** Gets everything ready to draw, also what is still out of sight, so that nothing holds up the game when it appears. */

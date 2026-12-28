@@ -1,5 +1,6 @@
 /** Everything that moves in a run. It reads the world it is given and never changes it. */
 import { CircleGeometry, Group, PlaneGeometry, RingGeometry } from 'three';
+import type { Costume } from '../art/figure.ts';
 import { isAiming } from '../sim/guards.ts';
 import { MOVES, PHOTO_EVERY, PHOTO_HALF_WIDTH, PHOTO_WARNING, TOWER_FALLS } from '../sim/rules.ts';
 import { moveOf } from '../sim/boss.ts';
@@ -70,6 +71,11 @@ export class RunView {
   set shadows(on: boolean) {
     this.people.shadows = on;
     this.party.shadows = on;
+  }
+
+  /** Whoever leads the crew. */
+  set leader(name: Costume) {
+    this.people.leader = name;
   }
 
   /** Whether there are guests on the lawn. */

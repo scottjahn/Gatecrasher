@@ -1,10 +1,12 @@
 /** The levels, in the order of their files. While `npm run dev` runs, a level that is saved is laid out anew at once. */
-import { levelFrom, type Level, type LevelFile } from './sim/level.ts';
+import { idOf, levelFrom, type Level, type LevelFile } from './sim/level.ts';
 
 const files = import.meta.glob<LevelFile>('../content/levels/*.json', { eager: true, import: 'default' });
 const names = Object.keys(files).sort();
 
 export const LEVELS: Level[] = names.map((name) => levelFrom(files[name]));
+/** What they are called in a save. */
+export const LEVEL_IDS = names.map(idOf);
 /** For the level page, which says what to edit. */
 export const FILES = names.map((name) => name.replace('../', ''));
 

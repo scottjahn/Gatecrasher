@@ -136,7 +136,7 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 - [x] Level format, schema check, live reload and an in-browser level preview
 - [x] Bots (best-path, greedy, random) that play every level and report win rates
 
-**Exit:** ten distinct levels. The best-path bot beats all of them, and the random bot loses most from level 4 on. `tests/levels.test.ts` checks this.
+**Exit:** ten distinct levels. The best-path bot beats all of them, and the random bot loses most from level 4 on. `tests/played.test.ts` checks this.
 
 ### M4: Vertical slice
 
@@ -153,16 +153,16 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 
 ### M5: Progression
 
-- [ ] Coins from runs; permanent upgrades (starting crew, power, fire rate, coin bonus)
-- [ ] World map with stars and replayable levels
-- [ ] Unlockable crew characters with small gameplay differences
-- [ ] Endless mode and a daily party that gives everyone the same seed
-- [ ] Versioned saves with migration tests and export/import
-- [ ] Economy simulator that reports how many runs each upgrade takes
+- [x] Coins from runs; permanent upgrades (starting crew, power, fire rate, coin bonus)
+- [x] World map with stars and replayable levels
+- [x] Unlockable crew characters with small gameplay differences
+- [x] Endless mode and a daily party that gives everyone the same seed
+- [x] Versioned saves with migration tests and export/import
+- [x] Economy simulator that reports how many runs each upgrade takes
 
 With nothing to sell, upgrades are paced purely for fun: no timers, no energy, no grind walls.
 
-**Exit:** a fresh save reaches the end of world 1 without replaying levels for coins, and a save from an older build loads correctly.
+**Exit:** a fresh save reaches the end of world 1 without replaying levels for coins, and a save from an older build loads correctly. `tests/played.test.ts` and `tests/save.test.ts` check this. In the simulation, a beginner gets there in 14 runs with 14 of the 40 upgrades.
 
 ### M6: Full content and balance
 

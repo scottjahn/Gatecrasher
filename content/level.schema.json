@@ -3,12 +3,19 @@
   "title": "A Gatecrasher level",
   "description": "All places are metres from the start, and x is metres from the middle of the lane (-4 to 4). Each row of gates is swapped left to right by chance, together with everything between it and the row before.",
   "type": "object",
-  "required": ["name", "crew", "rows", "hordes", "boss"],
+  "required": ["name", "stars", "crew", "rows", "hordes", "boss"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
     "name": { "type": "string", "minLength": 1, "maxLength": 24 },
     "tip": { "description": "Shown before the start, when there is something new to know.", "type": "string", "maxLength": 60 },
+    "stars": {
+      "description": "Members that have to get in for two stars, and for three. Getting in at all is worth one.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 2, "maximum": 9999 },
+      "minItems": 2,
+      "maxItems": 2
+    },
     "crew": { "description": "Members at the start.", "type": "integer", "minimum": 1, "maximum": 200 },
     "weapon": { "$ref": "#/$defs/weapon" },
     "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } },
@@ -49,6 +56,7 @@
       "unevaluatedProperties": false,
       "properties": {
         "cost": { "description": "Shots to raise it by one. Without it the value stays, and shots fly through.", "type": "integer", "minimum": 1 },
+        "rise": { "description": "How much it rises each time, if not by one.", "type": "integer", "minimum": 2 },
         "lock": { "description": "Shots to open it. Until then it does nothing for the crew.", "type": "integer", "minimum": 1 },
         "hidden": { "description": "Shots to see what it is.", "type": "integer", "minimum": 1 }
       }
@@ -78,6 +86,7 @@
         "kind": { "enum": ["bouncer", "runner", "doorman", "pinata", "photographer"] },
         "guards": { "type": "integer", "minimum": 1, "maximum": 250 },
         "health": { "description": "Hits each of them takes.", "type": "number", "exclusiveMinimum": 0 },
+        "strong": { "description": "Times as many of the crew as usual that each of them drags off.", "type": "number", "exclusiveMinimum": 0 },
         "x": { "$ref": "#/$defs/x" },
         "width": { "type": "number", "minimum": 0, "maximum": 8 }
       }
