@@ -1,0 +1,29 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Laser show",
+  "tip": "A laser goes through everyone, except a silver tray.",
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "laser" }, { "kind": "add", "value": 10, "cost": 14 }] },
+    { "at": 98, "gates": [{ "kind": "times", "value": 1, "cost": 260 }, { "kind": "add", "value": 4, "cost": 12 }] },
+    { "at": 156, "gates": [{ "kind": "add", "value": -20, "cost": 7 }, { "kind": "add", "value": 3, "cost": 12 }] },
+    { "at": 214, "gates": [{ "kind": "times", "value": 1, "cost": 420 }, { "kind": "rate", "value": 10, "cost": 7 }] },
+    { "at": 272, "gates": [{ "kind": "times", "value": 0, "cost": 330 }, { "kind": "add", "value": -30, "cost": 7 }] },
+    { "at": 328, "gates": [{ "kind": "weapon", "weapon": "laser" }, { "kind": "times", "value": 1, "cost": 500 }] }
+  ],
+  "hordes": [
+    { "at": 62, "kind": "bouncer", "guards": 24, "health": 3.5, "x": -2, "width": 1.8 },
+    { "at": 116, "kind": "bouncer", "guards": 30, "health": 7, "x": 2, "width": 1.8 },
+    { "at": 118, "kind": "bouncer", "guards": 30, "health": 7, "x": -2, "width": 1.8 },
+    { "at": 172, "kind": "doorman", "guards": 3, "health": 18, "x": 2, "width": 2.6 },
+    { "at": 176, "kind": "bouncer", "guards": 44, "health": 13, "x": 2, "width": 1.8 },
+    { "at": 178, "kind": "runner", "guards": 20, "health": 9, "x": -2, "width": 1.6 },
+    { "at": 230, "kind": "bouncer", "guards": 60, "health": 16, "x": -2, "width": 2 },
+    { "at": 232, "kind": "bouncer", "guards": 60, "health": 16, "x": 2, "width": 2 },
+    { "at": 288, "kind": "doorman", "guards": 6, "health": 29, "x": 0, "width": 6 },
+    { "at": 292, "kind": "bouncer", "guards": 70, "health": 20, "x": -2.2, "width": 2 },
+    { "at": 292, "kind": "bouncer", "guards": 70, "health": 20, "x": 2.2, "width": 2 },
+    { "at": 344, "kind": "bouncer", "guards": 110, "health": 23, "x": 0, "width": 2.8 }
+  ],
+  "boss": { "kind": "dad", "at": 414, "health": 10000 }
+}

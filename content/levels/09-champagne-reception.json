@@ -1,0 +1,39 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Champagne reception",
+  "tip": "Shoot down a tower and it falls on whoever is behind it.",
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 5, "cost": 13 }, { "kind": "add", "value": -8, "cost": 9 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 20, "lock": 130 }, { "kind": "add", "value": 6, "cost": 13 }], "slides": 8 },
+    { "at": 156, "gates": [{ "kind": "times", "value": 1, "cost": 360 }, { "kind": "add", "value": 10, "cost": 13 }] },
+    { "at": 214, "gates": [{ "kind": "add", "value": -25, "cost": 7 }, { "kind": "rate", "value": 15, "cost": 8 }] },
+    { "at": 272, "gates": [{ "kind": "times", "value": 2, "lock": 800 }, { "kind": "add", "value": 20, "cost": 13 }] },
+    { "at": 328, "gates": [{ "kind": "add", "value": -60, "cost": 6 }, { "kind": "times", "value": 0, "cost": 400 }] }
+  ],
+  "hordes": [
+    { "at": 74, "kind": "bouncer", "guards": 24, "health": 3.0, "x": 1.4, "width": 3 },
+    { "at": 130, "kind": "bouncer", "guards": 44, "health": 6, "x": -1.6, "width": 3 },
+    { "at": 186, "kind": "bouncer", "guards": 64, "health": 8, "x": 1.6, "width": 3 },
+    { "at": 188, "kind": "runner", "guards": 16, "health": 6, "x": -2, "width": 3 },
+    { "at": 246, "kind": "bouncer", "guards": 90, "health": 10, "x": -1.4, "width": 3.4 },
+    { "at": 304, "kind": "bouncer", "guards": 60, "health": 12, "x": -2, "width": 3 },
+    { "at": 304, "kind": "bouncer", "guards": 60, "health": 12, "x": 2, "width": 3 },
+    { "at": 360, "kind": "bouncer", "guards": 130, "health": 13, "x": 0, "width": 5 }
+  ],
+  "hazards": [
+    { "at": 66, "kind": "tower", "x": 1.4, "health": 40 },
+    { "at": 86, "kind": "speaker", "x": 0, "reach": 3, "seconds": 5 },
+    { "at": 122, "kind": "tower", "x": -1.6, "health": 130 },
+    { "at": 144, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 178, "kind": "tower", "x": 1.6, "health": 260 },
+    { "at": 202, "kind": "speaker", "x": 0, "reach": 3, "seconds": 5 },
+    { "at": 238, "kind": "tower", "x": -1.4, "health": 420 },
+    { "at": 260, "kind": "speaker", "x": 0, "reach": 3.2, "seconds": 4 },
+    { "at": 296, "kind": "tower", "x": -2, "health": 600 },
+    { "at": 296, "kind": "tower", "x": 2, "health": 600 },
+    { "at": 316, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 352, "kind": "tower", "x": 0, "health": 900 }
+  ],
+  "boss": { "kind": "security", "at": 420, "health": 5300, "calls": { "guards": 14, "health": 8 } }
+}

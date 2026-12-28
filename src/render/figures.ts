@@ -39,7 +39,7 @@ const SHADOW = /* glsl */ `
 
 export class Figures {
   readonly group = new Group();
-  private readonly people: Mesh<InstancedBufferGeometry>;
+  private readonly people: Mesh<InstancedBufferGeometry, MeshLambertMaterial>;
   private readonly shade: Mesh<InstancedBufferGeometry>;
   private readonly place: InstancedBufferAttribute;
   private readonly pose: InstancedBufferAttribute;
@@ -79,6 +79,11 @@ export class Figures {
 
   get count(): number {
     return this.people.geometry.instanceCount;
+  }
+
+  /** Lights them all up, from 0 to 1. */
+  set glow(strength: number) {
+    this.people.material.emissive.setScalar(strength);
   }
 
   set shadows(on: boolean) {

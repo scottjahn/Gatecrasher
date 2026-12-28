@@ -1,10 +1,12 @@
-/** Players made of code, for tuning. `npm run bots` lets each play many runs and prints how they went. */
-import { halfLength } from '../src/sim/formation.ts';
+/** Players made of code. `npm run bots` lets them play every level, and the level page draws what they do. */
+import { halfLength, halfWidth, steerLimit } from '../src/sim/formation.ts';
 import { through } from '../src/sim/gates.ts';
-import { FIRST_RUN, type Level } from '../src/sim/level.ts';
+import { isAiming } from '../src/sim/guards.ts';
+import type { Level } from '../src/sim/level.ts';
 import { next, type Rng } from '../src/sim/rng.ts';
-import { RANGE, SLAM_HALF_WIDTH, STEPS_PER_SECOND } from '../src/sim/rules.ts';
-import { isOver, newWorld, step, type World } from '../src/sim/world.ts';
+import { MARCH_SPEED, PHOTO_HALF_WIDTH, STEPS_PER_SECOND, WEAPONS } from '../src/sim/rules.ts';
+import { isHarmful } from '../src/sim/things.ts';
+import { isOver, newWorld, step, type Gate, type World } from '../src/sim/world.ts';
 
 /** Says where the middle of the crew should be. */
 export type Bot = (world: World) => number;
@@ -22,35 +24,98 @@ export const random = (seed: number): Bot => {
   };
 };
 
-/** Takes the gate that is better right now, shoots what is in front of it on that side, and dodges the boss. */
-export const sensible = (): Bot => (world) => {
+/** What the crew would be worth on the other side, going by what a player can see. */
+function worth(gate: Gate | undefined, { crew, walked }: World): number {
+  if (!gate || gate.hidden > 0) return crew.count;
+  if (gate.lock > 0) {
+    // Only counts on it if there is time to shoot it open.
+    const { throws, shots, charge, range } = WEAPONS[crew.weapon];
+    const seconds = Math.min(range, gate.at - walked) / MARCH_SPEED;
+    const possible = Math.min(crew.count, 40) * throws * shots * charge * crew.rate * seconds * 0.6;
+    if (possible < gate.lock - gate.charge) return crew.count;
+  }
+  if (gate.kind === 'weapon') return gate.weapon === crew.weapon ? crew.count : crew.count * 1.5;
+  if (gate.kind === 'rate') return crew.count * (1 + gate.value / 100);
+  return through(gate, crew.count);
+}
+
+/** Steps aside from the nearest thing it would run into. */
+function around({ things, nextThing, walked, crew }: World, x: number): number {
+  const limit = steerLimit(crew.count);
+  const front = halfLength(crew.count);
+  for (let i = nextThing; i < things.length && things[i].at - walked < 13; i++) {
+    const thing = things[i];
+    if (things[i].at - walked < -front - thing.radius || (!isHarmful(thing) && thing.kind !== 'crate') || thing.gone) continue;
+    const room = halfWidth(crew.count) + thing.radius;
+    if (Math.abs(x - thing.x) >= room) continue;
+    const [left, right] = [thing.x - room - 0.1, thing.x + room + 0.1];
+    if (left < -limit) return Math.min(limit, right);
+    if (right > limit) return Math.max(-limit, left);
+    return x < thing.x ? left : right;
+  }
+  return x;
+}
+
+/** The nearest place to `x` that is outside of everything marked on the ground. */
+function outOfMarks({ boss, guards, awake, crew }: World, x: number): number {
+  const marks = boss.strips.filter(({ half }) => half > 0).map((strip) => ({ x: strip.x, half: strip.half + 0.15 }));
+  for (let i = 0; i < awake; i++) if (isAiming(guards[i])) marks.push({ x: guards[i].aim, half: PHOTO_HALF_WIDTH + 0.15 });
+  if (!marks.length) return x;
+  const limit = steerLimit(crew.count);
+  const places = [x, -limit, limit, ...marks.flatMap((mark) => [mark.x - mark.half, mark.x + mark.half])];
+  const good = places.filter((place) => Math.abs(place) <= limit && marks.every((mark) => Math.abs(place - mark.x) >= mark.half - 0.001));
+  return good.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0] ?? x;
+}
+
+/** Takes the gate that is best right now, shoots what is in front of it on that side, and steps out of harm's way. */
+export const greedy = (): Bot => (world) => {
   const { gates, nextGate, guards, awake, crew, walked, boss, phase } = world;
+  const { range } = WEAPONS[crew.weapon];
+  const front = -halfLength(crew.count);
   if (phase === 'boss') {
-    if (boss.target === null) return boss.x;
-    const away = SLAM_HALF_WIDTH + 0.3;
-    return boss.target > 0 ? boss.target - away : boss.target + away;
+    // Runners first, because they arrive first.
+    let x = boss.x;
+    let nearest = Infinity;
+    for (let i = 0; i < awake; i++) {
+      const ahead = guards[i].at - walked;
+      if (ahead > front && ahead < nearest) [x, nearest] = [guards[i].x, ahead];
+    }
+    return outOfMarks(world, x);
   }
   const row = gates.slice(nextGate, nextGate + 2).filter(({ at }) => at === gates[nextGate].at);
-  let side = 0;
-  if (row.length && row[0].at - walked < RANGE) {
-    const worth = (which: number) => {
-      const gate = row.find((other) => other.side === which);
-      return gate ? through(gate, crew.count) : crew.count;
-    };
-    side = worth(-1) > worth(1) ? -1 : 1;
+  let goal: Gate | null = null;
+  let open = 0;
+  if (row.length && row[0].at - walked < 32) {
+    const values = row.map((gate) => worth(gate, world));
+    const best = Math.max(...values);
+    if (best >= crew.count || row.length === 2) goal = row[values.indexOf(best)];
+    // A row with one gate leaves the rest of the lane free.
+    else open = row[0].x > 0 ? -1 : 1;
   }
-  const front = -halfLength(crew.count);
-  for (let i = 0; i < awake; i++) {
-    const { x, at } = guards[i];
-    if (at - walked > front && at - walked < RANGE && (side === 0 || Math.sign(x) === side)) return x;
+  // Keeps well clear of the edge, as people do.
+  const near = goal ? goal.half - 1.1 : 0;
+  // In the last moments only the gate counts.
+  const hurry = goal && goal.at - walked < 5;
+  if (!hurry) {
+    for (let i = 0; i < awake; i++) {
+      const { x, at } = guards[i];
+      const ahead = at - walked;
+      if (ahead <= front || ahead >= range) continue;
+      if (goal ? Math.abs(x - goal.x) <= goal.half : open === 0 || Math.sign(x) === open) return outOfMarks(world, around(world, x));
+    }
+    for (let i = world.nextThing; i < world.things.length && world.things[i].at - walked < range; i++) {
+      const { kind, gone, x, at } = world.things[i];
+      if (kind === 'crate' && !gone && at - walked > 5 && (!goal || Math.abs(x - goal.x) <= goal.half)) return outOfMarks(world, x);
+    }
   }
-  return side * 2;
+  const x = goal ? Math.min(goal.x + near, Math.max(goal.x - near, crew.x)) : open * 2;
+  return outOfMarks(world, hurry ? x : around(world, x));
 };
 
-/** The sensible player with human hands: it looks up twice a second and never lands quite where it meant to. */
+/** The greedy player with human hands: it looks up twice a second and never lands quite where it meant to. */
 export const casual = (seed: number): Bot => {
   const rng: Rng = { state: seed };
-  const plan = sensible();
+  const plan = greedy();
   let x = 0;
   return (world) => {
     if (world.tick % (STEPS_PER_SECOND / 2) === 0) x = plan(world) + (next(rng) - 0.5) * 2;
@@ -58,48 +123,93 @@ export const casual = (seed: number): Bot => {
   };
 };
 
+/** Makes `to` the same as `from`, inside the objects it has. Events are only for the screen, and stay behind. */
+function copy(to: Record<string, unknown>, from: Record<string, unknown>): void {
+  for (const key in from) {
+    if (key === 'events') continue;
+    const value = from[key];
+    if (typeof value === 'object' && value !== null) copy(to[key] as Record<string, unknown>, value as Record<string, unknown>);
+    else to[key] = value;
+  }
+}
+
+/** How often the best player thinks again, and how far it looks ahead. In steps. */
+const THINKS = 60;
+const LOOKS_AHEAD = 11 * STEPS_PER_SECOND;
+const PLACES = [-3.4, -2, -0.8, 0.8, 2, 3.4];
+
+/**
+ * Tries out several ways to go on in a copy of the run, with the greedy player taking over after a moment, and picks the
+ * one that ends best. It knows what is behind every question mark. If this one cannot win a level, it is too hard.
+ */
+export const best = (): Bot => {
+  const after = greedy();
+  let trial: World | null = null;
+  let choice: number | null = null;
+  const steering = { x: 0 };
+  /** Holds on to `place`, or plays greedily, and says how well that went. */
+  const outcome = (world: World, place: number | null): number => {
+    copy(trial as never, world as never);
+    const run = trial!;
+    for (let i = 0; i < LOOKS_AHEAD && !isOver(run); i++) {
+      steering.x = place === null || i >= THINKS ? after(run) : place;
+      step(run, steering);
+    }
+    if (run.phase === 'won') return 1e6 + run.crew.count;
+    if (run.phase === 'lost') return run.tick - 1e6 - run.boss.health;
+    let near = 0;
+    for (let i = 0; i < run.awake; i++) near += run.guards[i].at - run.walked < 20 ? run.guards[i].health : 0;
+    const { throws, power } = WEAPONS[run.crew.weapon];
+    const strength = run.crew.count * run.crew.rate * (run.crew.weapon === 'confetti' ? 1 : 1.3);
+    return strength - Math.min(run.crew.count, near / (throws * power * 5 * run.crew.rate + 1)) - (run.boss.health / run.boss.full) * 100;
+  };
+  return (world) => {
+    trial ??= structuredClone({ ...world, events: world.events.map((event) => ({ ...event, prize: null })) });
+    if (world.tick % THINKS === 0) {
+      choice = null;
+      let most = outcome(world, null);
+      const limit = steerLimit(world.crew.count);
+      for (const place of PLACES) {
+        const result = outcome(world, Math.min(limit, Math.max(-limit, place)));
+        if (result > most) [choice, most] = [place, result];
+      }
+    }
+    return choice ?? after(world);
+  };
+};
+
+/** By how skilled they are. */
+export const PLAYERS = { idle, random, casual, greedy, best } satisfies Record<string, (seed: number) => Bot>;
+export type PlayerName = keyof typeof PLAYERS;
+
+/** The crew at a moment of a run. */
+export interface Spot {
+  walked: number;
+  x: number;
+  crew: number;
+}
+
 export interface Result {
   won: boolean;
   seconds: number;
   /** Crew at the end, and the biggest it ever was. */
   crew: number;
   most: number;
-  /** Crew just before each row of gates, and when the boss came into view. */
-  along: number[];
   mostShots: number;
+  /** Where it was four times a second. */
+  path: Spot[];
 }
 
 export function play(level: Level, seed: number, bot: Bot): Result {
   const world = newWorld(level, seed);
-  const along: number[] = [];
-  let passed = 0;
+  const path: Spot[] = [];
   let most = 0;
   let mostShots = 0;
-  let count = world.crew.count;
   while (!isOver(world) && world.tick < STEPS_PER_SECOND * 300) {
-    const { phase } = world;
+    if (world.tick % (STEPS_PER_SECOND / 4) === 0) path.push({ walked: world.walked, x: world.crew.x, crew: world.crew.count });
     step(world, { x: bot(world) });
-    if (world.nextGate > passed || (phase === 'marching' && world.phase === 'boss')) along.push(count);
-    passed = world.nextGate;
-    count = world.crew.count;
-    most = Math.max(most, count);
+    most = Math.max(most, world.crew.count);
     mostShots = Math.max(mostShots, world.flying);
   }
-  return { won: world.phase === 'won', seconds: world.tick / STEPS_PER_SECOND, crew: count, most, along, mostShots };
-}
-
-if (import.meta.main) {
-  const RUNS = 40;
-  const mean = (list: number[]) => Math.round(list.reduce((sum, n) => sum + n, 0) / Math.max(1, list.length));
-  const players: [string, (seed: number) => Bot][] = [['idle', idle], ['random', random], ['casual', casual], ['sensible', sensible]];
-  for (const [name, make] of players) {
-    const results = Array.from({ length: RUNS }, (_, seed) => play(FIRST_RUN, seed, make(seed)));
-    const stops = Math.max(...results.map(({ along }) => along.length));
-    const along = Array.from({ length: stops }, (_, i) => mean(results.filter((r) => r.along.length > i).map((r) => r.along[i])));
-    console.log(
-      `${name.padEnd(9)} wins ${((100 * results.filter(({ won }) => won).length) / RUNS).toFixed(0)}%, ` +
-        `${mean(results.map(({ seconds }) => seconds))} s, crew at the end ${mean(results.map(({ crew }) => crew))}, ` +
-        `most ${mean(results.map(({ most }) => most))}, shots ${Math.max(...results.map(({ mostShots }) => mostShots))}, along the way ${along.join(' ')}`,
-    );
-  }
+  return { won: world.phase === 'won', seconds: world.tick / STEPS_PER_SECOND, crew: world.crew.count, most, mostShots, path };
 }

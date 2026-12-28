@@ -1,0 +1,20 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "The driveway",
+  "crew": 8,
+  "rows": [
+    { "at": 40, "gates": [{ "kind": "add", "value": 5, "cost": 16 }, { "kind": "add", "value": -6, "cost": 12 }] },
+    { "at": 90, "gates": [{ "kind": "add", "value": 3, "cost": 14 }, { "kind": "add", "value": -10, "cost": 10 }] },
+    { "at": 140, "gates": [{ "kind": "times", "value": 1, "cost": 300 }, { "kind": "add", "value": -10, "cost": 14 }] },
+    { "at": 195, "gates": [{ "kind": "add", "value": -15, "cost": 9 }, { "kind": "add", "value": 4, "cost": 16 }] },
+    { "at": 250, "gates": [{ "kind": "times", "value": 1, "cost": 420 }, { "kind": "add", "value": 5, "cost": 18 }] }
+  ],
+  "hordes": [
+    { "at": 68, "kind": "bouncer", "guards": 10, "health": 1.0, "x": 0, "width": 3 },
+    { "at": 114, "kind": "bouncer", "guards": 20, "health": 3.5, "x": 1.8, "width": 3.4 },
+    { "at": 167, "kind": "bouncer", "guards": 32, "health": 4.5, "x": -1.6, "width": 4 },
+    { "at": 224, "kind": "bouncer", "guards": 46, "health": 6, "x": 1.4, "width": 4.6 },
+    { "at": 276, "kind": "bouncer", "guards": 60, "health": 7, "x": 0, "width": 5 }
+  ],
+  "boss": { "kind": "dad", "at": 330, "health": 2500 }
+}

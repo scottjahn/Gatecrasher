@@ -9,13 +9,13 @@ export interface Quality {
   confetti: number;
 }
 
-export const LEVELS: Quality[] = [
+export const QUALITIES: Quality[] = [
   { name: 'lowest', pixels: 1, shadows: false, confetti: 0.34 },
   { name: 'low', pixels: 1.25, shadows: false, confetti: 0.5 },
   { name: 'medium', pixels: 1.5, shadows: true, confetti: 1 },
   { name: 'high', pixels: 2, shadows: true, confetti: 1 },
 ];
-export const HIGHEST = LEVELS.length - 1;
+export const HIGHEST = QUALITIES.length - 1;
 
 /** Milliseconds. Frames are judged together for this long. */
 const WINDOW = 1000;

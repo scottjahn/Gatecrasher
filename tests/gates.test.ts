@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { gateLabel, gateMood, through, type GateSum } from '../src/sim/gates.ts';
+import { gateLabel, gateMood, through, type Prize } from '../src/sim/gates.ts';
 
-const add = (value: number): GateSum => ({ kind: 'add', value });
-const times = (value: number): GateSum => ({ kind: 'times', value });
+type Sum = Pick<Prize, 'kind' | 'value'>;
+
+const add = (value: number): Sum => ({ kind: 'add', value });
+const times = (value: number): Sum => ({ kind: 'times', value });
+const rate = (value: number): Sum => ({ kind: 'rate', value });
 
 describe('gate sums', () => {
-  it.each<[string, GateSum, number, number]>([
+  it.each<[string, Sum, number, number]>([
     ['+10', add(10), 8, 18],
     ['+0', add(0), 8, 8],
     ['−5', add(-5), 8, 3],
@@ -16,6 +19,8 @@ describe('gate sums', () => {
     ['÷2', times(0), 9, 5],
     ['÷3', times(-1), 1, 1],
     ['×9', times(9), 5000, 9999],
+    ['+15%', rate(15), 8, 8],
+    ['−10%', rate(-10), 8, 8],
   ])('%s', (label, gate, before, after) => {
     expect(gateLabel(gate)).toBe(label);
     expect(through(gate, before)).toBe(after);

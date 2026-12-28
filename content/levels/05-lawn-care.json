@@ -1,0 +1,32 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Lawn care",
+  "tip": "Keep off the wet grass.",
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 4, "cost": 14 }, { "kind": "add", "value": -6, "cost": 10 }], "slides": 8 },
+    { "at": 96, "gates": [{ "kind": "times", "value": 1, "cost": 240 }, { "kind": "add", "value": 6, "cost": 14 }] },
+    { "at": 152, "gates": [{ "kind": "add", "value": 3, "cost": 12 }, { "kind": "add", "value": -20, "cost": 8 }], "slides": 7 },
+    { "at": 208, "gates": [{ "kind": "rate", "value": 10, "cost": 8 }, { "kind": "add", "value": 10, "cost": 14 }] },
+    { "at": 264, "gates": [{ "kind": "times", "value": 2, "lock": 500 }, { "kind": "times", "value": 0, "cost": 300 }], "slides": 7 },
+    { "at": 320, "gates": [{ "kind": "add", "value": -30, "cost": 8 }, { "kind": "add", "value": 5, "cost": 14 }] }
+  ],
+  "hordes": [
+    { "at": 70, "kind": "bouncer", "guards": 18, "health": 2.0, "x": 0, "width": 4 },
+    { "at": 124, "kind": "bouncer", "guards": 30, "health": 4.5, "x": 1.8, "width": 4 },
+    { "at": 180, "kind": "runner", "guards": 28, "health": 4.5, "x": 0, "width": 6 },
+    { "at": 236, "kind": "bouncer", "guards": 56, "health": 7, "x": -1.8, "width": 4 },
+    { "at": 292, "kind": "bouncer", "guards": 72, "health": 9, "x": 0, "width": 6.6 },
+    { "at": 344, "kind": "runner", "guards": 40, "health": 7, "x": 0, "width": 6 },
+    { "at": 350, "kind": "bouncer", "guards": 60, "health": 10, "x": 1.8, "width": 4 }
+  ],
+  "hazards": [
+    { "at": 60, "kind": "sprinkler", "x": -2.2, "seconds": 3 },
+    { "at": 110, "kind": "sprinkler", "x": 2.2, "seconds": 4 },
+    { "at": 168, "kind": "sprinkler", "x": -2.4, "seconds": 3 },
+    { "at": 222, "kind": "sprinkler", "x": 2.4, "seconds": 3.4 },
+    { "at": 278, "kind": "sprinkler", "x": -2.2, "seconds": 4 },
+    { "at": 334, "kind": "sprinkler", "x": 2.2, "seconds": 3 }
+  ],
+  "boss": { "kind": "security", "at": 408, "health": 4500, "calls": { "guards": 10, "health": 5 } }
+}

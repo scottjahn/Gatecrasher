@@ -51,8 +51,8 @@ src/ui/       menus, HUD
 src/input/    touch, mouse, keyboard
 src/audio/    synthesised music and sound
 src/platform/ saves, install, updates, pause
-content/      levels, weapons, enemies (JSON)
-tools/        bots, balance reports
+content/      levels (JSON) and their schema
+tools/        bots, balance reports, level page
 ```
 
 ### Sharing an address with your other games
@@ -120,7 +120,7 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 ### M2: Crowds at scale
 
 - [x] Instanced crowd renderer with run, throw and burst animation in the shader
-- [x] Pooled entities and a spatial grid, with next to no new memory used during play (a few hundred bytes a step)
+- [x] Pooled entities and a spatial grid, with next to no new memory used during play (under three kilobytes a step in the stress test)
 - [x] Stress scene at the full on-screen targets, plus a repeatable benchmark
 - [x] Automatic quality levels: resolution, shadows, effects
 - [x] Recovery when Android drops the graphics context in the background
@@ -129,14 +129,14 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 
 ### M3: Combat depth and level tools
 
-- [ ] Gates: weapon, fire rate, moving, locked until shot open, hidden value, risk/reward pairs
-- [ ] Four weapons that change where you want to stand
-- [ ] Five enemy types, hazards and breakable crates
-- [ ] Two bosses with readable attack patterns
-- [ ] Level format, schema check, live reload and an in-browser level preview
-- [ ] Bots (best-path, greedy, random) that play every level and report win rates
+- [x] Gates: weapon, fire rate, moving, locked until shot open, hidden value, risk/reward pairs
+- [x] Four weapons that change where you want to stand
+- [x] Five enemy types, hazards and breakable crates
+- [x] Two bosses with readable attack patterns
+- [x] Level format, schema check, live reload and an in-browser level preview
+- [x] Bots (best-path, greedy, random) that play every level and report win rates
 
-**Exit:** ten distinct levels. The best-path bot beats all of them, and the random bot loses most from level 4 on.
+**Exit:** ten distinct levels. The best-path bot beats all of them, and the random bot loses most from level 4 on. `tests/levels.test.ts` checks this.
 
 ### M4: Vertical slice
 

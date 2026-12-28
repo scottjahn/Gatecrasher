@@ -15,30 +15,39 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   fractions over inside a kept object, not as arguments, in code that runs for every shot. `npm run bench` shows what a step costs.
 - **A new thing on screen joins an instanced crowd** (`src/render/instances.ts`) and is there from the start, so that
   `Stage.prepare` readies it and nothing hitches when it appears.
-- **A change to `src/sim/rules.ts` or `src/sim/level.ts` needs `npm run bots`.** Idle and random must never win, sensible should always
-  win, and casual (ordinary aim) should win about 60 to 70% of runs.
+- **A change to `src/sim/rules.ts` or a level needs `npm run bots`.** `best` must win every level, `random` and `idle` must lose nearly
+  always from level 4 on, and `casual` (ordinary aim) should go from about 100% on the first levels to about 60% on level 10. Real
+  people are worse than `casual`.
+- **Everything that hurts is shown before it lands,** and nothing large flashes more than twice a second, because that can cause seizures.
 - **Any window shape works.** `tests/camera.test.ts` lists the shapes.
 - **Never put a real host name of Scott's server in the repository.**
 
 ## Commands
 
-- `npm run dev`: dev server, without the offline copy
+- `npm run dev`: dev server, without the offline copy. `/levels.html` on it shows every level from above; a click plays from that spot.
+  Saving a level file changes both the page and a running game, and a mistake in it shows over them
 - `npm test`: unit tests
 - `npm run build`, then `npm run smoke`: opens the finished build in Chrome at phone and desktop size, and offline
-- `npm run bots`: players made of code play 40 runs each and report wins and crew sizes (a few seconds)
+- `npm run bots`: players made of code play every level and report wins and crew sizes (about 35 seconds). `npm run bots -- 3 7` does two
 - `npm run bench`, after a build: the cost of the rules, and the stress scene in Chrome at full and at a sixth of the processor's speed.
-  On a phone: tap the frame rate, then "Stress test"
+  On a phone: tap the frame rate, then "Stress test". Any level can be picked there too
 - `npm run preview`: serves the finished build at http://localhost:4173/Gatecrasher/
 - `npm run icons`: draws the app icons again from `public/favicon.svg`
 
 ## Layout
 
-- `src/sim/`: `world.ts` the state and `step`, `rules.ts` the numbers, `level.ts` what a run is made of, `gates.ts` gate sums, `formation.ts`
-  who stands where, `grid.ts` finding guards near a shot, `rng.ts` repeatable chance, `stress.ts` the stress test's lane
-- `src/render/`: `stage.ts` canvas, light and scenery, `runView.ts` everything that moves, `figures.ts` crowds of people animated
-  in the shader, `shots.ts`, `confetti.ts`, `gatePanels.ts` the gates, `instances.ts` what those share, `camera.ts` framing
-- `src/art/figure.ts`: people built from boxes
-- `src/game.ts` ties it all together frame by frame, `src/quality.ts` draws less on slow devices, `src/input/steering.ts` drag and keys,
-  `src/ui/` the words over the run and the stress test's report, `src/platform/` offline copy, saved things and keeping the screen on
-- `tools/bots.ts` the players made of code, `pwa/` the service worker and the build step that fills it in
+- `content/levels/`: the levels, in order of their file names, and `content/level.schema.json`, which must say the same as `src/sim/level.ts`
+- `src/sim/`: `rules.ts` the numbers, with tables for weapons, guards and bosses; `state.ts` what a run is at any moment; `setUp.ts` a level
+  laid out for a run; `world.ts` `step`; `crew.ts`, `guards.ts`, `shots.ts`, `things.ts` (hazards and crates) and `boss.ts` what each
+  does in a step; `level.ts` the level format, `gates.ts` gate sums, `formation.ts` who stands where, `grid.ts` finding guards near a shot,
+  `rng.ts` repeatable chance, `stress.ts` the stress test's lane
+- `src/render/`: `stage.ts` canvas, light and scenery; `runView.ts` everything that moves, made of `people.ts`, `hazards.ts`, `shots.ts`,
+  `gatePanels.ts` and `confetti.ts`; `figures.ts` crowds animated in the shader, `props.ts` crowds of things, `marks.ts` marks on the
+  ground, `signs.ts` what is painted on gates, `instances.ts` what those share, `camera.ts` framing
+- `src/art/`: `figure.ts` people built from boxes, `things.ts` hazards, crates and shots
+- `src/game.ts` ties it all together frame by frame, `src/levels.ts` loads the levels, `src/names.ts` what things are called,
+  `src/quality.ts` draws less on slow devices, `src/input/steering.ts` drag and keys, `src/ui/` the words over the run and the stress
+  test's report, `src/platform/` offline copy, saved things and keeping the screen on
+- `tools/`: `bots.ts` the players made of code, `botRuns.ts` many runs at once, `botReport.ts` the report, `levels.ts` reads and checks
+  levels, `levelPage.ts` the level page, `bench.ts`. `pwa/`: the service worker and the build step that fills it in
 - Raise `version` in `package.json` with each milestone; the debug numbers show it

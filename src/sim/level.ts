@@ -1,20 +1,38 @@
-/** What a run is made of. All places are metres from the start. */
-import type { GateSum } from './gates.ts';
+/**
+ * What a run is made of. All places are metres from the start. The levels themselves are in `content/levels/`, and
+ * `content/level.schema.json` says the same as this file for the editor and the check.
+ */
+import type { PrizeKind } from './gates.ts';
+import type { BossKind, GuardKind, WeaponName } from './rules.ts';
 
-export interface GateSpec extends GateSum {
-  /** Shots it takes to raise the gate by one. A bigger crew throws harder, but that does not help here. */
-  cost: number;
+export interface PrizeSpec {
+  kind: PrizeKind;
+  /** See `Prize` in `gates.ts`. */
+  value?: number;
+  weapon?: WeaponName;
+}
+
+export interface GateSpec extends PrizeSpec {
+  /** Shots it takes to raise the gate by one. Without it the value stays, and shots fly through. */
+  cost?: number;
+  /** Shots it takes to open the gate. Until then it does nothing for a crew that goes through. */
+  lock?: number;
+  /** Shots it takes to see what it is. Until then it shows a question mark, and still does what it does. */
+  hidden?: number;
 }
 
 export interface GateRow {
   at: number;
   /** One for each half of the lane. */
   gates: [GateSpec | null, GateSpec | null];
+  /** The gates are narrower and slide from side to side together, there and back in this many seconds. */
+  slides?: number;
 }
 
 export interface HordeSpec {
   /** Where its front row stands. */
   at: number;
+  kind: GuardKind;
   guards: number;
   /** Hits each guard takes. */
   health: number;
@@ -23,46 +41,50 @@ export interface HordeSpec {
   width: number;
 }
 
+export interface HazardSpec {
+  at: number;
+  kind: 'speaker' | 'tower' | 'sprinkler';
+  x: number;
+  /** A speaker rolls this far to either side of `x`. */
+  reach?: number;
+  /** For a speaker there and back, for a sprinkler on and off again. */
+  seconds?: number;
+  /** Hits until a tower falls. */
+  health?: number;
+}
+
+export interface CrateSpec {
+  at: number;
+  x: number;
+  /** Hits until it opens. */
+  health: number;
+  gives: PrizeSpec;
+}
+
+export interface BossSpec {
+  kind: BossKind;
+  at: number;
+  health: number;
+  /** Runners that come when he whistles, and the hits each of them takes. */
+  calls?: { guards: number; health: number };
+}
+
 export interface Level {
+  name: string;
+  /** Shown before the start, when there is something new to know. */
+  tip?: string;
   crew: number;
+  weapon?: WeaponName;
   rows: GateRow[];
   hordes: HordeSpec[];
-  boss: { at: number; health: number };
+  hazards: HazardSpec[];
+  crates: CrateSpec[];
+  boss: BossSpec;
   /** Members that throw one by one, if it is not the usual number. */
   throwers?: number;
 }
 
-const plus = (value: number, cost: number): GateSpec => ({ kind: 'add', value, cost });
-/** `value` is a place on the ladder in `gates.ts`: 2 is x2, 0 is ÷2. */
-const times = (value: number, cost: number): GateSpec => ({ kind: 'times', value, cost });
-const horde = (at: number, guards: number, health: number, x: number, width: number): HordeSpec => ({ at, guards, health, x, width });
+/** A level as it is in its file, where empty lists may be left out. */
+export type LevelFile = Omit<Level, 'hazards' | 'crates'> & Partial<Pick<Level, 'hazards' | 'crates'>>;
 
-/**
- * The first run, laid out by hand. Shots stop at the first thing in their way, so the crew always has to choose between
- * raising the gate it wants and thinning out the guards on the other side.
- *
- * Tuned with `npm run bots`: standing still or wandering about never wins, and a player with ordinary aim wins about
- * two times in three.
- */
-export const FIRST_RUN: Level = {
-  crew: 8,
-  rows: [
-    { at: 40, gates: [plus(5, 16), plus(-5, 12)] },
-    { at: 90, gates: [plus(3, 14), plus(-12, 10)] },
-    { at: 140, gates: [times(1, 420), plus(-10, 16)] },
-    { at: 195, gates: [plus(-30, 9), times(0, 380)] },
-    { at: 250, gates: [times(1, 500), plus(5, 18)] },
-    { at: 305, gates: [plus(-50, 9), plus(-10, 12)] },
-    { at: 360, gates: [times(0, 420), plus(-20, 9)] },
-  ],
-  hordes: [
-    horde(68, 8, 1, 0, 3),
-    horde(114, 22, 4, 1.8, 3.4),
-    horde(167, 38, 6, -1.6, 4),
-    horde(224, 58, 8, 1.4, 4.6),
-    horde(279, 80, 10, -1.8, 4),
-    horde(332, 96, 12, 0, 6.4),
-    horde(387, 112, 14, 1.5, 4.6),
-  ],
-  boss: { at: 440, health: 5000 },
-};
+export const levelFrom = ({ hazards = [], crates = [], ...rest }: LevelFile): Level => ({ ...rest, hazards, crates });

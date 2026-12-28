@@ -1,0 +1,29 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Say cheese",
+  "tip": "A question mark can be good or bad. Shoot it to see.",
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 15, "hidden": 40 }, { "kind": "add", "value": 5, "cost": 14 }] },
+    { "at": 96, "gates": [{ "kind": "add", "value": -15, "hidden": 40 }, { "kind": "add", "value": 25, "hidden": 60 }] },
+    { "at": 152, "gates": [{ "kind": "times", "value": 2, "hidden": 120 }, { "kind": "times", "value": 0, "hidden": 120 }] },
+    { "at": 208, "gates": [{ "kind": "add", "value": 10, "cost": 14 }, { "kind": "rate", "value": 25, "hidden": 60 }] },
+    { "at": 264, "gates": [{ "kind": "times", "value": 1, "cost": 460 }, { "kind": "add", "value": -40, "hidden": 80 }] },
+    { "at": 320, "gates": [{ "kind": "add", "value": -50, "cost": 7 }, { "kind": "add", "value": 60, "hidden": 300 }] }
+  ],
+  "hordes": [
+    { "at": 66, "kind": "bouncer", "guards": 16, "health": 3.5, "x": 0, "width": 4 },
+    { "at": 74, "kind": "photographer", "guards": 1, "health": 7, "x": 2.6, "width": 0 },
+    { "at": 122, "kind": "bouncer", "guards": 28, "health": 7, "x": -1.6, "width": 4 },
+    { "at": 130, "kind": "photographer", "guards": 2, "health": 14, "x": 1.8, "width": 3 },
+    { "at": 178, "kind": "bouncer", "guards": 46, "health": 10, "x": 1.4, "width": 4.6 },
+    { "at": 186, "kind": "photographer", "guards": 2, "health": 24, "x": -2, "width": 3 },
+    { "at": 234, "kind": "bouncer", "guards": 64, "health": 14, "x": 0, "width": 6.4 },
+    { "at": 244, "kind": "photographer", "guards": 3, "health": 35, "x": 0, "width": 7 },
+    { "at": 290, "kind": "bouncer", "guards": 80, "health": 17, "x": -1.6, "width": 4.4 },
+    { "at": 300, "kind": "photographer", "guards": 3, "health": 45, "x": 1.8, "width": 4 },
+    { "at": 346, "kind": "bouncer", "guards": 100, "health": 19, "x": 1.2, "width": 5 },
+    { "at": 354, "kind": "photographer", "guards": 3, "health": 52, "x": 0, "width": 7 }
+  ],
+  "boss": { "kind": "security", "at": 412, "health": 8000, "calls": { "guards": 12, "health": 10 } }
+}

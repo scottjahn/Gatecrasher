@@ -41,10 +41,15 @@ body {
   white-space: pre;
 }
 
-.debug-stress {
+.debug-tools {
   position: absolute;
   top: calc(252px + env(safe-area-inset-top));
   left: calc(8px + env(safe-area-inset-left));
+  display: grid;
+  gap: 8px;
+}
+
+.debug-tools > * {
   min-height: 44px;
   padding: 0 14px;
   border: 0;
@@ -82,6 +87,7 @@ body {
 }
 
 .stressing .progress,
+.stressing .intro,
 .stressing .hint {
   display: none;
 }
@@ -104,8 +110,8 @@ body {
 }
 
 .stress-report button + button {
-  margin-top: 10px;
   background: #4de1c1;
+  color: #2a1a4a;
 }
 
 [hidden] {
@@ -116,7 +122,7 @@ body {
   position: absolute;
   top: calc(12px + env(safe-area-inset-top));
   left: 50%;
-  width: min(46%, 320px);
+  width: min(56%, 340px);
   transform: translateX(-50%);
   text-align: center;
   font-size: 13px;
@@ -143,6 +149,20 @@ body {
   background: #ff5d5d;
 }
 
+.progress-line {
+  display: flex;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .crew,
 .change {
   position: absolute;
@@ -163,6 +183,39 @@ body {
 
 .change.bad {
   color: #ff8f9f;
+}
+
+.change.long {
+  font-size: 26px;
+  white-space: nowrap;
+}
+
+.crew.dazzled {
+  opacity: 0.45;
+}
+
+.intro {
+  position: absolute;
+  top: 22%;
+  right: 24px;
+  left: 24px;
+  text-align: center;
+  text-shadow: 0 2px 8px #1a0f33;
+  pointer-events: none;
+}
+
+.intro h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.intro p {
+  max-width: 340px;
+  margin: 10px auto 0;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .hint {
@@ -214,7 +267,18 @@ body {
   font-weight: 800;
 }
 
-button:focus-visible {
+.result button + button {
+  margin-top: 10px;
+}
+
+/* When there is a next level, the button for this one steps back. */
+.result button:not([hidden]) + button {
+  background: #6f5a9e;
+  color: #fff6e0;
+}
+
+button:focus-visible,
+select:focus-visible {
   outline: 3px solid #fff6e0;
   outline-offset: 3px;
 }

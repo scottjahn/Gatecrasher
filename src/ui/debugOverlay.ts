@@ -17,31 +17,46 @@ export interface FrameReport {
 export class DebugOverlay {
   private readonly button = document.createElement('button');
   private readonly stress = document.createElement('button');
+  private readonly levels = document.createElement('select');
+  private readonly tools = document.createElement('div');
   private readonly frames = new FrameTimes();
   private readonly work = new FrameTimes();
   private open = false;
   private shownAt = -Infinity;
 
-  constructor(parent: HTMLElement, startStress: () => void) {
+  /** `pick` starts the level at this place in the list. */
+  constructor(parent: HTMLElement, startStress: () => void, pick: (index: number) => void) {
     this.button.type = 'button';
     this.button.className = 'debug';
     this.button.setAttribute('aria-label', 'Debug numbers');
     this.button.addEventListener('click', () => this.toggle());
     this.stress.type = 'button';
-    this.stress.className = 'debug-stress';
     this.stress.textContent = 'Stress test, 15 min';
-    this.stress.hidden = true;
     this.stress.addEventListener('click', () => {
       this.toggle();
       startStress();
     });
-    parent.append(this.button, this.stress);
+    this.levels.setAttribute('aria-label', 'Level');
+    this.levels.addEventListener('change', () => {
+      this.toggle();
+      pick(this.levels.selectedIndex);
+    });
+    this.tools.className = 'debug-tools';
+    this.tools.hidden = true;
+    this.tools.append(this.levels, this.stress);
+    parent.append(this.button, this.tools);
   }
 
   private toggle(): void {
     this.open = !this.open;
-    this.stress.hidden = !this.open;
+    this.tools.hidden = !this.open;
     this.shownAt = -Infinity;
+  }
+
+  /** Fills the list of levels. */
+  list(names: string[], now: number): void {
+    this.levels.replaceChildren(...names.map((name, i) => new Option(`${i + 1}. ${name}`)));
+    this.levels.selectedIndex = now;
   }
 
   /** `length` is the time since the last frame, `work` how much of it the game used. Both in milliseconds. */

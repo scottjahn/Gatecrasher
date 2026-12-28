@@ -1,0 +1,29 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Piñata party",
+  "tip": "Piñatas blow up. Keep them away from you.",
+  "crew": 10,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 4, "cost": 13 }, { "kind": "weapon", "weapon": "cake" }] },
+    { "at": 96, "gates": [{ "kind": "add", "value": -10, "cost": 9 }, { "kind": "add", "value": 5, "cost": 14 }] },
+    { "at": 152, "gates": [{ "kind": "times", "value": 1, "cost": 400 }, { "kind": "add", "value": 12, "cost": 14 }] },
+    { "at": 208, "gates": [{ "kind": "add", "value": -25, "cost": 8 }, { "kind": "rate", "value": 10, "cost": 8 }] },
+    { "at": 264, "gates": [{ "kind": "times", "value": 1, "cost": 480 }, { "kind": "add", "value": 15, "cost": 13 }] },
+    { "at": 320, "gates": [{ "kind": "add", "value": -60, "cost": 7 }, { "kind": "times", "value": 0, "cost": 420 }] }
+  ],
+  "hordes": [
+    { "at": 68, "kind": "bouncer", "guards": 20, "health": 4.0, "x": 0, "width": 5 },
+    { "at": 70, "kind": "pinata", "guards": 2, "health": 6, "x": 0, "width": 3 },
+    { "at": 122, "kind": "bouncer", "guards": 40, "health": 10, "x": 1.5, "width": 4.6 },
+    { "at": 124, "kind": "pinata", "guards": 3, "health": 12, "x": 1.5, "width": 3 },
+    { "at": 178, "kind": "pinata", "guards": 4, "health": 16, "x": 0, "width": 6 },
+    { "at": 180, "kind": "bouncer", "guards": 60, "health": 14, "x": 0, "width": 7 },
+    { "at": 234, "kind": "bouncer", "guards": 84, "health": 18, "x": -1.4, "width": 5 },
+    { "at": 237, "kind": "pinata", "guards": 5, "health": 20, "x": -1.4, "width": 4 },
+    { "at": 290, "kind": "pinata", "guards": 6, "health": 28, "x": 0, "width": 7 },
+    { "at": 292, "kind": "bouncer", "guards": 110, "health": 22, "x": 0, "width": 7.2 },
+    { "at": 346, "kind": "bouncer", "guards": 130, "health": 26, "x": 0, "width": 7.2 },
+    { "at": 350, "kind": "pinata", "guards": 8, "health": 32, "x": 0, "width": 6 }
+  ],
+  "boss": { "kind": "dad", "at": 412, "health": 10300 }
+}

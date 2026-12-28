@@ -1,66 +1,46 @@
-/** The gates coming up the lane, with their sums written on them. */
-import { BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
-import { gateLabel, gateMood } from '../sim/gates.ts';
+/** The gates coming up the lane, with what they do written on them. */
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+import type { Prize } from '../sim/gates.ts';
 import { LANE_WIDTH } from '../sim/rules.ts';
 import type { Gate, World } from '../sim/world.ts';
+import { Sign } from './signs.ts';
 
-const WIDTH = LANE_WIDTH / 2 - 0.2;
+const GAP = 0.2;
+const WIDTH = LANE_WIDTH / 2 - GAP;
 const HEIGHT = 2.4;
-const COLORS = { good: '#12a594', bad: '#d6336c', nothing: '#6b6880' };
 /** Panels in use at once: the next few rows. */
 const PANELS = 8;
 
 class Panel {
   readonly group = new Group();
   gate: Gate | null = null;
-  private written = '';
   private pulse = 0;
-  private readonly canvas = document.createElement('canvas');
-  private readonly texture = new CanvasTexture(this.canvas);
+  private readonly sign = new Sign(WIDTH, HEIGHT, 0.86);
   private readonly bar = new Mesh(new BoxGeometry(WIDTH, 0.14, 0.12).translate(WIDTH / 2, 0, 0), new MeshBasicMaterial({ color: 0xffd23f }));
 
   constructor() {
-    this.canvas.width = 256;
-    this.canvas.height = Math.round((256 * HEIGHT) / WIDTH);
-    this.texture.colorSpace = SRGBColorSpace;
-    const face = new Mesh(new PlaneGeometry(WIDTH, HEIGHT), new MeshBasicMaterial({ map: this.texture, transparent: true, opacity: 0.86 }));
-    face.position.y = HEIGHT / 2;
+    this.sign.face.position.y = HEIGHT / 2;
     this.bar.position.set(-WIDTH / 2, 0.12, 0.05);
-    this.group.add(face, this.bar);
+    this.group.add(this.sign.face, this.bar);
     this.group.visible = false;
   }
 
-  bump(): void {
-    this.pulse = 1;
+  bump(strength: number): void {
+    this.pulse = strength;
   }
 
   draw(walked: number, seconds: number): void {
     const { gate, group } = this;
     group.visible = gate !== null;
     if (!gate) return;
-    const label = gateLabel(gate);
-    if (label !== this.written) this.write(label, COLORS[gateMood(gate)]);
+    const narrow = (gate.half * 2 - GAP) / WIDTH;
+    this.sign.show(gate, gate.lock ? 'locked' : gate.hidden ? 'hidden' : 'open', narrow);
     this.pulse = Math.max(0, this.pulse - seconds * 6);
-    group.position.set((gate.side * LANE_WIDTH) / 4, 0, walked - gate.at);
-    group.scale.setScalar(1 + this.pulse * 0.07);
-    this.bar.scale.x = Math.max(0.001, gate.charge / gate.cost);
-  }
-
-  private write(label: string, color: string): void {
-    this.written = label;
-    const { width, height } = this.canvas;
-    const pen = this.canvas.getContext('2d')!;
-    pen.fillStyle = color;
-    pen.fillRect(0, 0, width, height);
-    pen.strokeStyle = '#fff6e0';
-    pen.lineWidth = 12;
-    pen.strokeRect(6, 6, width - 12, height - 12);
-    pen.font = `900 ${label.length > 3 ? 84 : 104}px system-ui, sans-serif`;
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
-    pen.fillStyle = '#ffffff';
-    pen.fillText(label, width / 2, height / 2);
-    this.texture.needsUpdate = true;
+    const size = 1 + this.pulse * 0.07;
+    group.position.set(gate.x, 0, walked - gate.at);
+    group.scale.set(size * narrow, size, size);
+    const needed = gate.lock || gate.hidden || gate.cost;
+    this.bar.scale.x = Math.max(0.001, needed ? gate.charge / needed : 0);
   }
 }
 
@@ -72,8 +52,9 @@ export class GatePanels {
     this.group.add(...this.panels.map(({ group }) => group));
   }
 
-  bump(gate: Gate): void {
-    this.panels.find((panel) => panel.gate === gate)?.bump();
+  /** Makes a gate jump, because it was raised or opened. */
+  bump(prize: Prize, strength: number): void {
+    this.panels.find((panel) => panel.gate === prize)?.bump(strength);
   }
 
   draw({ gates, nextGate }: World, walked: number, seconds: number): void {

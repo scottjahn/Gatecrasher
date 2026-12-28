@@ -1,0 +1,26 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Skate night",
+  "tip": "Skaters are fast. Deal with them first.",
+  "crew": 8,
+  "rows": [
+    { "at": 40, "gates": [{ "kind": "add", "value": 6, "cost": 14 }, { "kind": "rate", "value": 10, "cost": 8 }] },
+    { "at": 92, "gates": [{ "kind": "add", "value": -10, "cost": 9 }, { "kind": "add", "value": 3, "cost": 16 }] },
+    { "at": 146, "gates": [{ "kind": "rate", "value": 15, "cost": 9 }, { "kind": "add", "value": -8, "cost": 12 }] },
+    { "at": 200, "gates": [{ "kind": "times", "value": 1, "cost": 380 }, { "kind": "add", "value": -25, "cost": 8 }] },
+    { "at": 256, "gates": [{ "kind": "add", "value": -35, "cost": 8 }, { "kind": "rate", "value": -10, "cost": 6 }] },
+    { "at": 310, "gates": [{ "kind": "times", "value": 1, "cost": 440 }, { "kind": "add", "value": 5, "cost": 12 }] }
+  ],
+  "hordes": [
+    { "at": 72, "kind": "runner", "guards": 14, "health": 1.0, "x": 1, "width": 2 },
+    { "at": 118, "kind": "bouncer", "guards": 20, "health": 4.0, "x": -1.8, "width": 3.4 },
+    { "at": 128, "kind": "runner", "guards": 14, "health": 3.0, "x": 2, "width": 1.6 },
+    { "at": 172, "kind": "runner", "guards": 34, "health": 5, "x": 0, "width": 6 },
+    { "at": 228, "kind": "bouncer", "guards": 44, "health": 8, "x": -1.5, "width": 4 },
+    { "at": 240, "kind": "runner", "guards": 28, "health": 6, "x": 1.5, "width": 3 },
+    { "at": 284, "kind": "runner", "guards": 60, "health": 8, "x": 0, "width": 3.4 },
+    { "at": 336, "kind": "runner", "guards": 48, "health": 10, "x": 2, "width": 3 },
+    { "at": 338, "kind": "bouncer", "guards": 50, "health": 10, "x": -2, "width": 3.4 }
+  ],
+  "boss": { "kind": "dad", "at": 395, "health": 4500 }
+}

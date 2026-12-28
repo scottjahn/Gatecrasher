@@ -1,16 +1,17 @@
 /** Ties the rules, the screen and the player together, frame by frame. */
 import { FixedStep } from './fixedStep.ts';
 import { Steer } from './input/steering.ts';
+import { LEVELS, onLevelChange } from './levels.ts';
 import { load, save } from './platform/saved.ts';
 import { stayAwake } from './platform/stayAwake.ts';
-import { HIGHEST, LEVELS, QualityGovernor } from './quality.ts';
+import { HIGHEST, QUALITIES, QualityGovernor } from './quality.ts';
 import { RunView, type Moment } from './render/runView.ts';
 import { Stage } from './render/stage.ts';
 import { halfLength, steerLimit } from './sim/formation.ts';
-import { FIRST_RUN } from './sim/level.ts';
-import { STEPS_PER_SECOND } from './sim/rules.ts';
+import type { Level } from './sim/level.ts';
+import { STEPS_PER_SECOND, type WeaponName } from './sim/rules.ts';
 import { stressLevel } from './sim/stress.ts';
-import { isOver, newWorld, step, type World } from './sim/world.ts';
+import { isOver, newWorld, startAt, step, type World } from './sim/world.ts';
 import { DebugOverlay, type FrameReport } from './ui/debugOverlay.ts';
 import { Hud } from './ui/hud.ts';
 import { StressLog } from './ui/stressLog.ts';
@@ -24,6 +25,13 @@ const GRAPHICS_PATIENCE = 5;
 const WARM_UP = 3;
 /** Minutes, long enough for a phone to get as hot as it will. */
 const STRESS_MINUTES = 15;
+
+/** Part of the way up the lane of a level, for trying out one spot of it. */
+export interface Start {
+  at: number;
+  crew: number;
+  weapon: WeaponName;
+}
 
 interface StressTest {
   warmUp: number;
@@ -42,7 +50,11 @@ export class Game {
   private readonly stressPanel: StressPanel;
   private readonly governor = new QualityGovernor(Number(load('quality') ?? HIGHEST));
   private steps = new FixedStep(STEPS_PER_SECOND);
-  private world: World = newWorld(FIRST_RUN, Date.now());
+  private levels = LEVELS;
+  /** The level being played, as a place in the list. */
+  private number = 0;
+  private from: Start | null = null;
+  private world: World = newWorld(LEVELS[0], Date.now());
   /** Where things were one step ago, to draw the moments in between. */
   private walkedBefore = 0;
   private crewBefore = 0;
@@ -61,15 +73,16 @@ export class Game {
     this.stage.add(this.view.group);
     this.stage.prepare();
     this.steer = new Steer(canvas, () => this.stage.metre, () => this.takeHold());
-    this.hud = new Hud(root, () => this.restart(true));
+    this.hud = new Hud(root, () => this.restart(true), () => this.open(this.number + 1));
     this.stressPanel = new StressPanel(root, () => this.endStress(), () => this.restart(false));
-    this.overlay = new DebugOverlay(root, () => this.startStress(STRESS_MINUTES));
+    this.overlay = new DebugOverlay(root, () => this.startStress(STRESS_MINUTES), (index) => this.open(index));
 
     this.useQuality();
     const resize = () => this.stage.resize(root.clientWidth, root.clientHeight);
     new ResizeObserver(resize).observe(root);
     resize();
-    this.play(false);
+    this.open(Number(load('level') ?? 0));
+    onLevelChange((levels) => this.changeLevels(levels));
     this.watchGraphics(canvas);
     // A call or another app stops the run until the player takes hold again.
     document.addEventListener('visibilitychange', () => {
@@ -78,10 +91,26 @@ export class Game {
     requestAnimationFrame(this.frame);
   }
 
+  /** Lays out a level, which starts when the player takes hold. */
+  open(number: number, from: Start | null = null): void {
+    this.number = Math.min(this.levels.length - 1, Math.max(0, Math.round(number) || 0));
+    this.from = from;
+    save('level', String(this.number));
+    this.overlay.list(this.levels.map(({ name }) => name), this.number);
+    this.restart(false);
+  }
+
+  /** Only while working on levels: starts again with what has just been saved. */
+  private changeLevels(levels: Level[]): void {
+    this.levels = levels;
+    if (!this.stress) this.open(this.number, this.from);
+  }
+
   /** The hardest thing the game can ask of a device, followed by a report. */
   startStress(minutes: number): void {
     if (this.stress) return;
-    this.begin(newWorld(stressLevel(minutes), 1));
+    const level = stressLevel(minutes);
+    this.begin(newWorld(level, 1), level);
     this.stress = { warmUp: WARM_UP, log: new StressLog(), minutes, letSleep: stayAwake() };
     this.root.classList.add('stressing');
     this.play(true);
@@ -103,24 +132,28 @@ export class Game {
       `${(log.elapsed / 60_000).toFixed(1)} of ${stress.minutes} minutes${log.pauses ? `, ${log.pauses} pauses` : ''}`,
       '',
       'min   fps  slow worst  quality',
-      ...log.lines(LEVELS.map(({ name }) => name)),
+      ...log.lines(QUALITIES.map(({ name }) => name)),
     ].join('\n');
     this.stressPanel.finish(!whole ? 'Stopped early' : log.passed ? 'It holds up!' : 'Too slow', report);
   }
 
-  private begin(world: World): void {
+  private begin(world: World, level: Level): void {
     this.world = world;
-    this.walkedBefore = this.crewBefore = this.sinceEnd = 0;
+    this.walkedBefore = world.walked;
+    this.crewBefore = this.sinceEnd = 0;
     this.steps = new FixedStep(STEPS_PER_SECOND);
     this.view.reset();
     this.steer.reset();
-    this.hud.start();
+    this.hud.start(level, this.number + 1);
     this.stressPanel.hide();
     this.root.classList.remove('stressing');
   }
 
   private restart(atOnce: boolean): void {
-    this.begin(newWorld(FIRST_RUN, Date.now()));
+    const level = this.levels[this.number];
+    const world = newWorld(level, Date.now());
+    if (this.from) startAt(world, this.from.at, this.from.crew, this.from.weapon);
+    this.begin(world, level);
     this.play(atOnce);
   }
 
@@ -157,7 +190,7 @@ export class Game {
   }
 
   private useQuality(): void {
-    const { pixels, shadows, confetti } = LEVELS[this.governor.level];
+    const { pixels, shadows, confetti } = QUALITIES[this.governor.level];
     this.stage.limitPixels(pixels);
     this.view.shadows = shadows;
     this.view.confetti.amount = confetti;
@@ -192,7 +225,7 @@ export class Game {
       this.advance(length / 1000);
     } else if (isOver(world) && this.sinceEnd < LOOK_AT_THE_END) {
       this.sinceEnd += seconds;
-      if (this.sinceEnd >= LOOK_AT_THE_END) hud.finish(world);
+      if (this.sinceEnd >= LOOK_AT_THE_END) hud.finish(world, this.number === this.levels.length - 1);
     }
 
     const between = this.playing ? this.steps.between : 1;
@@ -230,6 +263,6 @@ export class Game {
     cost: this.stage.cost,
     counts: this.view.counts,
     size: this.size(),
-    quality: LEVELS[this.governor.level].name,
+    quality: QUALITIES[this.governor.level].name,
   });
 }

@@ -1,0 +1,29 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Members only",
+  "tip": "Shoot a padlock to open the gate.",
+  "crew": 10,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 20, "lock": 70 }, { "kind": "add", "value": 4, "cost": 14 }] },
+    { "at": 96, "gates": [{ "kind": "weapon", "weapon": "cake", "lock": 60 }, { "kind": "add", "value": 6, "cost": 14 }] },
+    { "at": 150, "gates": [{ "kind": "times", "value": 2, "lock": 330 }, { "kind": "add", "value": 12, "cost": 14 }] },
+    { "at": 206, "gates": [{ "kind": "add", "value": -20, "cost": 8 }, { "kind": "rate", "value": 15, "cost": 8, "lock": 120 }] },
+    { "at": 262, "gates": [{ "kind": "times", "value": 2, "lock": 700 }, { "kind": "add", "value": -10, "cost": 9 }] },
+    { "at": 318, "gates": [{ "kind": "add", "value": -60, "cost": 7 }, { "kind": "add", "value": -15, "cost": 9 }] }
+  ],
+  "hordes": [
+    { "at": 70, "kind": "bouncer", "guards": 14, "health": 3.0, "x": 1.8, "width": 3.4 },
+    { "at": 122, "kind": "doorman", "guards": 5, "health": 9, "x": 0, "width": 4 },
+    { "at": 125, "kind": "bouncer", "guards": 24, "health": 4.5, "x": 0, "width": 4.4 },
+    { "at": 176, "kind": "doorman", "guards": 8, "health": 12, "x": -1.8, "width": 4 },
+    { "at": 180, "kind": "bouncer", "guards": 34, "health": 8, "x": -1.8, "width": 4 },
+    { "at": 234, "kind": "bouncer", "guards": 60, "health": 11, "x": 1.6, "width": 4.4 },
+    { "at": 290, "kind": "doorman", "guards": 14, "health": 18, "x": 0, "width": 6 },
+    { "at": 294, "kind": "bouncer", "guards": 70, "health": 11, "x": 0, "width": 6 },
+    { "at": 346, "kind": "bouncer", "guards": 100, "health": 14, "x": -1.4, "width": 5 }
+  ],
+  "crates": [
+    { "at": 230, "x": -2.6, "health": 250, "gives": { "kind": "add", "value": 25 } }
+  ],
+  "boss": { "kind": "dad", "at": 410, "health": 8000 }
+}

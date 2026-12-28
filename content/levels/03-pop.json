@@ -1,0 +1,28 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Pop!",
+  "tip": "Party poppers spread wide but do not reach far.",
+  "crew": 10,
+  "rows": [
+    { "at": 40, "gates": [{ "kind": "weapon", "weapon": "popper" }, { "kind": "add", "value": 8, "cost": 14 }] },
+    { "at": 92, "gates": [{ "kind": "add", "value": -2, "cost": 12 }, { "kind": "add", "value": -14, "cost": 9 }] },
+    { "at": 144, "gates": [{ "kind": "times", "value": 1, "cost": 400 }, { "kind": "add", "value": -5, "cost": 14 }] },
+    { "at": 200, "gates": [{ "kind": "add", "value": -30, "cost": 7 }, { "kind": "rate", "value": 5, "cost": 8 }] },
+    { "at": 256, "gates": [{ "kind": "weapon", "weapon": "popper" }, { "kind": "times", "value": 1, "cost": 460 }] },
+    { "at": 312, "gates": [{ "kind": "add", "value": -60, "cost": 7 }, { "kind": "add", "value": -5, "cost": 12 }] }
+  ],
+  "hordes": [
+    { "at": 66, "kind": "bouncer", "guards": 26, "health": 2.0, "x": 0, "width": 7 },
+    { "at": 118, "kind": "bouncer", "guards": 44, "health": 5.0, "x": 0, "width": 7.2 },
+    { "at": 172, "kind": "bouncer", "guards": 64, "health": 8, "x": 0, "width": 7.2 },
+    { "at": 228, "kind": "bouncer", "guards": 84, "health": 11, "x": 0, "width": 7.2 },
+    { "at": 240, "kind": "runner", "guards": 18, "health": 8, "x": 0, "width": 6 },
+    { "at": 284, "kind": "bouncer", "guards": 104, "health": 14, "x": 0, "width": 7.2 },
+    { "at": 340, "kind": "bouncer", "guards": 116, "health": 17, "x": 0, "width": 7.4 }
+  ],
+  "crates": [
+    { "at": 60, "x": 2.4, "health": 30, "gives": { "kind": "add", "value": 6 } },
+    { "at": 160, "x": -2.4, "health": 140, "gives": { "kind": "add", "value": 15 } }
+  ],
+  "boss": { "kind": "dad", "at": 400, "health": 6700 }
+}

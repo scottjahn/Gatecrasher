@@ -98,3 +98,25 @@ test('the stress test runs and reports', async ({ page }) => {
   await report.getByRole('button', { name: 'Back to the game' }).click();
   await expect(page.getByText('Drag to steer')).toBeVisible();
 });
+
+test('winning leads to the next level, which is still there after a reload', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(String(error)));
+  // A big crew just in front of the first boss.
+  await page.goto('./#level=1&from=300&crew=2000&weapon=confetti');
+  await expect(page.getByRole('heading', { name: '1. The driveway' })).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  const result = page.getByRole('dialog', { name: 'How it went' });
+  await expect(result).toContainText('You’re in!', { timeout: 15_000 });
+  await result.getByRole('button', { name: 'Next party' }).click();
+  await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: '2. Skate night' })).toBeVisible();
+
+  // Any level can be picked, for testing.
+  await page.getByRole('button', { name: 'Debug numbers' }).click();
+  await page.getByRole('combobox', { name: 'Level' }).selectOption('10. Full house');
+  await expect(page.getByRole('heading', { name: '10. Full house' })).toBeVisible();
+  await expect(page.getByText('Drag to steer')).toBeVisible();
+  expect(problems).toEqual([]);
+});

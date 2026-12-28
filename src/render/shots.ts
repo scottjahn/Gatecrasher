@@ -1,41 +1,38 @@
 /** Everything the crew has thrown. */
-import { BoxGeometry, type InstancedBufferGeometry, Mesh, MeshBasicMaterial } from 'three';
-import { MOST_SHOTS } from '../sim/rules.ts';
-import { changing, copiesOf, patch, send } from './instances.ts';
+import { Group } from 'three';
+import { SHOT_SHAPES } from '../art/things.ts';
+import { MOST_SHOTS, STEPS_PER_SECOND, type WeaponName, WEAPONS } from '../sim/rules.ts';
+import type { World } from '../sim/world.ts';
+import { Props } from './props.ts';
+
+const NAMES = Object.keys(WEAPONS) as WeaponName[];
+/** How high cakes are lobbed. */
+const LOB = 1.6;
 
 export class Shots {
-  readonly mesh: Mesh<InstancedBufferGeometry>;
-  private readonly place = changing(MOST_SHOTS, 2);
-  private filled = 0;
+  readonly group = new Group();
+  private readonly kinds = Object.fromEntries(NAMES.map((name) => [name, new Props(SHOT_SHAPES[name](), MOST_SHOTS, false)])) as Record<WeaponName, Props>;
 
   constructor() {
-    this.mesh = new Mesh(
-      copiesOf(new BoxGeometry(0.14, 0.14, 0.5), { place: this.place }),
-      patch(new MeshBasicMaterial({ color: 0xfff6e0 }), {
-        declare: 'attribute vec2 place;',
-        place: 'vec3 transformed = position + vec3(place.x, 0.65, place.y);',
-      }),
-    );
-    this.mesh.frustumCulled = false;
+    this.group.add(...NAMES.map((name) => this.kinds[name].mesh));
   }
 
   get count(): number {
-    return this.mesh.geometry.instanceCount;
+    return NAMES.reduce((sum, name) => sum + this.kinds[name].count, 0);
   }
 
-  begin(): void {
-    this.filled = 0;
-  }
-
-  put(x: number, z: number): void {
-    if (this.filled === MOST_SHOTS) return;
-    this.place.array[this.filled * 2] = x;
-    this.place.array[this.filled * 2 + 1] = z;
-    this.filled += 1;
-  }
-
-  end(): void {
-    this.mesh.geometry.instanceCount = this.filled;
-    send(this.place, this.filled);
+  draw({ shots, flying }: World, walked: number, between: number): void {
+    for (const name of NAMES) this.kinds[name].begin();
+    for (let i = 0; i < flying; i++) {
+      const { weapon, x, at, until, aside } = shots[i];
+      const { speed, range } = WEAPONS[weapon];
+      const back = 1 - between;
+      const z = walked - at + (back * speed) / STEPS_PER_SECOND;
+      // A cake goes up and comes down again over its whole range.
+      const height = weapon === 'cake' ? 0.8 + LOB * Math.sin(Math.PI * Math.min(1, Math.max(0, 1 - (until - at) / range))) : 0.65;
+      const turn = weapon === 'popper' ? at * 2 : Math.atan2(-aside * STEPS_PER_SECOND, speed);
+      this.kinds[weapon].put(x - aside * back, height, z, turn);
+    }
+    for (const name of NAMES) this.kinds[name].end();
   }
 }

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A Gatecrasher level",
+  "description": "All places are metres from the start, and x is metres from the middle of the lane (-4 to 4). Each row of gates is swapped left to right by chance, together with everything between it and the row before.",
+  "type": "object",
+  "required": ["name", "crew", "rows", "hordes", "boss"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "tip": { "description": "Shown before the start, when there is something new to know.", "type": "string", "maxLength": 60 },
+    "crew": { "description": "Members at the start.", "type": "integer", "minimum": 1, "maximum": 200 },
+    "weapon": { "$ref": "#/$defs/weapon" },
+    "rows": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+    "hordes": { "type": "array", "items": { "$ref": "#/$defs/horde" } },
+    "hazards": { "type": "array", "items": { "$ref": "#/$defs/hazard" } },
+    "crates": { "type": "array", "items": { "$ref": "#/$defs/crate" } },
+    "boss": { "$ref": "#/$defs/boss" }
+  },
+  "$defs": {
+    "at": { "description": "Metres from the start.", "type": "number", "minimum": 10, "maximum": 1000 },
+    "x": { "description": "Metres from the middle of the lane.", "type": "number", "minimum": -4, "maximum": 4 },
+    "weapon": { "enum": ["confetti", "popper", "cake", "laser"] },
+    "prize": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "enum": ["add", "times", "rate", "weapon"] } },
+      "if": { "properties": { "kind": { "const": "weapon" } } },
+      "then": {
+        "required": ["weapon"],
+        "properties": { "weapon": { "$ref": "#/$defs/weapon" }, "value": false }
+      },
+      "else": {
+        "required": ["value"],
+        "properties": {
+          "weapon": false,
+          "value": {
+            "description": "For add the number itself, for rate percent. For times a place on a ladder: 3 is x3, 2 is x2, 1 is x1, 0 is ÷2, -1 is ÷3.",
+            "type": "integer",
+            "minimum": -999,
+            "maximum": 999
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "$ref": "#/$defs/prize",
+      "unevaluatedProperties": false,
+      "properties": {
+        "cost": { "description": "Shots to raise it by one. Without it the value stays, and shots fly through.", "type": "integer", "minimum": 1 },
+        "lock": { "description": "Shots to open it. Until then it does nothing for the crew.", "type": "integer", "minimum": 1 },
+        "hidden": { "description": "Shots to see what it is.", "type": "integer", "minimum": 1 }
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": ["at", "gates"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/at" },
+        "gates": {
+          "description": "One for each half of the lane, or null for an open half.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "if": { "type": "null" }, "else": { "$ref": "#/$defs/gate" } }
+        },
+        "slides": { "description": "Seconds for the gates to slide there and back.", "type": "number", "minimum": 2, "maximum": 20 }
+      }
+    },
+    "horde": {
+      "type": "object",
+      "required": ["at", "kind", "guards", "health", "x", "width"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/at" },
+        "kind": { "enum": ["bouncer", "runner", "doorman", "pinata", "photographer"] },
+        "guards": { "type": "integer", "minimum": 1, "maximum": 250 },
+        "health": { "description": "Hits each of them takes.", "type": "number", "exclusiveMinimum": 0 },
+        "x": { "$ref": "#/$defs/x" },
+        "width": { "type": "number", "minimum": 0, "maximum": 8 }
+      }
+    },
+    "hazard": {
+      "type": "object",
+      "required": ["at", "kind", "x"],
+      "properties": { "at": { "$ref": "#/$defs/at" }, "x": { "$ref": "#/$defs/x" }, "kind": { "enum": ["speaker", "tower", "sprinkler"] } },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "speaker" } } },
+          "then": {
+            "required": ["reach", "seconds"],
+            "properties": {
+              "reach": { "description": "How far it rolls to either side of x.", "type": "number", "minimum": 0, "maximum": 4 },
+              "seconds": { "description": "There and back.", "type": "number", "minimum": 1 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "sprinkler" } } },
+          "then": { "required": ["seconds"], "properties": { "seconds": { "description": "On and off again.", "type": "number", "minimum": 1 } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "tower" } } },
+          "then": { "required": ["health"], "properties": { "health": { "description": "Hits until it falls.", "type": "number", "exclusiveMinimum": 0 } } }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "crate": {
+      "type": "object",
+      "required": ["at", "x", "health", "gives"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/at" },
+        "x": { "$ref": "#/$defs/x" },
+        "health": { "description": "Hits until it opens.", "type": "number", "exclusiveMinimum": 0 },
+        "gives": { "$ref": "#/$defs/prize", "unevaluatedProperties": false }
+      }
+    },
+    "boss": {
+      "type": "object",
+      "required": ["kind", "at", "health"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["dad", "security"] },
+        "at": { "$ref": "#/$defs/at" },
+        "health": { "type": "number", "exclusiveMinimum": 0 },
+        "calls": {
+          "description": "Runners that come when he whistles.",
+          "type": "object",
+          "required": ["guards", "health"],
+          "additionalProperties": false,
+          "properties": { "guards": { "type": "integer", "minimum": 0, "maximum": 48 }, "health": { "type": "number", "exclusiveMinimum": 0 } }
+        }
+      }
+    }
+  }
+}
