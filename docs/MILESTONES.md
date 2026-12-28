@@ -140,13 +140,13 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 
 ### M4: Vertical slice
 
-- [ ] Style sheet first: palette, proportions, outline and lighting rules that every shape follows
-- [ ] Character kit in code: bodies, heads, hats and props that combine into crew and security
-- [ ] Backyard barbecue scenery, gates and Angry Dad finished
-- [ ] Impact: hit flashes, gate shatter, count pop, confetti, screen shake, haptics
-- [ ] Synthesised music and sound, unlocked on first touch
-- [ ] Title, HUD, pause and results screens at phone and desktop sizes
-- [ ] First 60 seconds teach the game with almost no text
+- [x] Style sheet first: palette, proportions, outline and lighting rules that every shape follows
+- [x] Character kit in code: bodies, heads, hats and props that combine into crew and security
+- [x] Backyard barbecue scenery, gates and Angry Dad finished
+- [x] Impact: hit flashes, gate shatter, count pop, confetti, screen shake, haptics
+- [x] Synthesised music and sound, unlocked on first touch
+- [x] Title, HUD, pause and results screens at phone and desktop sizes
+- [x] First 60 seconds teach the game with almost no text
 - [ ] Trial Android build from PWABuilder
 
 **Exit:** ten people who haven't seen the game play it unaided. Most finish level 3 and choose to keep going. If the code-built art doesn't look good enough here, change the style now, before three more worlds use it.

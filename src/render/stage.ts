@@ -1,40 +1,46 @@
-/** The canvas, the light and the place the run happens in. */
+/** The canvas, and the place the run happens in: the garden sliding past, the sky over it and the house at the end. */
 import {
-  AmbientLight,
-  BoxGeometry,
+  AdditiveBlending,
+  BackSide,
+  BufferGeometry,
+  CanvasTexture,
   Color,
   CylinderGeometry,
-  DirectionalLight,
   Fog,
+  Group,
   InstancedMesh,
   Matrix4,
   Mesh,
-  type Object3D,
   MeshBasicMaterial,
   MeshLambertMaterial,
-  PlaneGeometry,
+  type Object3D,
+  Points,
+  PointsMaterial,
   Scene,
   SphereGeometry,
+  SRGBColorSpace,
+  Float32BufferAttribute,
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { BACKYARD, DOOR, garden, house, neighbours, STRETCH } from '../art/backyard.ts';
+import { PARTY_COLORS } from '../art/things.ts';
 import { LANE_WIDTH } from '../sim/rules.ts';
 import { chaseCamera, fitCamera, pixelsPerMetre } from './camera.ts';
+import { sunset } from './light.ts';
 
-const DUSK = 0x3a2466;
-const LAWN = 0x2f6b4f;
-const DRIVEWAY = 0x6d5f86;
-const PAINT = 0xf6e7c1;
-const POST = 0x4a3a2a;
-const BULBS = [0xffd23f, 0xff5d8f, 0x4de1c1, 0x7aa8ff];
-
-/** Metres from behind the camera to where the fog hides the lane. */
+/** Metres from behind the camera to where the haze hides the lane. */
 const NEAR = 14;
 const FAR = 120;
-/** Every pattern along the lane repeats after this many metres, so the scene can slide back unnoticed. */
-const REPEAT = 24;
+const HAZE_FROM = 42;
+const HAZE_TO = 104;
 const POST_GAP = 6;
-const DASH_GAP = 4;
+const BULBS = PARTY_COLORS.slice(0, 4);
+/** Metres from the boss's first place to the door behind him. */
+const HOUSE_BEHIND_BOSS = 7;
+/** How far the two halves of the door swing open, in radians. */
+const DOOR_OPENS = 1.9;
+
 export interface DrawCost {
   calls: number;
   triangles: number;
@@ -50,24 +56,38 @@ export class Stage {
   private mostPixels = 2;
   private width = 1;
   private height = 1;
-  private readonly lane: InstancedMesh[];
+  /** Everything that slides past and repeats. */
+  private readonly lane = new Group();
+  private readonly house = new Group();
+  private readonly doors: Mesh[] = [];
+  private houseAt = 0;
+  private time = 0;
 
   /** Throws if the browser cannot draw in 3D. */
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.scene.background = new Color(DUSK);
-    this.scene.fog = new Fog(DUSK, 45, FAR - REPEAT);
-    this.scene.add(new AmbientLight(0xcbbcff, 1.6));
-    const evening = new DirectionalLight(0xffc88a, 2.2);
-    evening.position.set(-6, 12, 8);
-    this.scene.add(evening, ground(200, LAWN, -0.02), ground(LANE_WIDTH, DRIVEWAY, 0));
+    this.scene.fog = new Fog(BACKYARD.haze, HAZE_FROM, HAZE_TO);
+    sunset(this.scene);
+    this.scene.add(sky(), this.lane, this.house);
 
-    const dashes = alongLane(new BoxGeometry(0.18, 0.02, 1.6), PAINT, DASH_GAP, [0], 0.01);
-    const sides = [-LANE_WIDTH / 2 - 0.7, LANE_WIDTH / 2 + 0.7];
-    const posts = alongLane(new CylinderGeometry(0.07, 0.09, 2.6, 6), POST, POST_GAP, sides, 1.3);
-    const bulbs = lights(sides);
-    this.lane = [dashes, posts, bulbs];
-    this.scene.add(...this.lane);
+    const painted = new MeshLambertMaterial({ vertexColors: true });
+    const stretch = garden();
+    for (let start = STRETCH; start > -FAR; start -= STRETCH) {
+      const part = new Mesh(stretch, painted);
+      part.position.z = start;
+      this.lane.add(part);
+    }
+    this.lane.add(...lights());
+
+    const { walls, lights: shine, door } = house();
+    this.house.add(new Mesh(walls, painted), new Mesh(shine, new MeshBasicMaterial({ vertexColors: true })));
+    for (const side of [-1, 1]) {
+      const half = new Mesh(door, painted);
+      half.position.set((side * DOOR[0]) / 2, 0.22, 0.42);
+      half.rotation.y = side < 0 ? 0 : Math.PI;
+      this.doors.push(half);
+      this.house.add(half);
+    }
   }
 
   add(thing: Object3D): void {
@@ -123,56 +143,102 @@ export class Stage {
     return this.place;
   }
 
+  /** Puts the house behind a boss who stands this far up the lane, with its door shut. Returns where the garden ends. */
+  build(boss: number): number {
+    this.houseAt = boss + HOUSE_BEHIND_BOSS;
+    this.door = 0;
+    return this.houseAt - 3;
+  }
+
+  /** How far the door is open, from 0 to 1. */
+  set door(open: number) {
+    const [left, right] = this.doors;
+    left.rotation.y = open * DOOR_OPENS;
+    right.rotation.y = Math.PI - open * DOOR_OPENS;
+  }
+
   /** `walked` is in metres and may fall between two steps. `shake` moves the camera by up to that many metres. */
-  draw(walked: number, shake: number): void {
+  draw(walked: number, shake: number, seconds: number): void {
     // The crew stays at 0 and the lane slides past, so numbers stay small however long the run is.
-    for (const part of this.lane) part.position.z = walked % REPEAT;
+    this.lane.position.z = walked % STRETCH;
+    this.house.position.z = walked - this.houseAt;
+    this.house.visible = this.houseAt - walked < HAZE_TO + 8;
     const { x, y } = this.camera.position;
-    this.camera.position.x += (Math.random() - 0.5) * 2 * shake;
-    this.camera.position.y += (Math.random() - 0.5) * 2 * shake;
+    // Two waves that do not fit together, so it never looks like a pattern, and never jumps.
+    this.time += seconds;
+    this.camera.position.x += Math.sin(this.time * 61) * shake;
+    this.camera.position.y += Math.sin(this.time * 47 + 1) * shake;
     this.renderer.render(this.scene, this.camera);
     this.camera.position.x = x;
     this.camera.position.y = y;
   }
 }
 
-function ground(width: number, color: number, y: number): Mesh {
-  const mesh = new Mesh(new PlaneGeometry(width, NEAR + FAR), new MeshLambertMaterial({ color }));
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.set(0, y, (NEAR - FAR) / 2);
-  return mesh;
+/** A wall of evening all around, with the neighbours' roofs in front of it. */
+function sky(): Group {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 256;
+  const pen = canvas.getContext('2d')!;
+  const evening = pen.createLinearGradient(0, 0, 0, 256);
+  BACKYARD.sky.forEach((color, i) => evening.addColorStop([0, 0.5, 0.74, 0.88][i], color));
+  pen.fillStyle = evening;
+  pen.fillRect(0, 0, 1, 256);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  const wall = new Mesh(new CylinderGeometry(150, 150, 56, 32, 1, true), new MeshBasicMaterial({ map: texture, side: BackSide, fog: false, depthWrite: false }));
+  wall.position.y = 21;
+  const roofs = new Mesh(neighbours(), new MeshBasicMaterial({ vertexColors: true, fog: false }));
+  roofs.position.set(0, -2, -142);
+  const all = new Group();
+  all.add(wall, roofs);
+  return all;
 }
 
-/** Copies of one shape at even distances up the lane, in one draw call. */
-function alongLane(shape: BoxGeometry | CylinderGeometry, color: number, gap: number, xs: number[], y: number): InstancedMesh {
-  const rows = Math.ceil((NEAR + FAR) / gap);
-  const mesh = new InstancedMesh(shape, new MeshLambertMaterial({ color }), rows * xs.length);
-  const place = new Matrix4();
-  for (let row = 0; row < rows; row++) {
-    xs.forEach((x, i) => mesh.setMatrixAt(row * xs.length + i, place.makeTranslation(x, y, NEAR - row * gap)));
-  }
-  mesh.frustumCulled = false;
-  return mesh;
-}
-
-/** A string of coloured bulbs hanging from post to post. */
-function lights(xs: number[]): InstancedMesh {
-  const perGap = 4;
-  const gap = POST_GAP / perGap;
-  const rows = Math.ceil((NEAR + FAR) / gap);
-  const mesh = new InstancedMesh(new SphereGeometry(0.13, 8, 6), new MeshBasicMaterial(), rows * xs.length);
+/** Posts on both sides of the lane, and a string of coloured bulbs that hangs from one to the next. */
+function lights(): Object3D[] {
+  const sides = [-LANE_WIDTH / 2 - 0.75, LANE_WIDTH / 2 + 0.75];
   const place = new Matrix4();
   const color = new Color();
+  const perGap = 4;
+  const gap = POST_GAP / perGap;
+  const rows = Math.ceil((NEAR + STRETCH + FAR) / gap);
+  const posts = new InstancedMesh(new CylinderGeometry(0.07, 0.1, 2.7, 6), new MeshLambertMaterial({ color: 0x8a5f45 }), Math.ceil(rows / perGap) * 2);
+  const bulbs = new InstancedMesh(new SphereGeometry(0.13, 8, 6), new MeshBasicMaterial(), rows * 2);
+  const glow: number[] = [];
+  const colors: number[] = [];
   for (let row = 0; row < rows; row++) {
+    const z = NEAR - row * gap;
     const along = (row % perGap) / perGap;
-    const y = 2.6 - 2 * along * (1 - along);
-    xs.forEach((x, i) => {
-      const n = row * xs.length + i;
-      mesh.setMatrixAt(n, place.makeTranslation(x, y, NEAR - row * gap));
-      // The colours repeat with the lane, or they would jump each time it slides back.
-      mesh.setColorAt(n, color.setHex(BULBS[row % BULBS.length]));
+    const y = 2.7 - 2 * along * (1 - along);
+    // The colours repeat with the lane, or they would jump each time it slides back.
+    color.setHex(BULBS[row % BULBS.length]);
+    sides.forEach((x, i) => {
+      const n = row * 2 + i;
+      bulbs.setMatrixAt(n, place.makeTranslation(x, y, z));
+      bulbs.setColorAt(n, color);
+      if (along === 0) posts.setMatrixAt((row / perGap) * 2 + i, place.makeTranslation(x, 1.35, z));
+      glow.push(x, y, z);
+      colors.push(...color.toArray());
     });
   }
-  mesh.frustumCulled = false;
-  return mesh;
+  const halo = new BufferGeometry();
+  halo.setAttribute('position', new Float32BufferAttribute(glow, 3));
+  halo.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  const halos = new Points(halo, new PointsMaterial({ size: 1.5, map: softDot(), vertexColors: true, transparent: true, opacity: 0.4, blending: AdditiveBlending, depthWrite: false }));
+  for (const part of [posts, bulbs, halos]) part.frustumCulled = false;
+  return [posts, bulbs, halos];
+}
+
+function softDot(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const pen = canvas.getContext('2d')!;
+  const light = pen.createRadialGradient(32, 32, 0, 32, 32, 32);
+  light.addColorStop(0, 'rgb(255 255 255 / 1)');
+  light.addColorStop(0.3, 'rgb(255 255 255 / 0.35)');
+  light.addColorStop(1, 'rgb(255 255 255 / 0)');
+  pen.fillStyle = light;
+  pen.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(canvas);
 }

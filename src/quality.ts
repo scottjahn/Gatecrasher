@@ -7,13 +7,15 @@ export interface Quality {
   shadows: boolean;
   /** How much of the confetti is thrown. */
   confetti: number;
+  /** Whether guests dance on the lawn. */
+  guests: boolean;
 }
 
 export const QUALITIES: Quality[] = [
-  { name: 'lowest', pixels: 1, shadows: false, confetti: 0.34 },
-  { name: 'low', pixels: 1.25, shadows: false, confetti: 0.5 },
-  { name: 'medium', pixels: 1.5, shadows: true, confetti: 1 },
-  { name: 'high', pixels: 2, shadows: true, confetti: 1 },
+  { name: 'lowest', pixels: 1, shadows: false, confetti: 0.34, guests: false },
+  { name: 'low', pixels: 1.25, shadows: false, confetti: 0.5, guests: true },
+  { name: 'medium', pixels: 1.5, shadows: true, confetti: 1, guests: true },
+  { name: 'high', pixels: 2, shadows: true, confetti: 1, guests: true },
 ];
 export const HIGHEST = QUALITIES.length - 1;
 

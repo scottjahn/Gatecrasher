@@ -1,13 +1,20 @@
 /** What a gate or a crate has to offer, painted on a panel. Colour, words and pictures all say the same. */
 import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
+import { COLORS } from '../art/style.ts';
 import { WEAPON_WORDS } from '../names.ts';
 import { gateLabel, gateMood, type Prize } from '../sim/gates.ts';
 import type { WeaponName } from '../sim/rules.ts';
+import type { Gate } from '../sim/world.ts';
 
-const COLORS = { good: '#12a594', bad: '#d6336c', nothing: '#6b6880', weapon: '#e08a00' };
-const SHUT = '#3b3654';
-const UNKNOWN = '#6741d9';
-const CREAM = '#fff6e0';
+const css = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
+const SHUT = css(COLORS.shut);
+const CREAM = css(COLORS.cream);
+const INK = css(COLORS.ink);
+
+export type Mood = 'good' | 'bad' | 'nothing' | 'weapon' | 'unknown' | 'shut';
+
+/** What a gate promises, as far as anyone can tell yet. It decides the colour. */
+export const moodOf = (gate: Gate): Mood => (gate.lock ? 'shut' : gate.hidden ? 'unknown' : gateMood(gate));
 
 /** How much is still to be done before the crew can see or have it. */
 export type Cover = 'open' | 'locked' | 'hidden';
@@ -35,12 +42,15 @@ export class Sign {
     const { width, height } = this.canvas;
     const pen = this.canvas.getContext('2d')!;
     pen.setTransform(1, 0, 0, 1, 0, 0);
-    pen.fillStyle = cover === 'locked' ? SHUT : cover === 'hidden' ? UNKNOWN : COLORS[gateMood(prize)];
-    pen.fillRect(0, 0, width, height);
+    pen.clearRect(0, 0, width, height);
+    pen.fillStyle = css(cover === 'locked' ? COLORS.shut : cover === 'hidden' ? COLORS.unknown : COLORS[gateMood(prize)]);
     pen.strokeStyle = CREAM;
-    pen.lineWidth = 12;
+    pen.lineWidth = 9;
     if (cover === 'locked') pen.setLineDash([26, 14]);
-    pen.strokeRect(6, 6, width - 12, height - 12);
+    pen.beginPath();
+    pen.roundRect(8, 8, width - 16, height - 16, [26 / narrow]);
+    pen.fill();
+    pen.stroke();
     pen.setLineDash([]);
     // From here on 0, 0 is the middle of the sign.
     pen.setTransform(1 / narrow, 0, 0, 1, width / 2, height / 2);
@@ -65,6 +75,10 @@ export class Sign {
 
 function write(pen: CanvasRenderingContext2D, text: string, x: number, y: number, size: number): void {
   pen.font = `900 ${size}px system-ui, sans-serif`;
+  pen.strokeStyle = INK;
+  pen.lineJoin = 'round';
+  pen.lineWidth = size * 0.14;
+  pen.strokeText(text, x, y);
   pen.fillText(text, x, y);
 }
 

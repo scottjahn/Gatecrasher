@@ -43,6 +43,8 @@ async function screen(): Promise<void> {
   for (const slowdown of SLOWDOWNS) {
     const context = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true });
     const page = await context.newPage();
+    // Shows the frame rate, as the version in the menu does.
+    await page.addInitScript(() => localStorage.setItem('gatecrasher.numbers', 'on'));
     const devtools = await context.newCDPSession(page);
     await devtools.send('Emulation.setCPUThrottlingRate', { rate: slowdown });
     await page.goto(`http://localhost:4184/Gatecrasher/#stress=${SECONDS / 60}`);

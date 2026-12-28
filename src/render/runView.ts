@@ -4,10 +4,12 @@ import { isAiming } from '../sim/guards.ts';
 import { MOVES, PHOTO_EVERY, PHOTO_HALF_WIDTH, PHOTO_WARNING, TOWER_FALLS } from '../sim/rules.ts';
 import { moveOf } from '../sim/boss.ts';
 import type { World } from '../sim/world.ts';
-import { Confetti } from './confetti.ts';
+import { gateMood } from '../sim/gates.ts';
+import { type BurstName, Confetti } from './confetti.ts';
 import { GatePanels } from './gatePanels.ts';
 import { Hazards } from './hazards.ts';
 import { Marks } from './marks.ts';
+import { Party } from './party.ts';
 import { People } from './people.ts';
 import { Shots } from './shots.ts';
 
@@ -27,6 +29,12 @@ const CREAM = [1, 0.9, 0.75] as const;
 const MOST_RINGS = 32;
 /** Seconds the ring of a blast can be seen. */
 const RING = 0.35;
+/** Seconds between puffs from the ears of an angry boss, and between the confetti cannons of a win. */
+const STEAM = 0.3;
+const CANNONS = 0.35;
+
+/** What a banner turns into when the crew runs through it. */
+const SHARDS: Record<ReturnType<typeof gateMood>, BurstName> = { good: 'good', bad: 'bad', weapon: 'weapon', nothing: 'party' };
 
 export class RunView {
   readonly group = new Group();
@@ -34,6 +42,7 @@ export class RunView {
   /** How hard the camera should shake just now, in metres. */
   shake = 0;
   private readonly people = new People();
+  private readonly party = new Party();
   private readonly shots = new Shots();
   private readonly gates = new GatePanels();
   private readonly hazards = new Hazards();
@@ -43,10 +52,14 @@ export class RunView {
   /** Blasts: sideways, metres up the lane, radius, and seconds left. */
   private readonly blasts = new Float32Array(MOST_RINGS * 4);
   private nextBlast = 0;
+  /** Metres up the lane at which the garden ends. */
+  private end = 0;
+  /** Seconds until the next puff of steam, or the next cannons. */
+  private wait = 0;
 
   constructor() {
-    const { people, shots, gates, hazards, strips, rounds, rings, confetti } = this;
-    this.group.add(people.group, shots.group, hazards.group, confetti.mesh, gates.group, strips.mesh, rounds.mesh, rings.mesh);
+    const { people, party, shots, gates, hazards, strips, rounds, rings, confetti } = this;
+    this.group.add(people.group, party.group, shots.group, hazards.group, confetti.mesh, gates.group, strips.mesh, rounds.mesh, rings.mesh);
   }
 
   /** What is on screen, by name, for the debug overlay. */
@@ -56,13 +69,21 @@ export class RunView {
 
   set shadows(on: boolean) {
     this.people.shadows = on;
+    this.party.shadows = on;
   }
 
-  /** Forgets the last run. */
-  reset(): void {
+  /** Whether there are guests on the lawn. */
+  set guests(on: boolean) {
+    this.party.group.visible = on;
+  }
+
+  /** Forgets the last run. `end` is how far up the lane the garden goes. */
+  reset({ guards }: World, end: number): void {
     this.shake = 0;
+    this.end = end;
+    this.wait = 0;
     this.blasts.fill(0);
-    this.people.reset();
+    this.people.reset(guards.length);
     this.confetti.clear();
   }
 
@@ -82,12 +103,15 @@ export class RunView {
         this.shake = Math.max(this.shake, 0.08);
       } else if (type === 'gateRaised' || type === 'gateOpened') {
         this.gates.bump(prize!, type === 'gateOpened' ? 3 : 1);
+      } else if (type === 'gate') {
+        this.confetti.burst(x, at, 46, SHARDS[gateMood(prize!)]);
+        if (after < before) this.shake = Math.max(this.shake, 0.12);
       } else if (type === 'hit') {
         if (phase === 'boss') this.people.hit();
       } else if (type === 'blow') {
         this.shake = 0.35;
       } else if (type === 'crate') {
-        this.confetti.burst(x, at, 30);
+        this.confetti.burst(x, at, 30, 'gold');
       } else if (type === 'topple') {
         for (let away = 0; away < TOWER_FALLS; away++) this.confetti.burst(x, at + away, 7);
         this.shake = Math.max(this.shake, 0.15);
@@ -112,6 +136,8 @@ export class RunView {
     const { world, walked } = moment;
     this.shake = Math.max(0, this.shake - seconds);
     this.people.draw(moment, seconds);
+    this.party.draw(walked, this.end, seconds);
+    this.show(world, walked, seconds);
     this.shots.draw(world, walked, moment.between);
     this.rounds.begin();
     this.hazards.draw(world, walked, seconds, this.rounds);
@@ -120,6 +146,17 @@ export class RunView {
     this.drawRings(walked, seconds);
     this.gates.draw(world, walked, seconds);
     this.confetti.draw(walked, seconds);
+  }
+
+  /** Steam from an angry boss, and confetti cannons on both sides for a crew that got in. */
+  private show({ boss, phase }: World, walked: number, seconds: number): void {
+    const won = phase === 'won';
+    if (!won && !(phase === 'boss' && boss.angry)) return;
+    this.wait -= seconds;
+    if (this.wait > 0) return;
+    this.wait = won ? CANNONS : STEAM;
+    if (won) for (const side of [-1, 1]) this.confetti.burst(side * 4.4, walked + 4 + Math.random() * 6, 26, 'cannon');
+    else this.confetti.burst(boss.x, boss.at, 3, 'steam');
   }
 
   /** The ground that is about to be hit, or photographed. */

@@ -11,7 +11,7 @@ export class StressPanel {
   constructor(parent: HTMLElement, stop: () => void, back: () => void) {
     this.banner.className = 'stress-banner';
     this.banner.append(this.time, button('Stop', stop));
-    this.report.className = 'result stress-report';
+    this.report.className = 'panel stress-report';
     this.report.setAttribute('role', 'dialog');
     this.report.setAttribute('aria-label', 'Stress test report');
     this.report.append(this.title, this.text, this.copy, button('Back to the game', back));

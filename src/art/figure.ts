@@ -1,163 +1,268 @@
-/** People, built from boxes. Each box knows which limb it is and where it hangs, so the shader can swing it. */
-import { BoxGeometry, BufferAttribute, type BufferGeometry, Color } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+/**
+ * The character kit. A person is a plan, which says how big the limbs are and where they hang, and a list of parts. Every
+ * part knows which limb it is on, so the shader can swing it. `docs/STYLE.md` has the rules.
+ */
+import type { BufferGeometry } from 'three';
 import type { BossKind, GuardKind } from '../sim/rules.ts';
+import { block, fill, join, type Look, type ShapeName, type Three } from './shapes.ts';
+import { COLORS } from './style.ts';
 
 /** Even numbers are on the left. The shader in `render/figures.ts` counts on this order. */
 export const LIMBS = { body: 0, head: 1, leftArm: 2, rightArm: 3, leftLeg: 4, rightLeg: 5 } as const;
+export type Limb = keyof typeof LIMBS;
 
-type Three = [x: number, y: number, z: number];
+/** Cloth and skin take on the colours of each person. The shader counts on these numbers. */
+const PAINTS = { cloth: 1, skin: 2 } as const;
+type Paint = number | keyof typeof PAINTS;
+
+/** The point each limb turns around. */
+type Plan = Record<Limb, Three>;
 
 interface Part {
-  limb: keyof typeof LIMBS;
+  limb: Limb;
+  shape: ShapeName;
+  paint: Paint;
   size: Three;
   middle: Three;
-  /** The point it turns around. */
-  joint: Three;
-  color: number;
-  /** Cloth takes on the colour of each person. */
-  cloth?: boolean;
+  look?: Look;
 }
 
-function build(parts: Part[]): BufferGeometry {
-  const color = new Color();
-  const boxes = parts.map((part) => {
-    const box = new BoxGeometry(...part.size).translate(...part.middle);
-    box.deleteAttribute('uv');
-    const corners = box.getAttribute('position').count;
-    const fill = (name: string, values: number[]) =>
-      box.setAttribute(name, new BufferAttribute(new Float32Array(Array.from({ length: corners }, () => values).flat()), values.length));
-    fill('color', color.setHex(part.color).toArray());
-    fill('joint', part.joint);
-    // The limb, and whether it is cloth.
-    fill('part', [LIMBS[part.limb], part.cloth ? 1 : 0]);
-    return box;
-  });
-  return mergeGeometries(boxes);
+const on = (limb: Limb, paint: Paint, size: Three, middle: Three, look?: Look, shape: ShapeName = 'box'): Part => ({ limb, shape, paint, size, middle, look });
+
+/** The same on both sides. */
+const pair = (limb: 'Arm' | 'Leg', paint: Paint, size: Three, [x, y, z]: Three, look?: Look): Part[] => [
+  on(`left${limb}`, paint, size, [-x, y, z], look),
+  on(`right${limb}`, paint, size, [x, y, z], look),
+];
+
+function build(plan: Plan, parts: Part[]): BufferGeometry {
+  return join(
+    parts.map(({ limb, shape, paint, size, middle, look }) => {
+      const made = block(shape, typeof paint === 'number' ? paint : 0xffffff, size, middle, look);
+      fill(made, 'joint', plan[limb]);
+      return fill(made, 'part', [LIMBS[limb], typeof paint === 'number' ? 0 : PAINTS[paint]]);
+    }),
+  );
 }
 
-const SKIN = 0xf2b98f;
+const { gold, orange, pink, mint, sky, cream, suit, night, siren, velvet, khaki, silver } = COLORS;
+const JEANS = 0x4a5a96;
+const HAIR = 0x4a2f22;
 
-/** A member of the crew, a metre tall and looking up the lane. */
-export function crewFigure(): BufferGeometry {
-  const arm = { size: [0.1, 0.34, 0.11] as Three, color: SKIN };
-  const leg = { size: [0.13, 0.32, 0.14] as Three, color: 0x3b3564 };
-  return build([
-    { limb: 'body', size: [0.32, 0.38, 0.21], middle: [0, 0.5, 0], joint: [0, 0.5, 0], color: 0xffffff, cloth: true },
-    { limb: 'head', size: [0.25, 0.25, 0.24], middle: [0, 0.83, 0], joint: [0, 0.83, 0], color: SKIN },
-    // Seen from behind and above, the party hat is most of what there is to see, so it carries the colour.
-    { limb: 'head', size: [0.27, 0.12, 0.26], middle: [0, 0.96, 0], joint: [0, 0.83, 0], color: 0xffffff, cloth: true },
-    { limb: 'head', size: [0.13, 0.15, 0.13], middle: [0, 1.08, 0], joint: [0, 0.83, 0], color: 0xffffff, cloth: true },
-    { limb: 'leftArm', ...arm, middle: [-0.21, 0.52, 0], joint: [-0.21, 0.67, 0] },
-    { limb: 'rightArm', ...arm, middle: [0.21, 0.52, 0], joint: [0.21, 0.67, 0] },
-    { limb: 'leftLeg', ...leg, middle: [-0.08, 0.16, 0], joint: [-0.08, 0.31, 0] },
-    { limb: 'rightLeg', ...leg, middle: [0.08, 0.16, 0], joint: [0.08, 0.31, 0] },
-  ]);
-}
+// ---- The crew: a metre tall, big heads, looking up the lane. The camera sees their backs, which are at +z.
 
-/** What the guards have in common: bigger than the crew, and looking down the lane. */
-function guard(coat: number, trousers: number, extras: Part[], skin = 0xd99a72): BufferGeometry {
-  const arm = { size: [0.15, 0.52, 0.17] as Three, color: coat };
-  const leg = { size: [0.2, 0.42, 0.2] as Three, color: trousers };
-  return build([
-    { limb: 'body', size: [0.52, 0.56, 0.3], middle: [0, 0.68, 0], joint: [0, 0.68, 0], color: coat },
-    { limb: 'head', size: [0.29, 0.29, 0.28], middle: [0, 1.12, 0], joint: [0, 1.12, 0], color: skin },
-    { limb: 'leftArm', ...arm, middle: [-0.34, 0.68, 0], joint: [-0.34, 0.9, 0] },
-    { limb: 'rightArm', ...arm, middle: [0.34, 0.68, 0], joint: [0.34, 0.9, 0] },
-    { limb: 'leftLeg', ...leg, middle: [-0.13, 0.21, 0], joint: [-0.13, 0.4, 0] },
-    { limb: 'rightLeg', ...leg, middle: [0.13, 0.21, 0], joint: [0.13, 0.4, 0] },
-    ...extras,
-  ]);
-}
-
-/** Something worn or carried, which moves with the limb it is on. */
-const on = (limb: Part['limb'], size: Three, middle: Three, color: number): Part => {
-  const joints: Record<Part['limb'], Three> = {
-    body: [0, 0.68, 0],
-    head: [0, 1.12, 0],
-    leftArm: [-0.34, 0.9, 0],
-    rightArm: [0.34, 0.9, 0],
-    leftLeg: [-0.13, 0.4, 0],
-    rightLeg: [0.13, 0.4, 0],
-  };
-  return { limb, size, middle, joint: joints[limb], color };
+const CREW: Plan = {
+  body: [0, 0.4, 0],
+  head: [0, 0.62, 0],
+  leftArm: [-0.22, 0.56, 0],
+  rightArm: [0.22, 0.56, 0],
+  leftLeg: [-0.09, 0.27, 0],
+  rightLeg: [0.09, 0.27, 0],
 };
 
-const SHIRT = 0xfff6e0;
-const GOLD = 0xffc93c;
-const SILVER = 0xdfe6f2;
-const BLACK = 0x15111f;
+interface Wear {
+  body?: Paint;
+  arms?: Paint;
+  legs?: Paint;
+  head?: Paint;
+}
 
-/** Each kind can be told apart by its outline alone. */
+const member = ({ body = 'cloth', arms = 'skin', legs = JEANS, head = 'skin' }: Wear, extras: Part[]): BufferGeometry =>
+  build(CREW, [
+    on('body', body, [0.36, 0.38, 0.26], [0, 0.43, 0], { top: 0.84 }),
+    on('head', head, [0.36, 0.34, 0.34], [0, 0.78, 0]),
+    ...pair('Arm', arms, [0.11, 0.3, 0.12], [0.23, 0.44, 0]),
+    ...pair('Leg', legs, [0.14, 0.28, 0.16], [0.09, 0.14, 0]),
+    ...extras,
+  ]);
+
+export type Costume = 'hat' | 'banana' | 'shark' | 'cone' | 'robot' | 'duck';
+
+/** Bad costumes, told apart from behind and above. */
+export const COSTUMES: Record<Costume, () => BufferGeometry> = {
+  /** Came as himself, with a party hat. */
+  hat: () =>
+    member({}, [
+      on('head', HAIR, [0.38, 0.2, 0.37], [0, 0.87, 0.015]),
+      on('head', 'cloth', [0.3, 0.36, 0.3], [0, 1.12, 0], undefined, 'cone'),
+      on('head', cream, [0.12, 0.12, 0.12], [0, 1.31, 0], undefined, 'ball'),
+    ]),
+  banana: () =>
+    member({ body: gold, arms: gold, head: gold }, [
+      on('body', gold, [0.44, 0.5, 0.38], [0, 0.46, 0]),
+      on('head', gold, [0.42, 0.52, 0.38], [0, 0.88, 0.02], { top: 0.5 }),
+      on('head', 0xe0a81c, [0.06, 0.5, 0.05], [0, 0.88, 0.19], { turn: [-0.18, 0, 0] }),
+      on('head', 0x6b4a2f, [0.13, 0.15, 0.13], [0, 1.19, 0.02]),
+      on('head', 'skin', [0.26, 0.2, 0.04], [0, 0.78, -0.2]),
+    ]),
+  shark: () => {
+    const grey = 0x7f9bd1;
+    return member({ body: grey, arms: grey, head: grey, legs: 0x6884b8 }, [
+      on('head', grey, [0.46, 0.44, 0.46], [0, 0.84, -0.02]),
+      on('head', cream, [0.36, 0.08, 0.05], [0, 0.98, -0.25]),
+      on('head', 0x5b74a8, [0.08, 0.34, 0.26], [0, 1.1, 0.12], { top: 0.45, turn: [0.5, 0, 0] }),
+      on('body', 0x6884b8, [0.12, 0.12, 0.34], [0, 0.34, 0.26]),
+      on('body', 0x5b74a8, [0.07, 0.34, 0.12], [0, 0.4, 0.44], { turn: [-0.3, 0, 0] }),
+    ]);
+  },
+  /** Took the first thing he found on the way. */
+  cone: () =>
+    member({}, [
+      on('head', 0xd9561c, [0.54, 0.07, 0.54], [0, 0.88, 0]),
+      on('head', 0xff7a2e, [0.42, 0.6, 0.42], [0, 1.18, 0], undefined, 'cone'),
+      on('head', cream, [0.31, 0.15, 0.31], [0, 1.13, 0], { top: 0.68 }, 'can'),
+    ]),
+  robot: () => {
+    const card = 0xc7d0e0;
+    return member({ body: card, arms: 0x98a4bb, legs: 0x98a4bb, head: card }, [
+      on('body', card, [0.46, 0.4, 0.38], [0, 0.45, 0]),
+      on('head', card, [0.44, 0.36, 0.4], [0, 0.83, 0]),
+      on('body', siren, [0.09, 0.09, 0.05], [-0.1, 0.5, 0.2]),
+      on('body', mint, [0.09, 0.09, 0.05], [0.1, 0.5, 0.2]),
+      on('body', gold, [0.28, 0.07, 0.05], [0, 0.36, 0.2]),
+      on('head', 0x7d8aa3, [0.05, 0.2, 0.05], [0, 1.08, 0]),
+      on('head', siren, [0.14, 0.14, 0.14], [0, 1.22, 0], undefined, 'ball'),
+    ]);
+  },
+  /** Thought it was a pool party. */
+  duck: () =>
+    member({ body: 'skin', legs: 'cloth' }, [
+      on('head', 'cloth', [0.38, 0.2, 0.36], [0, 0.88, 0]),
+      on('head', orange, [0.06, 0.42, 0.06], [0.24, 0.95, 0]),
+      on('body', gold, [0.76, 0.2, 0.72], [0, 0.42, 0], undefined, 'ring'),
+      on('body', gold, [0.24, 0.24, 0.24], [0, 0.62, -0.36], undefined, 'ball'),
+      on('body', orange, [0.12, 0.07, 0.14], [0, 0.6, -0.5]),
+    ]),
+};
+
+/** Somebody who was invited, dancing on the lawn with a drink. */
+export function guestFigure(): BufferGeometry {
+  return member({ legs: 0x6a5a86 }, [
+    on('head', HAIR, [0.39, 0.22, 0.37], [0, 0.88, 0.01]),
+    on('rightArm', siren, [0.12, 0.14, 0.12], [0.23, 0.25, -0.02]),
+  ]);
+}
+
+// ---- Security: half as tall again, broad shoulders, small heads, looking down the lane at the camera.
+
+const GUARD: Plan = {
+  body: [0, 0.7, 0],
+  head: [0, 1.02, 0],
+  leftArm: [-0.38, 0.92, 0],
+  rightArm: [0.38, 0.92, 0],
+  leftLeg: [-0.14, 0.42, 0],
+  rightLeg: [0.14, 0.42, 0],
+};
+
+const guard = (coat: number, trousers: number, extras: Part[], hands: Paint = 'skin'): BufferGeometry =>
+  build(GUARD, [
+    on('body', coat, [0.5, 0.6, 0.34], [0, 0.7, 0], { top: 1.28 }),
+    on('head', 'skin', [0.29, 0.3, 0.29], [0, 1.16, 0]),
+    ...pair('Arm', coat, [0.18, 0.46, 0.2], [0.39, 0.74, 0]),
+    ...pair('Arm', hands, [0.17, 0.14, 0.19], [0.39, 0.46, 0]),
+    ...pair('Leg', trousers, [0.21, 0.43, 0.23], [0.14, 0.22, 0]),
+    ...extras,
+  ]);
+
 export const GUARD_FIGURES: Record<GuardKind, () => BufferGeometry> = {
-  bouncer: () => guard(0x2b2540, 0x1d1830, [on('body', [0.14, 0.4, 0.02], [0, 0.74, 0.155], SHIRT)]),
+  /** Sunglasses at sunset. */
+  bouncer: () =>
+    guard(suit, 0x2a3260, [
+      on('body', cream, [0.2, 0.42, 0.04], [0, 0.78, 0.19], { top: 1.5 }),
+      on('body', night, [0.07, 0.3, 0.04], [0, 0.78, 0.215]),
+      on('head', night, [0.31, 0.1, 0.08], [0, 1.2, 0.13]),
+      ...pair('Leg', night, [0.22, 0.09, 0.28], [0.14, 0.045, 0.03]),
+    ]),
   /** On roller skates, with a helmet. */
   runner: () =>
-    guard(0xd62f4b, 0x7c1530, [
-      on('body', [0.53, 0.1, 0.31], [0, 0.72, 0], SHIRT),
-      on('head', [0.35, 0.16, 0.36], [0, 1.27, -0.01], SHIRT),
-      on('leftLeg', [0.2, 0.1, 0.44], [-0.13, 0.03, 0.04], GOLD),
-      on('rightLeg', [0.2, 0.1, 0.44], [0.13, 0.03, 0.04], GOLD),
+    guard(siren, 0xa31f3b, [
+      on('body', cream, [0.56, 0.1, 0.37], [0, 0.76, 0]),
+      on('head', cream, [0.37, 0.2, 0.39], [0, 1.31, -0.01]),
+      on('head', siren, [0.1, 0.21, 0.4], [0, 1.32, 0]),
+      ...pair('Leg', gold, [0.21, 0.13, 0.46], [0.14, 0.07, 0.04]),
     ]),
   /** With a top hat, behind a silver tray. */
   doorman: () =>
-    guard(0x5b2a86, 0x2e1547, [
-      on('head', [0.4, 0.05, 0.4], [0, 1.28, 0], BLACK),
-      on('head', [0.27, 0.3, 0.27], [0, 1.44, 0], BLACK),
-      on('body', [0.86, 0.72, 0.06], [0, 0.74, 0.36], SILVER),
-      on('body', [0.62, 0.48, 0.03], [0, 0.74, 0.4], 0xa9b6cc),
-    ]),
+    guard(velvet, 0x45206b, [
+      on('head', night, [0.44, 0.06, 0.44], [0, 1.31, 0], undefined, 'can'),
+      on('head', night, [0.3, 0.32, 0.3], [0, 1.48, 0], undefined, 'can'),
+      on('head', gold, [0.32, 0.07, 0.32], [0, 1.37, 0], undefined, 'can'),
+      on('body', silver, [0.94, 0.07, 0.94], [0, 0.72, 0.4], { turn: [Math.PI / 2, 0, 0] }, 'can'),
+      on('body', 0xaab7cd, [0.7, 0.05, 0.7], [0, 0.72, 0.43], { turn: [Math.PI / 2, 0, 0] }, 'can'),
+    ], cream),
   /** A donkey of paper stripes, on balloons that show over the heads of the others: it is the one to aim at. */
   pinata: () => {
-    const stripes = [0xff4fa3, 0xffd23f, 0x34d1c4, 0xff7a3d, 0x7a5cff];
-    const leg = { size: [0.16, 0.4, 0.16] as Three, color: 0xff4fa3 };
-    return build([
-      ...stripes.map((color, i): Part => ({ limb: 'body', size: [0.56, 0.52, 0.2], middle: [0, 0.66, 0.4 - i * 0.2], joint: [0, 0.66, 0], color })),
-      { limb: 'head', size: [0.3, 0.52, 0.26], middle: [0, 1.08, 0.5], joint: [0, 0.9, 0.4], color: 0x34d1c4 },
-      { limb: 'head', size: [0.26, 0.22, 0.34], middle: [0, 1.28, 0.68], joint: [0, 0.9, 0.4], color: 0xffd23f },
-      { limb: 'head', size: [0.08, 0.26, 0.08], middle: [-0.12, 1.5, 0.5], joint: [0, 0.9, 0.4], color: 0xff4fa3 },
-      { limb: 'head', size: [0.08, 0.26, 0.08], middle: [0.12, 1.5, 0.5], joint: [0, 0.9, 0.4], color: 0xff4fa3 },
-      { limb: 'leftArm', ...leg, middle: [-0.18, 0.2, 0.36], joint: [-0.18, 0.4, 0.36] },
-      { limb: 'rightArm', ...leg, middle: [0.18, 0.2, 0.36], joint: [0.18, 0.4, 0.36] },
-      { limb: 'leftLeg', ...leg, middle: [-0.18, 0.2, -0.36], joint: [-0.18, 0.4, -0.36] },
-      { limb: 'rightLeg', ...leg, middle: [0.18, 0.2, -0.36], joint: [0.18, 0.4, -0.36] },
-      on('body', [0.04, 1.1, 0.04], [0, 1.45, -0.1], SHIRT),
-      on('body', [0.52, 0.6, 0.52], [-0.3, 2.2, -0.1], 0xff4fa3),
-      on('body', [0.52, 0.6, 0.52], [0.3, 2.3, -0.1], 0xffd23f),
-      on('body', [0.5, 0.58, 0.5], [0, 2.72, -0.1], 0x34d1c4),
+    const plan: Plan = { ...GUARD, body: [0, 0.66, 0], head: [0, 0.9, 0.4], leftArm: [-0.18, 0.42, 0.34], rightArm: [0.18, 0.42, 0.34], leftLeg: [-0.18, 0.42, -0.34], rightLeg: [0.18, 0.42, -0.34] };
+    const stripes = [pink, gold, mint, orange, sky];
+    return build(plan, [
+      ...stripes.map((color, i) => on('body', color, [0.58, 0.54, 0.23], [0, 0.68, 0.4 - i * 0.2])),
+      on('head', mint, [0.3, 0.52, 0.28], [0, 1.08, 0.48]),
+      on('head', gold, [0.28, 0.24, 0.38], [0, 1.28, 0.66]),
+      on('head', pink, [0.09, 0.28, 0.09], [-0.12, 1.5, 0.48]),
+      on('head', pink, [0.09, 0.28, 0.09], [0.12, 1.5, 0.48]),
+      ...pair('Arm', pink, [0.17, 0.42, 0.17], [0.18, 0.21, 0.34]),
+      ...pair('Leg', sky, [0.17, 0.42, 0.17], [0.18, 0.21, -0.34]),
+      on('body', cream, [0.04, 1.1, 0.04], [0, 1.45, -0.1]),
+      on('body', pink, [0.58, 0.68, 0.58], [-0.3, 2.2, -0.1], undefined, 'ball'),
+      on('body', gold, [0.58, 0.68, 0.58], [0.3, 2.3, -0.1], undefined, 'ball'),
+      on('body', mint, [0.56, 0.66, 0.56], [0, 2.74, -0.1], undefined, 'ball'),
     ]);
   },
   /** Behind a camera as big as a head. */
   photographer: () =>
-    guard(0xc9a56b, 0x5a4630, [
-      on('body', [0.54, 0.34, 0.32], [0, 0.72, 0], 0x7d6238),
-      on('head', [0.5, 0.36, 0.26], [0, 1.14, 0.24], BLACK),
-      on('head', [0.24, 0.24, 0.16], [0, 1.14, 0.42], SILVER),
-      on('head', [0.2, 0.16, 0.12], [0, 1.4, 0.24], SHIRT),
+    guard(khaki, 0x6d5535, [
+      on('body', 0x8f7143, [0.6, 0.36, 0.38], [0, 0.72, 0]),
+      on('head', siren, [0.38, 0.1, 0.38], [0.03, 1.33, -0.02], undefined, 'can'),
+      on('head', night, [0.52, 0.36, 0.28], [0, 1.16, 0.26]),
+      on('head', silver, [0.27, 0.18, 0.27], [0, 1.16, 0.46], { turn: [Math.PI / 2, 0, 0] }, 'can'),
+      on('head', cream, [0.22, 0.17, 0.14], [0, 1.43, 0.26]),
     ]),
 };
 
 export const BOSS_FIGURES: Record<BossKind, () => BufferGeometry> = {
-  /** A loud shirt, an apron, and the barbecue tongs. */
-  dad: () =>
-    guard(0xf0803c, 0x4d6a8f, [
-      on('body', [0.62, 0.4, 0.42], [0, 0.6, 0.04], 0xf0803c),
-      on('body', [0.46, 0.62, 0.04], [0, 0.6, 0.26], SHIRT),
-      on('body', [0.2, 0.12, 0.02], [0, 0.66, 0.29], 0xd62f4b),
-      on('head', [0.31, 0.08, 0.3], [0, 1.25, -0.01], 0x6b4a2f),
-      on('head', [0.2, 0.06, 0.04], [0, 1.05, 0.15], 0x6b4a2f),
-      on('rightArm', [0.05, 0.6, 0.05], [0.3, 0.24, 0.02], SILVER),
-      on('rightArm', [0.05, 0.6, 0.05], [0.4, 0.24, 0.02], SILVER),
-    ], 0xe8987a),
+  /** A loud shirt over a big belly, an apron with a heart, a chef's hat, socks in sandals, and the barbecue tongs. */
+  dad: () => {
+    const flower = (limb: Limb, x: number, y: number, z: number, color: number) => on(limb, color, [0.12, 0.12, 0.05], [x, y, z], { turn: [0, 0, 0.7] });
+    return guard(orange, 0x8b9a63, [
+      on('body', orange, [0.74, 0.5, 0.56], [0, 0.66, 0.05], { top: 0.86 }),
+      on('body', cream, [0.52, 0.62, 0.08], [0, 0.66, 0.31], { top: 0.8 }),
+      on('body', siren, [0.13, 0.13, 0.04], [-0.05, 0.74, 0.36], { turn: [0, 0, 0.78] }),
+      on('body', siren, [0.13, 0.13, 0.04], [0.05, 0.74, 0.36], { turn: [0, 0, 0.78] }),
+      on('body', siren, [0.13, 0.13, 0.04], [0, 0.68, 0.36], { turn: [0, 0, 0.78] }),
+      flower('body', -0.31, 0.82, 0.22, gold),
+      flower('body', 0.31, 0.62, 0.26, pink),
+      flower('body', 0.3, 0.88, 0.18, cream),
+      flower('body', -0.33, 0.58, 0.24, mint),
+      flower('leftArm', -0.42, 0.8, 0.1, pink),
+      flower('rightArm', 0.42, 0.78, 0.1, gold),
+      on('head', 0x7a4a2c, [0.32, 0.12, 0.3], [0, 1.26, -0.02]),
+      on('head', 0x7a4a2c, [0.24, 0.08, 0.08], [0, 1.1, 0.15]),
+      on('head', cream, [0.08, 0.08, 0.04], [-0.07, 1.21, 0.15]),
+      on('head', cream, [0.08, 0.08, 0.04], [0.07, 1.21, 0.15]),
+      on('head', night, [0.045, 0.05, 0.04], [-0.06, 1.2, 0.17]),
+      on('head', night, [0.045, 0.05, 0.04], [0.06, 1.2, 0.17]),
+      on('head', 0x5a3520, [0.12, 0.045, 0.05], [-0.075, 1.275, 0.16], { turn: [0, 0, -0.45] }),
+      on('head', 0x5a3520, [0.12, 0.045, 0.05], [0.075, 1.275, 0.16], { turn: [0, 0, 0.45] }),
+      on('head', cream, [0.32, 0.16, 0.32], [0, 1.4, -0.02], undefined, 'can'),
+      on('head', cream, [0.46, 0.28, 0.44], [0, 1.57, -0.02], undefined, 'ball'),
+      ...pair('Leg', 'skin', [0.17, 0.2, 0.18], [0.14, 0.17, 0]),
+      ...pair('Leg', cream, [0.18, 0.12, 0.2], [0.14, 0.1, 0]),
+      ...pair('Leg', 0x7a4a2c, [0.22, 0.05, 0.32], [0.14, 0.025, 0.04]),
+      on('rightArm', silver, [0.05, 0.62, 0.06], [0.36, 0.14, 0.04], { turn: [0, 0, -0.07] }),
+      on('rightArm', silver, [0.05, 0.62, 0.06], [0.44, 0.14, 0.04], { turn: [0, 0, 0.07] }),
+      on('rightArm', siren, [0.16, 0.12, 0.1], [0.4, 0.44, 0.04]),
+    ]);
+  },
   /** Shoulders, sunglasses and an earpiece. */
   security: () =>
-    guard(0x17142a, 0x0e0c1a, [
-      on('body', [0.78, 0.26, 0.36], [0, 0.88, 0], 0x17142a),
-      on('body', [0.16, 0.42, 0.03], [0, 0.74, 0.17], SHIRT),
-      on('body', [0.07, 0.36, 0.03], [0, 0.72, 0.19], 0xd62f4b),
-      on('head', [0.31, 0.09, 0.06], [0, 1.16, 0.13], BLACK),
-      on('head', [0.05, 0.12, 0.05], [0.17, 1.1, 0], SHIRT),
-      on('leftArm', [0.18, 0.12, 0.2], [-0.34, 0.44, 0], 0xd99a72),
-      on('rightArm', [0.18, 0.12, 0.2], [0.34, 0.44, 0], 0xd99a72),
+    guard(night, 0x12101f, [
+      on('body', 0x262044, [0.88, 0.3, 0.42], [0, 0.88, 0]),
+      on('body', cream, [0.2, 0.44, 0.05], [0, 0.78, 0.2], { top: 1.4 }),
+      on('body', siren, [0.08, 0.36, 0.05], [0, 0.76, 0.225]),
+      on('body', gold, [0.1, 0.1, 0.05], [-0.26, 0.9, 0.21]),
+      on('head', night, [0.32, 0.1, 0.08], [0, 1.21, 0.13]),
+      on('head', 0x5a5470, [0.31, 0.07, 0.3], [0, 1.31, 0]),
+      on('head', cream, [0.06, 0.13, 0.07], [0.17, 1.15, 0]),
+      ...pair('Leg', cream, [0.22, 0.05, 0.3], [0.14, 0.025, 0.03]),
     ]),
 };

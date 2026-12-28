@@ -19,18 +19,21 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   always from level 4 on, and `casual` (ordinary aim) should go from about 100% on the first levels to about 60% on level 10. Real
   people are worse than `casual`.
 - **Everything that hurts is shown before it lands,** and nothing large flashes more than twice a second, because that can cause seizures.
+- **The browser allows sound and vibration only after the first touch.** Nothing may ask for them earlier.
+- **Everything drawn follows `docs/STYLE.md`,** with its colours from `src/art/style.ts`. The screens use the same ones, and a test compares them.
 - **Any window shape works.** `tests/camera.test.ts` lists the shapes.
 - **Never put a real host name of Scott's server in the repository.**
 
 ## Commands
 
 - `npm run dev`: dev server, without the offline copy. `/levels.html` on it shows every level from above; a click plays from that spot.
-  Saving a level file changes both the page and a running game, and a mistake in it shows over them
+  Saving a level file changes both the page and a running game, and a mistake in it shows over them. `/art.html` shows every character
+  and thing close up
 - `npm test`: unit tests
 - `npm run build`, then `npm run smoke`: opens the finished build in Chrome at phone and desktop size, and offline
 - `npm run bots`: players made of code play every level and report wins and crew sizes (about 35 seconds). `npm run bots -- 3 7` does two
 - `npm run bench`, after a build: the cost of the rules, and the stress scene in Chrome at full and at a sixth of the processor's speed.
-  On a phone: tap the frame rate, then "Stress test". Any level can be picked there too
+  On a phone: tap the version in the menu, then the frame rate, then "Stress test". Any level can be picked there too
 - `npm run preview`: serves the finished build at http://localhost:4173/Gatecrasher/
 - `npm run icons`: draws the app icons again from `public/favicon.svg`
 
@@ -41,13 +44,16 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   laid out for a run; `world.ts` `step`; `crew.ts`, `guards.ts`, `shots.ts`, `things.ts` (hazards and crates) and `boss.ts` what each
   does in a step; `level.ts` the level format, `gates.ts` gate sums, `formation.ts` who stands where, `grid.ts` finding guards near a shot,
   `rng.ts` repeatable chance, `stress.ts` the stress test's lane
-- `src/render/`: `stage.ts` canvas, light and scenery; `runView.ts` everything that moves, made of `people.ts`, `hazards.ts`, `shots.ts`,
-  `gatePanels.ts` and `confetti.ts`; `figures.ts` crowds animated in the shader, `props.ts` crowds of things, `marks.ts` marks on the
+- `src/render/`: `stage.ts` canvas, sky and scenery; `light.ts` sun and haze; `party.ts` guests and grill smoke; `runView.ts` everything that
+  moves on the lane, made of `people.ts`, `hazards.ts`, `shots.ts`, `gatePanels.ts` and `confetti.ts`; `figures.ts` crowds animated in the shader, `props.ts` crowds of things, `marks.ts` marks on the
   ground, `signs.ts` what is painted on gates, `instances.ts` what those share, `camera.ts` framing
-- `src/art/`: `figure.ts` people built from boxes, `things.ts` hazards, crates and shots
+- `src/art/`: `style.ts` the colours, `shapes.ts` soft boxes and what is made of them, `figure.ts` the character kit, `things.ts` hazards, crates
+  and shots, `backyard.ts` the garden and the house
+- `src/audio/`: `synth.ts` tones and noise, `sounds.ts` and `music.ts` the recipes, `kitchen.ts` the worker that makes them all at the start,
+  `speaker.ts` plays them, `runSound.ts` which sound goes with what happened and how clearly the party is heard
 - `src/game.ts` ties it all together frame by frame, `src/levels.ts` loads the levels, `src/names.ts` what things are called,
-  `src/quality.ts` draws less on slow devices, `src/input/steering.ts` drag and keys, `src/ui/` the words over the run and the stress
-  test's report, `src/platform/` offline copy, saved things and keeping the screen on
+  `src/quality.ts` draws less on slow devices, `src/input/steering.ts` drag and keys, `src/ui/` title, menu, the words over the run
+  and the stress test's report, `src/platform/` offline copy, saved things, settings, vibration and keeping the screen on
 - `tools/`: `bots.ts` the players made of code, `botRuns.ts` many runs at once, `botReport.ts` the report, `levels.ts` reads and checks
-  levels, `levelPage.ts` the level page, `bench.ts`. `pwa/`: the service worker and the build step that fills it in
+  levels, `levelPage.ts` and `artPage.ts` the pages for looking at levels and shapes, `bench.ts`. `pwa/`: the service worker and the build step that fills it in
 - Raise `version` in `package.json` with each milestone; the debug numbers show it

@@ -1,4 +1,7 @@
-/** Numbers for judging a build on a real phone. A tap switches between all of them and just the frame rate. */
+/**
+ * Numbers for judging a build on a real phone, switched on with the version in the menu. A tap switches between all of
+ * them and just the frame rate.
+ */
 import type { DrawCost } from '../render/stage.ts';
 import { FrameTimes } from './frameTimes.ts';
 
@@ -45,6 +48,12 @@ export class DebugOverlay {
     this.tools.hidden = true;
     this.tools.append(this.levels, this.stress);
     parent.append(this.button, this.tools);
+  }
+
+  /** Whether any of this is on screen. The menu switches it on. */
+  set shown(on: boolean) {
+    this.button.hidden = !on;
+    if (this.open) this.toggle();
   }
 
   private toggle(): void {

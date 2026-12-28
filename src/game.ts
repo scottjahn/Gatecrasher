@@ -1,9 +1,13 @@
 /** Ties the rules, the screen and the player together, frame by frame. */
+import { RunSound } from './audio/runSound.ts';
+import { Speaker } from './audio/speaker.ts';
 import { FixedStep } from './fixedStep.ts';
 import { Steer } from './input/steering.ts';
 import { LEVELS, onLevelChange } from './levels.ts';
 import { load, save } from './platform/saved.ts';
+import { Settings } from './platform/settings.ts';
 import { stayAwake } from './platform/stayAwake.ts';
+import { Vibration } from './platform/vibration.ts';
 import { HIGHEST, QUALITIES, QualityGovernor } from './quality.ts';
 import { RunView, type Moment } from './render/runView.ts';
 import { Stage } from './render/stage.ts';
@@ -14,11 +18,13 @@ import { stressLevel } from './sim/stress.ts';
 import { isOver, newWorld, startAt, step, type World } from './sim/world.ts';
 import { DebugOverlay, type FrameReport } from './ui/debugOverlay.ts';
 import { Hud } from './ui/hud.ts';
+import { Menu } from './ui/menu.ts';
 import { StressLog } from './ui/stressLog.ts';
 import { StressPanel } from './ui/stressPanel.ts';
+import { Title } from './ui/title.ts';
 
 /** Seconds between the end of a run and its result, to see what happened. */
-const LOOK_AT_THE_END = 0.8;
+const LOOK_AT_THE_END = 1.4;
 /** Seconds a lost picture may take to come back before the player is offered another way out. */
 const GRAPHICS_PATIENCE = 5;
 /** Seconds at the start of a stress test that do not count, while everything is loaded for the first time. */
@@ -43,11 +49,18 @@ interface StressTest {
 export class Game {
   private readonly root: HTMLElement;
   private readonly stage: Stage;
+  /** Whether the device asks for less motion. */
+  private readonly calm = matchMedia('(prefers-reduced-motion: reduce)');
   private readonly view = new RunView();
   private readonly hud: Hud;
   private readonly overlay: DebugOverlay;
   private readonly steer: Steer;
   private readonly stressPanel: StressPanel;
+  private readonly title: Title;
+  private readonly menu: Menu;
+  private readonly speaker = new Speaker();
+  private readonly runSound = new RunSound(this.speaker);
+  private readonly vibration = new Vibration();
   private readonly governor = new QualityGovernor(Number(load('quality') ?? HIGHEST));
   private steps = new FixedStep(STEPS_PER_SECOND);
   private levels = LEVELS;
@@ -76,6 +89,16 @@ export class Game {
     this.hud = new Hud(root, () => this.restart(true), () => this.open(this.number + 1));
     this.stressPanel = new StressPanel(root, () => this.endStress(), () => this.restart(false));
     this.overlay = new DebugOverlay(root, () => this.startStress(STRESS_MINUTES), (index) => this.open(index));
+    const settings = new Settings((choice, on) => {
+      if (choice === 'music') this.speaker.music = on;
+      else if (choice === 'sounds') this.speaker.effects = on;
+      else if (choice === 'vibration') this.vibration.on = on;
+      else this.overlay.shown = on;
+    });
+    settings.apply();
+    this.menu = new Menu(root, settings, () => this.pause(), () => this.goOn(), () => this.restart(false));
+    this.title = new Title(root, () => {});
+    this.listen();
 
     this.useQuality();
     const resize = () => this.stage.resize(root.clientWidth, root.clientHeight);
@@ -86,9 +109,35 @@ export class Game {
     this.watchGraphics(canvas);
     // A call or another app stops the run until the player takes hold again.
     document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.speaker.sleep();
+      else this.speaker.wake();
       if (document.hidden && !this.stress && this.playing) this.play(false, 'Drag to go on');
     });
     requestAnimationFrame(this.frame);
+  }
+
+  /** Goes straight to the level, for links that open one. */
+  skipTitle(): void {
+    this.title.close();
+  }
+
+  /** Browsers allow sound from the first tap on. For fingers that is when they let go. */
+  private listen(): void {
+    for (const type of ['pointerdown', 'pointerup', 'keydown'] as const) window.addEventListener(type, () => this.speaker.wake(), { passive: true });
+    this.root.addEventListener('click', ({ target }) => {
+      if (target instanceof Element && target.closest('button')) this.speaker.play('tap');
+    });
+  }
+
+  /** For the menu. Says whether there is a run to go on with. */
+  private pause(): boolean {
+    if (isOver(this.world)) return false;
+    this.play(false, '');
+    return this.world.tick > 0;
+  }
+
+  private goOn(): void {
+    if (!isOver(this.world)) this.play(false, this.world.tick ? 'Drag to go on' : undefined);
   }
 
   /** Lays out a level, which starts when the player takes hold. */
@@ -142,8 +191,9 @@ export class Game {
     this.walkedBefore = world.walked;
     this.crewBefore = this.sinceEnd = 0;
     this.steps = new FixedStep(STEPS_PER_SECOND);
-    this.view.reset();
+    this.view.reset(world, this.stage.build(level.boss.at));
     this.steer.reset();
+    this.runSound.reset();
     this.hud.start(level, this.number + 1);
     this.stressPanel.hide();
     this.root.classList.remove('stressing');
@@ -158,6 +208,11 @@ export class Game {
   }
 
   private takeHold(): void {
+    if (this.title.open) {
+      this.title.close();
+      return;
+    }
+    this.menu.close();
     if (!isOver(this.world) && !this.graphicsLost && !this.stress && !this.root.classList.contains('stressing')) this.play(true);
   }
 
@@ -190,10 +245,11 @@ export class Game {
   }
 
   private useQuality(): void {
-    const { pixels, shadows, confetti } = QUALITIES[this.governor.level];
+    const { pixels, shadows, confetti, guests } = QUALITIES[this.governor.level];
     this.stage.limitPixels(pixels);
     this.view.shadows = shadows;
     this.view.confetti.amount = confetti;
+    this.view.guests = guests;
   }
 
   private advance(seconds: number): void {
@@ -205,7 +261,11 @@ export class Game {
       this.steering.x = this.stress ? Math.sin(world.tick / 90) * 1.4 : x;
       step(world, this.steering);
       view.take(world);
-      if (!this.stress) hud.take(world);
+      this.runSound.take(world);
+      if (!this.stress) {
+        hud.take(world);
+        this.vibration.take(world);
+      }
       if (isOver(world)) this.play(false, '');
     }
   }
@@ -233,8 +293,10 @@ export class Game {
     moment.between = between;
     moment.walked = this.walkedBefore + (world.walked - this.walkedBefore) * between;
     moment.crewX = this.crewBefore + (world.crew.x - this.crewBefore) * between;
+    this.runSound.draw(world, this.playing);
     view.draw(moment, seconds);
-    stage.draw(moment.walked, view.shake);
+    if (world.phase === 'won') stage.door = Math.min(1, this.sinceEnd * 1.6);
+    stage.draw(moment.walked, this.calm.matches ? 0 : view.shake, seconds);
     hud.draw(world, stage.onScreen(moment.crewX, 1.5, -halfLength(world.crew.count)));
     if (stress) {
       const left = stress.minutes * 60 - stress.log.elapsed / 1000;

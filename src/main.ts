@@ -17,6 +17,7 @@ try {
     const minutes = Number(wanted.get('stress'));
     const level = Number(wanted.get('level'));
     const weapon = wanted.get('weapon') as WeaponName;
+    if (minutes > 0 || level > 0) game.skipTitle();
     if (minutes > 0 && minutes <= 60) game.startStress(minutes);
     else if (level > 0) game.open(level - 1, weapon in WEAPONS ? { at: Number(wanted.get('from')) || 0, crew: Number(wanted.get('crew')) || 1, weapon } : null);
   };

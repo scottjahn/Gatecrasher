@@ -1,16 +1,16 @@
 /** The crew, the guards and the boss. */
 import { Group } from 'three';
-import { BOSS_FIGURES, crewFigure, GUARD_FIGURES } from '../art/figure.ts';
+import { BOSS_FIGURES, type Costume, COSTUMES, GUARD_FIGURES } from '../art/figure.ts';
+import { CLOTHES } from '../art/style.ts';
 import { moveOf } from '../sim/boss.ts';
 import { forwards, shown, sideways } from '../sim/formation.ts';
 import { isAiming } from '../sim/guards.ts';
-import { type BossKind, type GuardKind, MOST_SHOWN } from '../sim/rules.ts';
+import { type BossKind, type GuardKind, LANE_WIDTH, MOST_SHOWN } from '../sim/rules.ts';
 import type { World } from '../sim/world.ts';
 import { Figures } from './figures.ts';
 import type { Moment } from './runView.ts';
 
-const CREW_COLORS = [0xffd23f, 0xff8a3d, 0x2fd6b3, 0xff5d8f, 0x6f9dff];
-/** How far up the lane anything is drawn. Beyond this the fog hides it. */
+/** How far up the lane anything is drawn. Beyond this the haze hides it. */
 export const SIGHT = 95;
 /** Guards that are bursting at once, and how many seconds it takes. */
 const MOST_BURSTING = 96;
@@ -24,43 +24,76 @@ const MOST: Record<GuardKind, number> = { bouncer: 512, runner: 256, doorman: 25
 /** How fast each kind steps, and how far its legs swing. */
 const GAIT: Record<GuardKind, [number, number]> = { bouncer: [7, 0.6], runner: [6, 0.9], doorman: [5, 0.4], pinata: [9, 0.5], photographer: [0, 0] };
 
+const WORN = Object.keys(COSTUMES) as Costume[];
+/**
+ * Who wears what. The first are in the middle of the crowd, and are all there is of a small crew, so they show every
+ * costume. The others come in no order, because any order that repeats shows up as stripes in the spiral they stand in.
+ */
+const FIRST: Costume[] = ['hat', 'shark', 'banana', 'cone', 'hat', 'duck', 'robot', 'hat'];
+const LINE_UP = Array.from({ length: MOST_SHOWN }, (_, i) => FIRST[i < FIRST.length ? i : Math.floor(((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) * 4) % FIRST.length]);
+/** Members in the air at once after they have been lost, and how many seconds they fly. */
+const MOST_TOSSED = 48;
+const TOSS = 0.8;
+/** Seconds a guard lights up after a hit, and the least time until the next, so that a horde under fire never flickers. */
+const FLASH = 0.12;
+const FLASH_GAP = 0.55;
+
 export class People {
   readonly group = new Group();
-  private readonly crew = new Figures(crewFigure(), MOST_SHOWN, CREW_COLORS, 0.24);
+  private readonly crew = Object.fromEntries(
+    WORN.map((costume) => {
+      const most = LINE_UP.filter((worn) => worn === costume).length + MOST_TOSSED;
+      return [costume, new Figures(COSTUMES[costume](), most, 0.24, CLOTHES)];
+    }),
+  ) as Record<Costume, Figures>;
   private readonly guards = Object.fromEntries(
-    KINDS.map((kind) => [kind, new Figures(GUARD_FIGURES[kind](), MOST[kind] + MOST_BURSTING, [0xffffff], kind === 'pinata' ? 0.55 : 0.4)]),
+    KINDS.map((kind) => [kind, new Figures(GUARD_FIGURES[kind](), MOST[kind] + MOST_BURSTING, kind === 'pinata' ? 0.55 : 0.42)]),
   ) as Record<GuardKind, Figures>;
-  private readonly bosses = Object.fromEntries(BOSS_KINDS.map((kind) => [kind, new Figures(BOSS_FIGURES[kind](), 1, [0xffffff], 0.5)])) as Record<BossKind, Figures>;
+  private readonly bosses = Object.fromEntries(BOSS_KINDS.map((kind) => [kind, new Figures(BOSS_FIGURES[kind](), 1, 0.5)])) as Record<BossKind, Figures>;
   /** Where each member is drawn, on its way to its place in the crowd: sideways, forwards, size, and its throw. */
   private readonly members = new Float32Array(MOST_SHOWN * 4);
   private membersShown = 0;
   private threw = 0;
+  /** Members on their way off the lane: sideways, metres up the lane, speed sideways, seconds left, and place in the line-up. */
+  private readonly tossed = new Float32Array(MOST_TOSSED * 5);
+  private nextToss = 0;
   /** Guards that are bursting: sideways, metres up the lane, seconds left, place in their stride, and which kind. */
   private readonly bursting = new Float32Array(MOST_BURSTING * 5);
   private nextBurst = 0;
+  /** For every guard, by its number: the health last seen, and seconds since it last lit up. */
+  private health = new Float32Array(0);
+  private lit = new Float32Array(0);
   private time = 0;
   private flash = 0;
   private bossOut = 0;
 
   constructor() {
-    for (const { group } of [this.crew, ...KINDS.map((kind) => this.guards[kind]), ...BOSS_KINDS.map((kind) => this.bosses[kind])]) this.group.add(group);
+    for (const { group } of [...WORN.map((costume) => this.crew[costume]), ...KINDS.map((kind) => this.guards[kind]), ...BOSS_KINDS.map((kind) => this.bosses[kind])]) this.group.add(group);
   }
 
   get counts(): Record<string, number> {
-    return { crew: this.crew.count, guards: KINDS.reduce((sum, kind) => sum + this.guards[kind].count, 0) };
+    return { crew: this.membersShown, guards: KINDS.reduce((sum, kind) => sum + this.guards[kind].count, 0) };
   }
 
   set shadows(on: boolean) {
-    this.crew.shadows = on;
+    for (const costume of WORN) this.crew[costume].shadows = on;
     for (const kind of KINDS) this.guards[kind].shadows = on;
   }
 
-  reset(): void {
+  /** Gets ready for a run with this many guards. */
+  reset(guards: number): void {
     this.membersShown = 0;
     this.threw = 0;
     this.flash = 0;
     this.bossOut = 0;
     this.bursting.fill(0);
+    this.tossed.fill(0);
+    if (this.health.length < guards) {
+      this.health = new Float32Array(guards);
+      this.lit = new Float32Array(guards);
+    }
+    this.health.fill(0);
+    this.lit.fill(FLASH_GAP);
   }
 
   /** Makes the boss light up for a moment, because something hit him. */
@@ -86,16 +119,18 @@ export class People {
     this.drawBoss(moment.world, moment.walked, seconds);
   }
 
-  private drawCrew({ world, crewX }: Moment, seconds: number): void {
+  private drawCrew({ world, walked, crewX }: Moment, seconds: number): void {
     const { count } = world.crew;
-    const { members, time } = this;
+    const { crew, members, time } = this;
     const many = shown(count);
     const close = 1 - Math.exp(-10 * seconds);
+    const cheering = world.phase === 'won';
     // Everyone whose turn it was since the last frame swings an arm.
-    for (let turn = Math.max(this.threw, world.throwing.next - many); turn < world.throwing.next; turn++) members[(turn % many) * 4 + 3] = 1;
+    if (many > 0) for (let turn = Math.max(this.threw, world.throwing.next - many); turn < world.throwing.next; turn++) members[(turn % many) * 4 + 3] = 1;
     this.threw = world.throwing.next;
 
-    this.crew.begin();
+    for (const costume of WORN) crew[costume].begin();
+    for (let i = many; i < this.membersShown; i++) this.toss(i, crewX + members[i * 4], walked - members[i * 4 + 1]);
     for (let i = 0; i < many; i++) {
       const m = i * 4;
       const x = sideways(i, count);
@@ -110,21 +145,50 @@ export class People {
       members[m + 1] += (z - members[m + 1]) * close;
       members[m + 2] += (1 - members[m + 2]) * close;
       members[m + 3] = Math.max(0, members[m + 3] - seconds * 5);
-      this.crew.put(crewX + members[m], members[m + 1], members[m + 2], time * 10 + i * 1.7, 0.75, members[m + 3]);
+      const figures = crew[LINE_UP[i]];
+      // A crew that is in jumps up and down with an arm in the air.
+      if (cheering) figures.put(crewX + members[m], members[m + 1], members[m + 2], time * 9 + i * 1.7, 2.6, 0.85);
+      else figures.put(crewX + members[m], members[m + 1], members[m + 2], time * 10 + i * 1.7, 0.75, members[m + 3]);
     }
     this.membersShown = many;
-    this.crew.end();
+
+    const { tossed } = this;
+    for (let t = 0; t < tossed.length; t += 5) {
+      if (tossed[t + 3] <= 0) continue;
+      tossed[t + 3] -= seconds;
+      tossed[t] += tossed[t + 2] * seconds;
+      const gone = Math.min(1, 1 - tossed[t + 3] / TOSS);
+      crew[LINE_UP[tossed[t + 4]]].put(tossed[t], walked - tossed[t + 1], 1, 0, 0, 0, -gone);
+    }
+    for (const costume of WORN) crew[costume].end();
+  }
+
+  /** Throws a member off the lane, to the side it is on. */
+  private toss(index: number, x: number, at: number): void {
+    const t = this.nextToss * 5;
+    this.nextToss = (this.nextToss + 1) % MOST_TOSSED;
+    const { tossed } = this;
+    tossed[t] = x;
+    tossed[t + 1] = at;
+    tossed[t + 2] = (x < 0 ? -1 : 1) * (LANE_WIDTH / 2 + 2 - Math.abs(x)) * (0.8 + ((index * 7) % 5) / 6);
+    tossed[t + 3] = TOSS * (1 - ((index * 3) % 4) / 12);
+    tossed[t + 4] = index;
   }
 
   private drawGuards({ world, walked, between }: Moment, seconds: number): void {
     const { guards, awake, asleep } = world;
-    const { bursting, time } = this;
+    const { bursting, time, health, lit } = this;
     for (const kind of KINDS) this.guards[kind].begin();
     for (let i = 0; i < awake; i++) {
-      const { kind, x, at, was, id } = guards[i];
+      const guard = guards[i];
+      const { kind, x, at, was, id } = guard;
       const [pace, swing] = GAIT[kind];
+      lit[id] += seconds;
+      if (guard.health < health[id] && lit[id] >= FLASH_GAP) lit[id] = 0;
+      health[id] = guard.health;
+      const flash = lit[id] < FLASH ? 0.7 * (1 - lit[id] / FLASH) : 0;
       // An aiming photographer lifts the camera with both hands.
-      this.guards[kind].put(x, walked - at - (was - at) * (1 - between), 1, time * pace + id * 2.3, swing, isAiming(guards[i]) ? 0.7 : 0);
+      this.guards[kind].put(x, walked - at - (was - at) * (1 - between), 1 + flash * 0.12, time * pace + id * 2.3, swing, isAiming(guard) ? 0.7 : 0, 0, flash);
     }
     // Those further off stand and wait.
     for (let i = asleep; i < guards.length && guards[i].at - walked < SIGHT; i++) this.guards[guards[i].kind].put(guards[i].x, walked - guards[i].at, 1, 0, 0);
@@ -140,12 +204,15 @@ export class People {
   private drawBoss({ boss, phase }: World, walked: number, seconds: number): void {
     if (phase === 'won') this.bossOut = Math.min(1, this.bossOut + seconds / BOSS_BURST);
     const figures = this.bosses[boss.kind];
-    figures.glow = phase === 'boss' ? this.flash * 0.12 : 0;
+    // He turns red when he loses his temper, slowly brighter and darker.
+    const red = boss.angry && phase !== 'won' ? 0.16 + 0.08 * Math.sin(this.time * 6) : 0;
+    figures.glow(phase === 'boss' ? this.flash * 0.12 : 0, red);
     for (const kind of BOSS_KINDS) this.bosses[kind].begin();
     if (boss.at - walked < SIGHT && this.bossOut < 1) {
       // He winds up while the ground is marked, faster when he only has to whistle.
       const wind = boss.warning ? Math.min(1, boss.clock * (moveOf(boss) === 'call' ? 6 : 3)) : 0;
-      figures.put(boss.x, walked - boss.at, BOSS_SIZE, this.time * (boss.angry ? 7 : 4), 0.4, wind, this.bossOut);
+      const size = BOSS_SIZE * (1 + this.flash * 0.02);
+      figures.put(boss.x, walked - boss.at, size, this.time * (boss.angry ? 9 : 5), boss.angry ? 0.6 : 0.4, wind, this.bossOut);
     }
     for (const kind of BOSS_KINDS) this.bosses[kind].end();
   }
