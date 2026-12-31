@@ -1,7 +1,7 @@
 {
   "name": "gatecrasher",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Gatecrasher - a gate-running crowd shooter about getting into parties uninvited",
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "pictures": "node tools/pictures.ts",
     "bots": "node tools/botReport.ts",
     "economy": "node tools/economyReport.ts",
+    "weeks": "node tools/weekReport.ts",
     "bench": "node --min-semi-space-size=256 --max-semi-space-size=256 tools/bench.ts"
   },
   "dependencies": {

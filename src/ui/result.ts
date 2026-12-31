@@ -1,7 +1,7 @@
 /** How a run went, and where to go from here. */
 import { BOSS_NAMES, INSTALL, LEADER_WORDS, RESULT, starsOfThree } from '../words.ts';
 import type { Way } from '../platform/install.ts';
-import type { Reward } from '../progress/rewards.ts';
+import type { Occasion, Reward } from '../progress/rewards.ts';
 import { BOSS_STOP } from '../sim/rules.ts';
 import type { World } from '../sim/world.ts';
 import { ICONS } from './icons.ts';
@@ -18,7 +18,7 @@ export function verdict({ phase, crew, walked, boss }: World, endless = false): 
 
 export interface Ending {
   world: World;
-  kind: 'level' | 'daily' | 'endless';
+  kind: Occasion['kind'];
   /** `null` for a run that does not count, such as one that began half way up the lane. */
   reward: Reward | null;
   /** The biggest the crew ever was. */
@@ -101,7 +101,8 @@ export class Result {
     this.tip.hidden = !this.tip.textContent || !!install;
     this.onward.hidden = !won || !more;
     this.again.classList.toggle('quiet', !this.onward.hidden);
-    this.tell.hidden = kind !== 'daily' || !won;
+    // Only worth telling where a friend can try the same.
+    this.tell.hidden = (kind !== 'daily' && kind !== 'weekly') || !won;
     this.tell.textContent = RESULT.tell;
     this.upgrades.classList.toggle('dot', rich);
     this.offer.hidden = !install;

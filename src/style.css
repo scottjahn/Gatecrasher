@@ -402,16 +402,17 @@ kbd {
   z-index: 1;
   top: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
   padding: 2px 12px 8px;
 }
 
 .extra {
   display: grid;
   gap: 1px;
+  align-content: start;
   min-height: 58px;
-  padding: 7px 12px;
+  padding: 7px 9px;
   border: 3px solid transparent;
   border-radius: 16px;
   background: var(--ink);
@@ -426,14 +427,16 @@ kbd {
 
 .extra span {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   align-items: center;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.15;
 }
 
 .extra svg {
-  width: 15px;
+  flex: none;
+  width: 14px;
 }
 
 .extra:disabled {
@@ -1257,9 +1260,14 @@ kbd {
 /* Just their names, or they would cover most of the map. */
 @media (max-height: 520px) and (max-width: 559px) {
   .extra {
+    align-content: center;
     min-height: 40px;
-    padding: 4px 12px;
+    padding: 4px;
     text-align: center;
+  }
+
+  .extra b {
+    font-size: 14px;
   }
 
   .extra span {

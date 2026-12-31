@@ -85,6 +85,20 @@ describe('coins', () => {
     expect(save.levels).toEqual({});
   });
 
+  it('are extra for the first win of a week as well, next to those of the day', () => {
+    const save = newSave();
+    const week = { kind: 'weekly', id: '2026-12-28' } as const;
+    const first = settle(save, week, run(), goals);
+    const second = settle(save, week, run({ crew: 150 }), goals);
+    expect(first.coins - second.coins).toBe(250);
+    expect(second.record).toBe(true);
+    expect(save.weekly).toEqual({ week: '2026-12-28', stars: 3, best: 150, weeks: 1 });
+    expect(save.daily).toEqual(newSave().daily);
+    settle(save, { kind: 'weekly', id: '2027-01-04' }, run({ crew: 50 }), goals);
+    expect(save.weekly).toEqual({ week: '2027-01-04', stars: 1, best: 50, weeks: 2 });
+    expect(save.levels).toEqual({});
+  });
+
   it('are paid for metres in the party without end', () => {
     const save = newSave();
     expect(settle(save, { kind: 'endless' }, run({ won: false, walked: 400.7 }))).toMatchObject({ stars: 0, record: false });

@@ -1,8 +1,8 @@
 /** Where the player is between runs: the map, the upgrades and the crew. */
 import { HOME, LEADER_WORDS, leaderLine, RUN, UPGRADE_WORDS, upgradeLine } from '../words.ts';
-import { levelParty, todaysParty, endlessParty, type Party } from '../parties.ts';
+import { daysLeft, endlessParty, levelParty, thisWeeksParty, todaysParty, type Party } from '../parties.ts';
 import { LEADER_NAMES, LEADERS, type LeaderName } from '../progress/leaders.ts';
-import { starsIn, type Save } from '../progress/save.ts';
+import { starsIn, type Feat, type Save } from '../progress/save.ts';
 import { costOf, UPGRADE_NAMES, UPGRADES, type UpgradeName } from '../progress/upgrades.ts';
 import { EXTRAS_AFTER, extrasOpen, nextLevel } from '../progress/way.ts';
 import type { Level } from '../sim/level.ts';
@@ -115,12 +115,14 @@ export class Home {
       button.disabled = !open;
       choices.push(button);
     };
-    const today = todaysParty();
-    const done = save.daily.day === (today.occasion.kind === 'daily' ? today.occasion.id : '') ? save.daily : null;
-    extra(HOME.today, done ? `${starRow(done.stars)} ${HOME.todayDone(done.best)}` : HOME.todayNew, () => today, [
-      HOME.todayRules,
-      this.goals(today.level, done?.best ?? 0),
-    ]);
+    /** One that is the same for everyone. `done` is how it went, if the player has been there. */
+    const fair = (title: string, news: string, party: Party, done: Feat | null, lines: string[]) =>
+      extra(title, done ? `${starRow(done.stars)} ${done.best}` : news, () => party, [...lines, this.goals(party.level, done?.best ?? 0)]);
+    const now = new Date();
+    const today = todaysParty(now);
+    const week = thisWeeksParty(now);
+    fair(HOME.today, HOME.todayNew, today, save.daily.day === today.occasion.id ? save.daily : null, [HOME.todayRules]);
+    fair(HOME.week, week.heading, week, save.weekly.week === week.occasion.id ? save.weekly : null, [week.level.tip!, HOME.weekRules(daysLeft(now))]);
     extra(HOME.endless, save.endless ? HOME.endlessBest(save.endless) : HOME.endlessNew, endlessParty, [HOME.endlessRules, save.endless ? `${HOME.yourBest} <b>${RUN.metres(save.endless)}</b>` : '']);
     const stops = drawTrail(this.page, save, ids, list, (i) => pick(i));
     choices.push(...stops);

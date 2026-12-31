@@ -1,32 +1,35 @@
-/** Parties laid out by chance: one for each day, which is the same for everyone, and one that never ends. */
+/**
+ * Parties laid out by chance: one for each day, which is the same for everyone, and one that never ends. Those for a week
+ * are in `weeklyParties.ts`, and made of the same parts.
+ */
 import { type GateRow, type GateSpec, type Level, WORLDS } from './level.ts';
 import { next, type Rng } from './rng.ts';
 import { BOSS_STOP, type GuardKind, LANE_WIDTH, MOST_CREW, type WeaponName } from './rules.ts';
 
 /** Metres from one row of gates to the next, to the guards behind it, and to what stands in between. */
-const SECTION = 56;
+export const SECTION = 56;
 const TO_GUARDS = 29;
 const TO_HAZARD = 15;
-const FIRST = 42;
+export const FIRST = 42;
 const MOST_IN_HORDE = 130;
 
-const whole = (value: number, least = 1) => Math.max(least, Math.round(value));
+export const whole = (value: number, least = 1) => Math.max(least, Math.round(value));
 /** Health in halves while it is small, as in the levels that are written by hand. */
-const health = (value: number) => (value < 5 ? Math.max(1, Math.round(value * 2) / 2) : Math.round(value));
+export const health = (value: number) => (value < 5 ? Math.max(1, Math.round(value * 2) / 2) : Math.round(value));
 
-const between = (rng: Rng, from: number, to: number) => from + next(rng) * (to - from);
-const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(next(rng) * list.length)];
+export const between = (rng: Rng, from: number, to: number) => from + next(rng) * (to - from);
+export const pick = <T>(rng: Rng, list: readonly T[]): T => list[Math.floor(next(rng) * list.length)];
 /** Takes one out of the list, and fills the list again when it is empty. So everything has its turn. */
-function deal<T>(rng: Rng, deck: T[], all: readonly T[]): T {
+export function deal<T>(rng: Rng, deck: T[], all: readonly T[]): T {
   if (!deck.length) deck.push(...all);
   return deck.splice(Math.floor(next(rng) * deck.length), 1)[0];
 }
 
-type Hazard = 'speaker' | 'sprinkler' | 'tower' | 'crate';
-type RowKind = 'trade' | 'double' | 'faster' | 'locked' | 'mystery' | 'weapon' | 'trap';
+export type Hazard = 'speaker' | 'sprinkler' | 'tower' | 'crate';
+export type RowKind = 'trade' | 'double' | 'faster' | 'locked' | 'mystery' | 'weapon' | 'trap';
 
 const ROWS: readonly RowKind[] = ['trade', 'double', 'faster', 'locked', 'mystery', 'weapon', 'trap'];
-const WEAPONS: readonly WeaponName[] = ['popper', 'cake', 'laser'];
+export const PRIZE_WEAPONS: readonly WeaponName[] = ['popper', 'cake', 'laser'];
 const SPECIALS: readonly GuardKind[] = ['runner', 'doorman', 'pinata', 'photographer'];
 const HAZARDS: readonly Hazard[] = ['speaker', 'sprinkler', 'tower', 'crate'];
 
@@ -66,7 +69,7 @@ function gatesFor(rng: Rng, kind: RowKind, crew: number, weapons: readonly Weapo
 }
 
 /** Adds a row of gates at `at`, and what comes behind it. `hits` is the health of all guards together. */
-function addSection(level: Level, rng: Rng, at: number, crew: number, hits: number, kind: RowKind, special: GuardKind | null, hazard: Hazard | null, weapons: readonly WeaponName[], gain = 1): void {
+export function addSection(level: Level, rng: Rng, at: number, crew: number, hits: number, kind: RowKind, special: GuardKind | null, hazard: Hazard | null, weapons: readonly WeaponName[], gain = 1): void {
   const slides = kind !== 'mystery' && kind !== 'locked' && next(rng) < 0.22;
   level.rows.push({ at, gates: gatesFor(rng, kind, crew, weapons, gain), ...(slides && { slides: whole(between(rng, 6.6, 9.4)) }) });
 
@@ -100,9 +103,9 @@ function addSection(level: Level, rng: Rng, at: number, crew: number, hits: numb
 }
 
 /** Every seed has its own place too. Only the look of it depends on that. */
-const nothing = (name: string, crew: number, seed: number): Level => ({ name, world: WORLDS[(seed >>> 0) % WORLDS.length], crew, rows: [], hordes: [], hazards: [], crates: [], lights: [], boss: { kind: 'dad', at: 0, health: 1 } });
+export const nothing = (name: string, crew: number, seed: number): Level => ({ name, world: WORLDS[(seed >>> 0) % WORLDS.length], crew, rows: [], hordes: [], hazards: [], crates: [], lights: [], boss: { kind: 'dad', at: 0, health: 1 } });
 
-function sortByPlace(level: Level): Level {
+export function sortByPlace(level: Level): Level {
   for (const list of [level.hordes, level.hazards, level.crates]) list.sort((a, b) => a.at - b.at);
   return level;
 }
@@ -127,7 +130,7 @@ export function dailyLevel(seed: number): Level {
     const deck: T[] = [];
     return Array.from({ length: many }, () => deal(rng, deck, all));
   };
-  const theme: Theme = { weapons: taste(WEAPONS, 1), specials: taste(SPECIALS, 2), hazards: taste(HAZARDS, 2) };
+  const theme: Theme = { weapons: taste(PRIZE_WEAPONS, 1), specials: taste(SPECIALS, 2), hazards: taste(HAZARDS, 2) };
   const rows: RowKind[] = [];
   let crew = DAILY_CREW;
   for (let i = 0; i < SECTIONS; i++) {
@@ -166,7 +169,7 @@ export function endlessLevel(seed: number): Level {
     // One new thing after the other.
     const special = i > 1 && next(rng) < 0.8 ? deal(rng, decks.specials, SPECIALS.slice(0, i)) : null;
     const hazard = i > 0 && next(rng) < 0.7 ? deal(rng, decks.hazards, HAZARDS) : null;
-    addSection(level, rng, FIRST + i * SECTION, crew, crew * ENDLESS_HITS * ENDLESS_HARDER ** i, kind, special, hazard, WEAPONS, ENDLESS_GAIN);
+    addSection(level, rng, FIRST + i * SECTION, crew, crew * ENDLESS_HITS * ENDLESS_HARDER ** i, kind, special, hazard, PRIZE_WEAPONS, ENDLESS_GAIN);
     crew = Math.min(MOST_CREW, crew * ENDLESS_GROWS);
   }
   level.boss = { kind: 'security', at: FIRST + ENDLESS_SECTIONS * SECTION + BOSS_STOP, health: crew * 1000 };

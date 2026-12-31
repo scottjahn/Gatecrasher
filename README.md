@@ -21,7 +21,8 @@ It runs in the browser on phones and computers, and it is free, without ads or a
 - **The boss** at the door has to go down before anyone gets in.
 - The more of you get in, the more stars. Stars bring new leaders for the crew, and coins buy upgrades.
 
-There are forty parties in four places, a new one every day that is the same for everyone, and one that never ends.
+There are forty parties in four places, a new one every day, one with a twist every week, and one that never ends. Those of the day
+and the week are the same for everyone.
 
 On a computer, Escape or P pauses. On Android the back button does.
 
@@ -47,7 +48,7 @@ Needs [Node](https://nodejs.org) 24, and Chrome for the browser tests. Run `npm 
 | `npm run dev` | Dev server. `/levels.html` on it shows every level from above, `/art.html` every character and thing |
 | `npm test` | Unit tests, with bots that play every level |
 | `npm run build`, then `npm run smoke` | Plays the finished build in Chrome, also offline |
-| `npm run bots` | How hard every level is, for players made of code |
+| `npm run bots` | How hard every level is, for players made of code. `npm run bots -- week` does the parties for a week |
 | `npm run economy` | How many runs the levels and upgrades take |
 | `npm run bench` | What the rules and the drawing cost |
 | `npm run pictures` | Takes the pictures on this page again |

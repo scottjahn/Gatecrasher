@@ -5,7 +5,7 @@
 import { LEADERS, LEADER_NAMES, type LeaderName } from './leaders.ts';
 import { UPGRADE_NAMES, UPGRADES, type Bought } from './upgrades.ts';
 
-export const VERSION = 2;
+export const VERSION = 3;
 
 export interface Feat {
   stars: number;
@@ -24,6 +24,8 @@ export interface Save {
   endless: number;
   /** The last day a party was crashed, how that went, and how many days there have been. */
   daily: Feat & { day: string; days: number };
+  /** The same for weeks. `week` is the Monday it started on. */
+  weekly: Feat & { week: string; weeks: number };
 }
 
 export const newSave = (): Save => ({
@@ -34,6 +36,7 @@ export const newSave = (): Save => ({
   levels: {},
   endless: 0,
   daily: { day: '', stars: 0, best: 0, days: 0 },
+  weekly: { week: '', stars: 0, best: 0, weeks: 0 },
 });
 
 /** The levels as they were up to 0.4.0, which kept only the place in this list. */
@@ -48,6 +51,8 @@ const STEPS: Record<number, (old: Loose) => Loose> = {
     const won = FIRST_LEVELS.slice(0, whole(level, FIRST_LEVELS.length));
     return { coins: won.length * 60, levels: Object.fromEntries(won.map((id) => [id, { stars: 1, best: 1 }])) };
   },
+  /** Up to 0.8.0 there were no parties for a week. `tidy` adds that nobody has been to one. */
+  2: (old) => old,
 };
 
 function whole(value: unknown, most = 1e9): number {
@@ -55,6 +60,8 @@ function whole(value: unknown, most = 1e9): number {
   return Math.min(most, Math.max(0, number));
 }
 const loose = (value: unknown): Loose => (typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Loose) : {});
+
+const isDate = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d\d-\d\d$/.test(value);
 
 /** Makes sure that everything is there and makes sense, whatever has happened to it. */
 function tidy(data: Loose): Save {
@@ -67,7 +74,9 @@ function tidy(data: Loose): Save {
   }
   save.endless = whole(data.endless);
   const { day, stars, best, days } = loose(data.daily);
-  if (typeof day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day)) save.daily = { day, stars: whole(stars, 3), best: whole(best), days: whole(days) };
+  if (isDate(day)) save.daily = { day, stars: whole(stars, 3), best: whole(best), days: whole(days) };
+  const { week, weeks, ...feat } = loose(data.weekly);
+  if (isDate(week)) save.weekly = { week, stars: whole(feat.stars, 3), best: whole(feat.best), weeks: whole(weeks) };
   const leader = LEADER_NAMES.find((name) => name === data.leader);
   if (leader && LEADERS[leader].stars <= starsIn(save)) save.leader = leader;
   return save;

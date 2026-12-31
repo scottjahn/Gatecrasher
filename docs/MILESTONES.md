@@ -209,7 +209,10 @@ ended the game during a run.
 
 ### M9: After launch
 
-New worlds, weekly events, translations, or either of the two below.
+- [x] A party for each week, with one of ten twists, such as nothing but cake, wind that never stops, or gates that do not say what they do.
+  It is the same for everyone from Monday to Sunday, and a year goes by before one comes back. Bots picked the layouts, so that no week
+  is hopeless or won by standing still
+- [ ] Next: new worlds, translations, or either of the two below
 
 **Multiplayer.** A small server you host, set up like Accord, Frontline 1944 and Warstory: a Docker image published by GitHub Actions, running behind Caddy, with its address kept out of the repo. Because the rules run without a screen, the server can use the same code. Good first steps are a shared daily leaderboard, then two crews racing the same seed.
 

@@ -4,13 +4,14 @@ import { fromText, newSave, starsIn, toText, VERSION, type Save } from '../src/p
 import { levelIds } from '../tools/levels.ts';
 
 const full: Save = {
-  version: 2,
+  version: 3,
   coins: 1234,
   upgrades: { crew: 3, power: 10, rate: 0, coins: 1 },
   leader: 'banana',
   levels: { 'the-driveway': { stars: 3, best: 156 }, 'skate-night': { stars: 2, best: 201 } },
   endless: 812,
   daily: { day: '2026-12-27', stars: 2, best: 77, days: 9 },
+  weekly: { week: '2026-12-21', stars: 1, best: 60, weeks: 4 },
 };
 
 /**
@@ -26,6 +27,11 @@ const OLD_SAVES: { version: number; text: string; becomes: Partial<Save> }[] = [
   {
     version: 2,
     text: '{"game":"Gatecrasher","version":2,"coins":1234,"upgrades":{"crew":3,"power":10,"rate":0,"coins":1},"leader":"banana","levels":{"the-driveway":{"stars":3,"best":156},"skate-night":{"stars":2,"best":201}},"endless":812,"daily":{"day":"2026-12-27","stars":2,"best":77,"days":9}}',
+    becomes: { ...full, weekly: newSave().weekly },
+  },
+  {
+    version: 3,
+    text: '{"game":"Gatecrasher","version":3,"coins":1234,"upgrades":{"crew":3,"power":10,"rate":0,"coins":1},"leader":"banana","levels":{"the-driveway":{"stars":3,"best":156},"skate-night":{"stars":2,"best":201}},"endless":812,"daily":{"day":"2026-12-27","stars":2,"best":77,"days":9},"weekly":{"week":"2026-12-21","stars":1,"best":60,"weeks":4}}',
     becomes: full,
   },
 ];
@@ -77,6 +83,7 @@ describe('a save', () => {
       levels: { 'the-driveway': { stars: 7, best: null }, '<img src=x>': { stars: 3, best: 1 }, pop: 'yes', 'skate-night': { stars: 0, best: 4 } },
       endless: 1e99,
       daily: { day: 'yesterday', stars: 3 },
+      weekly: { week: 7, stars: 3 },
     };
     const save = read(JSON.stringify(odd));
     expect(save).toMatchObject({ coins: 0, upgrades: { crew: 10, power: 0, rate: 2, coins: 0 }, levels: { 'the-driveway': { stars: 3, best: 0 } }, endless: 1e9 });
@@ -84,6 +91,7 @@ describe('a save', () => {
     // Nobody leads who has not been won over.
     expect(save.leader).toBe('hat');
     expect(save.daily).toEqual(newSave().daily);
+    expect(save.weekly).toEqual(newSave().weekly);
     expect(starsIn(save)).toBe(3);
   });
 });

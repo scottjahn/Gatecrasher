@@ -15,7 +15,7 @@ import { stayAwake } from './platform/stayAwake.ts';
 import { troubles } from './platform/troubles.ts';
 import { Vibration } from './platform/vibration.ts';
 import { LEADERS, type LeaderName } from './progress/leaders.ts';
-import { settle, type Reward } from './progress/rewards.ts';
+import { isFair, settle, type Reward } from './progress/rewards.ts';
 import { costOf, perksOf } from './progress/upgrades.ts';
 import { starsIn } from './progress/save.ts';
 import { nextLevel, timeToOffer } from './progress/way.ts';
@@ -231,9 +231,9 @@ export class Game {
     this.progress.keep();
   }
 
-  /** What the player can send to a friend after today's party. */
+  /** What the player can send to a friend after a party that is the same for everyone. */
   private async tell(): Promise<string> {
-    const { stars, best } = this.progress.save.daily;
+    const { stars, best } = this.progress.save[this.party.occasion.kind === 'weekly' ? 'weekly' : 'daily'];
     const how = await share(RESULT.brag(this.party.heading, best, stars));
     return how === 'copied' ? RESULT.copied : how === 'shared' ? RESULT.sent : RESULT.tell;
   }
@@ -332,8 +332,7 @@ export class Game {
   private lay(): void {
     const { party, from } = this;
     const { upgrades, leader } = this.progress.save;
-    // Today's party is the same for everyone, so nobody brings anything.
-    const perks: Readonly<Perks> = party.occasion.kind === 'daily' ? NO_PERKS : perksOf(upgrades, LEADERS[leader].perks);
+    const perks: Readonly<Perks> = isFair(party.occasion) ? NO_PERKS : perksOf(upgrades, LEADERS[leader].perks);
     const world = newWorld(party.level, party.seed, perks);
     if (from) startAt(world, from.at, from.crew, from.weapon);
     this.view.leader = leader;

@@ -2,8 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { dayOf, seedOf } from '../src/progress/day.ts';
 import { dailyLevel, endlessLevel } from '../src/sim/chanceParties.ts';
+import { TWISTS, twistLevel } from '../src/sim/weeklyParties.ts';
 import { playAll, type Job } from '../tools/botRuns.ts';
 import type { PlayerName } from '../tools/bots.ts';
+import type { Level } from '../src/sim/level.ts';
 import { liveAll, type CareerJob } from '../tools/careers.ts';
 import { readLevels } from '../tools/levels.ts';
 import { usualPerks } from '../tools/usual.ts';
@@ -74,6 +76,25 @@ describe('parties laid out by chance', () => {
     const hard = seeds.filter((seed) => !results.some(({ won }, j) => jobs[j].seed === seed && won));
     const best = await playAll(hard.map((seed) => ({ level: dailyLevel(seed), player: 'best', seed })));
     expect(best.every(({ won }) => won)).toBe(true);
+  });
+
+  it('are fair in every week, whatever the twist', { timeout: PATIENCE }, async () => {
+    const weeks = TWISTS.flatMap((twist) => twist.layouts.map((seed) => ({ level: twistLevel(twist, seed), seed })));
+    const HANDS: Partial<Record<PlayerName, number>> = { casual: 32, greedy: 3, random: 3, idle: 2 };
+    // Other people every week. The same few would all be a little worse than most, or better.
+    const jobs = weeks.flatMap(({ level, seed }, week) => Object.entries(HANDS).flatMap(([player, many]) => Array.from({ length: many }, (_, hand): Job => ({ level, player: player as PlayerName, seed, hand: week * 32 + hand }))));
+    const results = await playAll(jobs);
+    const wins = (player: PlayerName, level?: Level) => mean(results.flatMap(({ won }, i) => (jobs[i].player === player && (!level || jobs[i].level === level) ? [Number(won)] : [])));
+    expect(wins('casual')).toBeGreaterThan(0.5);
+    expect(wins('casual')).toBeLessThan(0.85);
+    // Seven days are long, so there is no week that ordinary players cannot win.
+    for (const { level, seed } of weeks) expect(wins('casual', level), `${level.name} ${seed}`).toBeGreaterThan(0.25);
+    expect(wins('random')).toBeLessThan(0.15);
+    expect(wins('idle')).toBeLessThan(0.05);
+    // Three stars can be had in every one of them.
+    const hard = weeks.filter(({ level }) => !results.some(({ crew }, i) => jobs[i].level === level && crew >= level.stars![1]));
+    const best = await playAll(hard.map(({ level, seed }) => ({ level, player: 'best', seed })));
+    best.forEach(({ crew }, i) => expect(crew, `${hard[i].level.name} ${hard[i].seed}`).toBeGreaterThanOrEqual(hard[i].level.stars![1]));
   });
 
   it('end for everyone when they never end by themselves', { timeout: PATIENCE }, async () => {

@@ -3,8 +3,11 @@ import { LEADER_NAMES, LEADERS, type LeaderName } from './leaders.ts';
 import { starsIn, type Feat, type Save } from './save.ts';
 import { coinBonus } from './upgrades.ts';
 
-/** What was played. `id` is the name of a level, or the day. */
-export type Occasion = { kind: 'level'; id: string; number: number } | { kind: 'daily'; id: string } | { kind: 'endless' };
+/** What was played. `id` is the name of a level, the day, or the Monday of the week. */
+export type Occasion = { kind: 'level'; id: string; number: number } | { kind: 'daily' | 'weekly'; id: string } | { kind: 'endless' };
+
+/** Whether it is the same for everyone, so that nobody can bring upgrades or a leader. */
+export const isFair = ({ kind }: Occasion): boolean => kind === 'daily' || kind === 'weekly';
 
 /** How it went. `way` is the part of the way to the door, from 0 to 1. */
 export interface Outcome {
@@ -34,6 +37,7 @@ const FOR_WINNING = 25;
 const PER_LEVEL = 3;
 const PER_NEW_STAR = 15;
 const FOR_THE_DAY = 100;
+const FOR_THE_WEEK = 250;
 const PER_METRE = 0.03;
 
 /** One for getting in, and more for getting in with many. */
@@ -67,11 +71,16 @@ export function settle(save: Save, occasion: Occasion, outcome: Outcome, goals?:
         save.levels[occasion.id] = improve(save.levels[occasion.id] ?? { stars: 0, best: 0 });
         coins += newStars * PER_NEW_STAR;
       }
-    } else if (won) {
+    } else if (won && occasion.kind === 'daily') {
       const { day, days } = save.daily;
       const today = day === occasion.id;
       if (!today) coins += FOR_THE_DAY;
       save.daily = { ...improve(today ? save.daily : { stars: 0, best: 0 }), day: occasion.id, days: today ? days : days + 1 };
+    } else if (won) {
+      const { week, weeks } = save.weekly;
+      const thisWeek = week === occasion.id;
+      if (!thisWeek) coins += FOR_THE_WEEK;
+      save.weekly = { ...improve(thisWeek ? save.weekly : { stars: 0, best: 0 }), week: occasion.id, weeks: thisWeek ? weeks : weeks + 1 };
     }
   }
   const paid = Math.max(1, Math.round(coins * coinBonus(save.upgrades)));

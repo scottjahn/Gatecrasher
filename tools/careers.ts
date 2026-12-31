@@ -1,9 +1,10 @@
 /** Whole careers: players made of code start with an empty save, play one level after the other, and spend their coins. */
 import { LEADERS } from '../src/progress/leaders.ts';
-import { settle, type Occasion } from '../src/progress/rewards.ts';
+import { isFair, settle, type Occasion } from '../src/progress/rewards.ts';
 import { newSave, starsIn } from '../src/progress/save.ts';
 import { costOf, perksOf, UPGRADE_NAMES } from '../src/progress/upgrades.ts';
 import { dailyLevel } from '../src/sim/chanceParties.ts';
+import { weeklyLevel } from '../src/sim/weeklyParties.ts';
 import type { Level } from '../src/sim/level.ts';
 import { BOSS_STOP } from '../src/sim/rules.ts';
 import { play, PLAYERS, type PlayerName } from './bots.ts';
@@ -50,7 +51,7 @@ function live({ player, seed, upTo, toTheEnd, thrifty }: CareerJob): Career {
   const once = (level: Level, occasion: Occasion): number => {
     runs += 1;
     const chance = seed * 1000 + runs;
-    const { won, crew, walked, beaten, seconds } = play(level, chance, PLAYERS[player](chance), occasion.kind === 'daily' ? undefined : perksOf(save.upgrades, LEADERS[save.leader].perks));
+    const { won, crew, walked, beaten, seconds } = play(level, chance, PLAYERS[player](chance), isFair(occasion) ? undefined : perksOf(save.upgrades, LEADERS[save.leader].perks));
     minutes += seconds / 60;
     const reward = settle(save, occasion, { won, crew, walked, beaten, way: Math.min(1, walked / (level.boss.at - BOSS_STOP)) }, level.stars);
     if (reward.joined) save.leader = reward.joined;
@@ -77,9 +78,11 @@ function live({ player, seed, upTo, toTheEnd, thrifty }: CareerJob): Career {
   career.upgrades = career.bought.length;
   career.allStars = starsIn(save);
   const more = () => UPGRADE_NAMES.some((name) => costOf(name, save.upgrades) !== null);
-  // After that, today's party now and then, and the level with the fewest stars.
+  // After that, today's party and this week's now and then, and the level with the fewest stars.
   while (toTheEnd && more() && runs < MOST_RUNS) {
-    if (runs % 6 === 0) {
+    if (runs % 40 === 0) {
+      once(weeklyLevel(seed + runs / 40), { kind: 'weekly', id: `week ${runs}` });
+    } else if (runs % 6 === 0) {
       once(dailyLevel(seed * 77 + runs), { kind: 'daily', id: `day ${runs}` });
     } else {
       const fewest = Math.min(...ids.map((id) => save.levels[id]?.stars ?? 0));

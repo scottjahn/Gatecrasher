@@ -209,7 +209,7 @@ test('coins buy upgrades, stars bring leaders, and there is a party every day', 
   await page.reload();
   await pastTheTitle(page);
   await expect(page.getByLabel('20 coins', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Today’s party' }).click();
+  await page.getByRole('button', { name: 'Today' }).click();
   const party = (await page.locator('.choice').getByRole('heading').textContent())!;
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.getByRole('heading', { name: party })).toBeVisible();
@@ -218,7 +218,17 @@ test('coins buy upgrades, stars bring leaders, and there is a party every day', 
 
   await page.getByRole('button', { name: 'Pause and settings' }).click();
   await page.getByRole('button', { name: 'To the map' }).click();
-  await page.getByRole('button', { name: 'Endless party' }).click();
+  // Nor to that of the week, which says what is different.
+  await page.getByRole('button', { name: 'This week' }).click();
+  await expect(page.locator('.choice')).toContainText('The same for everyone');
+  const twist = (await page.locator('.choice').getByRole('heading').textContent())!;
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByRole('heading', { name: twist })).toBeVisible();
+  await expect(page.getByText('12', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Pause and settings' }).click();
+  await page.getByRole('button', { name: 'To the map' }).click();
+
+  await page.getByRole('button', { name: 'Endless' }).click();
   await page.getByRole('button', { name: 'Play' }).click();
   // 12, and the one that was bought.
   await expect(page.getByText('13', { exact: true })).toBeVisible();
@@ -398,6 +408,7 @@ test('no screen has anything cut off, in any shape of window', async ({ page, is
   const gear = page.getByRole('button', { name: 'Pause and settings' });
   const screens: [name: string, open: () => Promise<void>][] = [
     ['map', () => page.getByRole('button', { name: 'Map' }).click()],
+    ['this week', () => page.getByRole('button', { name: 'This week' }).click()],
     ['upgrades', () => page.getByRole('button', { name: 'Upgrades' }).click()],
     ['crew', () => page.getByRole('button', { name: 'Crew', exact: true }).click()],
     ['settings', () => gear.click()],

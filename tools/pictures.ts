@@ -33,7 +33,7 @@ const PICTURES: Picture[] = [
   { file: 'wide.jpg', width: 1280, height: 720, sharp: 1.5, spot: 'level=29&from=150&crew=90&weapon=cake', after: 700 },
 ];
 
-const save = { game: 'Gatecrasher', version: 2, coins: 460, levels: Object.fromEntries(['the-driveway', 'skate-night', 'pop', 'members-only', 'lawn-care', 'pinata-party'].map((id, i) => [id, { stars: 3 - (i % 2), best: 120 }])) };
+const save = { game: 'Gatecrasher', version: 3, coins: 460, levels: Object.fromEntries(['the-driveway', 'skate-night', 'pop', 'members-only', 'lawn-care', 'pinata-party'].map((id, i) => [id, { stars: 3 - (i % 2), best: 120 }])) };
 
 async function take(page: Page, { file, spot, after, named }: Picture, address: string): Promise<void> {
   await page.addInitScript((text) => localStorage.setItem('gatecrasher.save', text), JSON.stringify(save));

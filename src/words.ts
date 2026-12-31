@@ -1,6 +1,6 @@
 /**
  * Every word the player can see or have read out, in one place. Only the names and tips of levels are in their own files,
- * and those of today's party with its rules. Words for testing stay with what they test.
+ * and those of the parties for a day or a week with their rules. Words for testing stay with what they test.
  */
 import { LEADERS, type LeaderName } from './progress/leaders.ts';
 import { UPGRADES, type UpgradeName } from './progress/upgrades.ts';
@@ -58,12 +58,14 @@ export const HOME = {
   coins: (coins: number) => `${coins} coins`,
   play: 'Play',
   winFirst: (levels: number) => `Win ${levels} levels`,
-  today: 'Today’s party',
-  todayNew: 'New today',
-  todayDone: (crew: number) => `${crew} got in`,
+  /** These three share the width of a phone. */
+  today: 'Today',
+  todayNew: 'New party',
   todayRules: 'The same for everyone, all day. Upgrades and leaders stay at home.',
-  endless: 'Endless party',
-  endlessNew: 'How far can you get?',
+  week: 'This week',
+  weekRules: (days: number) => `The same for everyone, ${days === 1 ? 'only today' : `${days} more days`}. No upgrades or leaders.`,
+  endless: 'Endless',
+  endlessNew: 'How far?',
   endlessBest: (metres: number) => `Best ${metres} m`,
   endlessRules: 'It gets harder until you are thrown out.',
   yourBest: 'Your best:',
