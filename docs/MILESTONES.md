@@ -184,7 +184,8 @@ The Head of Security was to be the boss of the nightclub, but he already guards 
 - [x] World of War's offline-copy bug fixed (see [above](#sharing-an-address-with-your-other-games))
 - [x] Install prompt after a good moment, not on first load: after the third, tenth and twentieth level won, and always in the settings
 - [x] Pause on calls, tab switches and screen lock; Android back button pauses
-- [ ] Device pass: low, mid and high Android, tablet, iPhone Safari, Firefox
+- [x] Safari and Firefox, tried by hand
+- [ ] Device pass: low, mid and high Android, and a tablet
 - [x] The same in Chrome and Edge on a computer, by the browser tests
 - [x] On-device error log with a "copy report" button; nothing is sent anywhere
 - [x] README, credits and a share image
