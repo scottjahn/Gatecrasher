@@ -22,6 +22,15 @@ it('the style sheet and the screens use the same colours', () => {
   for (const [, name, color] of names) expect(`${name} ${color}`).toBe(`${name} ${COLORS[name as keyof typeof COLORS].toString(16)}`);
 });
 
+it('opens in one colour, from the screen that Android shows to the page', () => {
+  const css = readFileSync('src/style.css', 'utf8');
+  const { background_color: app, theme_color: bar } = JSON.parse(readFileSync('public/manifest.webmanifest', 'utf8'));
+  expect(css.match(/^body \{[^}]*background: (#\w+)/m)![1]).toBe(app);
+  expect(css.match(/^\.opening \{[^}]*background: (#\w+)/m)![1]).toBe(app);
+  expect(readFileSync('index.html', 'utf8')).toContain(`name="theme-color" content="${bar}"`);
+  expect(bar).toBe(app);
+});
+
 it('a thin box stays sharp, with twelve triangles', () => {
   const thin = softBox([1, 2, 0.05]);
   expect(corners(thin)).toBe(24);

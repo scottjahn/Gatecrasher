@@ -1,5 +1,6 @@
 import './style.css';
 import { Game } from './game.ts';
+import { Install } from './platform/install.ts';
 import { keepOnDevice } from './platform/offline.ts';
 import { troubles } from './platform/troubles.ts';
 import { WEAPONS, type WeaponName } from './sim/rules.ts';
@@ -9,9 +10,18 @@ import { make, makeButton } from './ui/make.ts';
 
 const root = document.querySelector<HTMLElement>('#game')!;
 troubles.listen();
+// From the first moment, because the browser may offer it only once.
+const install = new Install();
+
+/** The picture that the page starts with. It has to be on screen before the game is built, which takes all a slow phone has. */
+const opening = document.querySelector('.opening');
+const drawn = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+const patience = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+const shown = opening?.querySelector('img')?.decode().then(drawn, () => {});
+await Promise.race([shown, patience(400)]);
 
 try {
-  const game = new Game(root, document.querySelector<HTMLCanvasElement>('#stage')!);
+  const game = new Game(root, document.querySelector<HTMLCanvasElement>('#stage')!, install);
   /**
    * `#stress=0.5` starts half a minute of the stress test at once, for `npm run bench`. The level page opens the game at a
    * spot in a level, with `#level=3&from=120&crew=40&weapon=cake`.
@@ -40,6 +50,11 @@ try {
     );
   });
 }
+
+void Promise.race([drawn(), patience(1000)])
+  .then(() => opening?.classList.add('over'))
+  .then(() => patience(300))
+  .then(() => opening?.remove());
 
 // The dev server has no offline copy to keep.
 if (import.meta.env.PROD) void keepOnDevice((update) => offerUpdate(root, update));

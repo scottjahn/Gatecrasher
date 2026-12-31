@@ -18,7 +18,8 @@ body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #38266e;
+  /* As in the manifest, so that nothing changes colour while the game opens. */
+  background: #3a2466;
   color: var(--cream);
   font: 16px/1.4 system-ui, sans-serif;
 }
@@ -31,6 +32,26 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+.opening {
+  position: fixed;
+  z-index: 9;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #3a2466;
+  /* Whoever is quick can tap the title already. */
+  pointer-events: none;
+}
+
+.opening.over {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.opening img {
+  width: min(38vw, 38vh, 192px);
 }
 
 #stage {
@@ -1177,7 +1198,7 @@ kbd {
   }
 }
 
-/* A phone on its side has least of all. */
+/* A phone on its side has least of all, and so has half a screen beside or under another app. */
 @media (max-height: 520px) {
   .title {
     padding-top: calc(4vh + env(safe-area-inset-top));
@@ -1203,6 +1224,57 @@ kbd {
     margin-bottom: 0;
   }
 
+  .intro h2 {
+    font-size: 28px;
+  }
+
+  .tab {
+    grid-auto-flow: column;
+    gap: 6px;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .tab svg {
+    width: 20px;
+  }
+
+  .tab.dot::after {
+    position: static;
+    align-self: start;
+    margin-left: -6px;
+  }
+
+  .panel {
+    padding: 14px 16px;
+  }
+
+  .panel h1 {
+    font-size: 30px;
+  }
+}
+
+/* Just their names, or they would cover most of the map. */
+@media (max-height: 520px) and (max-width: 559px) {
+  .extra {
+    min-height: 40px;
+    padding: 4px 12px;
+    text-align: center;
+  }
+
+  .extra span {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 300px) {
+  .tab svg {
+    display: none;
+  }
+}
+
+/* Room for two halves beside each other. */
+@media (max-height: 520px) and (min-width: 560px) {
   /* The way on the left, and what is chosen beside it. */
   .home {
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.25fr) minmax(0, 1fr);
@@ -1237,16 +1309,11 @@ kbd {
   }
 
   .tab {
-    grid-auto-flow: column;
     gap: 8px;
-    justify-content: center;
-    min-height: 44px;
   }
 
-  .tab.dot::after {
-    position: static;
-    align-self: start;
-    margin-left: -6px;
+  .tab svg {
+    width: 26px;
   }
 
   .cards {

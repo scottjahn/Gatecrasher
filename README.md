@@ -52,8 +52,8 @@ Needs [Node](https://nodejs.org) 24, and Chrome for the browser tests. Run `npm 
 | `npm run bench` | What the rules and the drawing cost |
 | `npm run pictures` | Takes the pictures on this page again |
 
-[`docs/MILESTONES.md`](docs/MILESTONES.md) has the plan, [`docs/STYLE.md`](docs/STYLE.md) says how things look, and
-[`CLAUDE.md`](CLAUDE.md) has the rules for changes and what is where. Every push to `main` is tested and then goes live.
+[`docs/MILESTONES.md`](docs/MILESTONES.md) has the plan, [`docs/STYLE.md`](docs/STYLE.md) says how things look,
+[`docs/ANDROID.md`](docs/ANDROID.md) how the Android app is built, and [`CLAUDE.md`](CLAUDE.md) has the rules for changes and what is where. Every push to `main` is tested and then goes live.
 
 ## Credits
 

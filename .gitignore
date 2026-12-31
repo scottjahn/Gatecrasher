@@ -3,3 +3,9 @@ dist/
 test-results/
 *.log
 .claude/settings.local.json
+# Android builds and what they are signed with. The key must never be public.
+*.keystore
+*.jks
+signing-key-info.txt
+*.apk
+*.aab

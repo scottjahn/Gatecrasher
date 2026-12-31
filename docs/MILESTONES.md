@@ -148,7 +148,7 @@ Sizes are relative effort. Every milestone ends with a build on a real Android p
 - [x] Synthesised music and sound, unlocked on first touch
 - [x] Title, HUD, pause and results screens at phone and desktop sizes
 - [x] First 60 seconds teach the game with almost no text
-- [ ] Trial Android build from PWABuilder
+- [x] Trial Android build from PWABuilder
 
 **Exit:** ten people who haven't seen the game play it unaided. Most finish level 3 and choose to keep going. If the code-built art doesn't look good enough here, change the style now, before three more worlds use it.
 
@@ -197,10 +197,12 @@ ended the game during a run.
 
 ### M8: Android app
 
-- [ ] Final icons, splash screen and full-screen setting
-- [ ] APK from PWABuilder as `io.github.scottjahn.gatecrasher`; signing key backed up in two places
-- [ ] Gatecrasher's fingerprint added to `.well-known/assetlinks.json` in the `scottjahn.github.io` repo, next to your nine existing apps
-- [ ] Any window shape works, because newer Android versions can ignore portrait lock on tablets
+- [x] Final icons, splash screen and full-screen setting ([`ANDROID.md`](ANDROID.md) has every setting)
+- [ ] APK from PWABuilder as `io.github.scottjahn.gatecrasher`, built again with the final icons and the same key
+- [ ] Signing key backed up in two places
+- [x] Gatecrasher's fingerprint added to `.well-known/assetlinks.json` in the `scottjahn.github.io` repo, next to your other apps
+- [x] Any window shape works, because newer Android versions can ignore portrait lock on tablets
+- [ ] The list in [`ANDROID.md`](ANDROID.md#trying-it-on-a-phone) gone through on a phone
 
 **Exit:** the APK installs on a phone that never had a test build, opens with no browser bar, and picks up a web update by itself.
 

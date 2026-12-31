@@ -11,7 +11,7 @@ let dir: string;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'gatecrasher-'));
   for (const folder of ['assets', 'pictures']) mkdirSync(join(dir, folder));
-  for (const file of ['index.html', 'sw.js', 'assets/index-1.js', 'pictures/share.jpg']) writeFileSync(join(dir, file), file);
+  for (const file of ['index.html', 'sw.js', 'assets/index-1.js', 'pictures/share.jpg', 'maskable-512.png']) writeFileSync(join(dir, file), file);
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -83,7 +83,7 @@ function browser() {
 }
 
 describe('the list of files', () => {
-  it('has the whole build except the worker and the pictures for others', () => {
+  it('has the whole build except the worker, and pictures that nobody needs for playing', () => {
     expect(filesIn(dir).map((file) => file.url)).toEqual(['assets/index-1.js', './']);
   });
 

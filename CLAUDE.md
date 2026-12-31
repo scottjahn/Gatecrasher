@@ -34,7 +34,9 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
 - **The browser allows sound and vibration only after the first touch.** Nothing may ask for them earlier.
 - **Every word the player sees is in `src/words.ts`,** except names and tips of levels. Words over a run have about 20 letters at most.
 - **Everything drawn follows `docs/STYLE.md`,** with its colours from `src/art/style.ts`. The screens use the same ones, and a test compares them.
-- **Any window shape works.** `tests/camera.test.ts` lists the shapes.
+- **Any window shape works.** `tests/camera.test.ts` lists the shapes for the lane, and `e2e/smoke.spec.ts` those for the screens.
+- **The Android app shows what is on the web,** so it only has to be built again for new icons, names, colours or display mode.
+  `docs/ANDROID.md` says how. Signing keys and their passwords never go into the repository.
 - **Never put a real host name of Scott's server in the repository.**
 
 ## Commands
@@ -51,7 +53,7 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
 - `npm run bench`, after a build: the cost of the rules, and the stress scene in Chrome at full and at a sixth of the processor's speed.
   On a phone: tap the version in the menu, then the frame rate, then "Stress test". Any level can be picked there too
 - `npm run preview`: serves the finished build at http://localhost:4173/Gatecrasher/
-- `npm run icons`: draws the app icons again from `public/favicon.svg`
+- `npm run icons`: draws the app icons again from the models in `tools/iconPicture.ts`. `public/favicon.svg` is drawn by hand after them
 - `npm run pictures`: takes the pictures in `public/pictures/` again, for links, shops and the README. They are not in the offline copy
 
 ## Layout
@@ -83,5 +85,5 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   empty save on, `economyReport.ts` that report, `usual.ts` what people have
   bought by a level, `pool.ts` work spread over the processors, `levels.ts` reads and checks
   levels, `levelPage.ts` and `artPage.ts` the pages for looking at levels and shapes, `bench.ts`,
-  `icons.ts` and `pictures.ts`. `pwa/`: the service worker and the build step that fills it in
+  `icons.ts` with `iconPicture.ts`, and `pictures.ts`. `pwa/`: the service worker and the build step that fills it in
 - Raise `version` in `package.json` with each milestone; the debug numbers show it

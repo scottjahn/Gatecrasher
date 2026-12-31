@@ -6,7 +6,7 @@ import { Steer } from './input/steering.ts';
 import { LEVEL_IDS, LEVELS, onLevelChange } from './levels.ts';
 import { levelParty, onceMore, type Party } from './parties.ts';
 import { BackButton } from './platform/backButton.ts';
-import { Install, installed } from './platform/install.ts';
+import { type Install, installed } from './platform/install.ts';
 import { Progress } from './platform/progress.ts';
 import { load, save } from './platform/saved.ts';
 import { Settings } from './platform/settings.ts';
@@ -80,7 +80,7 @@ export class Game {
   private readonly speaker = new Speaker();
   private readonly runSound = new RunSound(this.speaker);
   private readonly vibration = new Vibration();
-  private readonly install = new Install();
+  private readonly install: Install;
   private readonly backButton = new BackButton(() => this.goBack());
   private readonly governor = new QualityGovernor(Number(load('quality') ?? HIGHEST));
   private steps = new FixedStep(STEPS_PER_SECOND);
@@ -102,8 +102,9 @@ export class Game {
   private readonly moment: Moment = { world: this.world, walked: 0, crewX: 0, between: 1 };
 
   /** Throws if the browser cannot draw in 3D. */
-  constructor(root: HTMLElement, canvas: HTMLCanvasElement) {
+  constructor(root: HTMLElement, canvas: HTMLCanvasElement, install: Install) {
     this.root = root;
+    this.install = install;
     this.stage = new Stage(canvas);
     this.stage.add(this.view.group);
     this.stage.prepare();

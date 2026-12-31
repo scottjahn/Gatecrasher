@@ -385,3 +385,41 @@ test('stops when something else comes in front, and tells what has gone wrong wh
   expect(report).toContain('cut short during a run: 7. Say cheese');
   expect(report).toMatch(/2 stars, 0 coins, 1 levels won/);
 });
+
+/** Newer Android versions let an app have any shape, whatever it asks for. */
+const SHAPES = { 'a small old phone': [320, 480], 'the upper half of a screen': [412, 420], 'half a tablet': [600, 500], 'a phone on its side': [915, 412], 'a folded-out phone': [673, 841], 'a tablet': [1280, 800] };
+
+test('no screen has anything cut off, in any shape of window', async ({ page, isMobile }) => {
+  // They bring sizes of their own.
+  test.skip(isMobile);
+  await withSave(page, { coins: 100, levels: won('the-driveway', 'skate-night', 'pop') });
+  await page.goto('./');
+  await pastTheTitle(page);
+  const gear = page.getByRole('button', { name: 'Pause and settings' });
+  const screens: [name: string, open: () => Promise<void>][] = [
+    ['map', () => page.getByRole('button', { name: 'Map' }).click()],
+    ['upgrades', () => page.getByRole('button', { name: 'Upgrades' }).click()],
+    ['crew', () => page.getByRole('button', { name: 'Crew', exact: true }).click()],
+    ['settings', () => gear.click()],
+  ];
+  for (const [shape, [width, height]] of Object.entries(SHAPES)) {
+    await page.setViewportSize({ width, height });
+    for (const [name, open] of screens) {
+      await open();
+      // Reading on downwards is fine, but there must be nothing beyond the sides, or under something else.
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('.home button, .panel button, .panel a, .panel input')]
+          // The stars below a stop on the map are wider than the stop.
+          .filter((one) => one.checkVisibility())
+          .filter((one) => {
+            const { left, right } = one.getBoundingClientRect();
+            const frame = one.closest('.panel, .page') ?? document.body;
+            return left < 0 || right > innerWidth || frame.scrollWidth > frame.clientWidth || (one.scrollWidth > one.clientWidth + 1 && !one.matches('.stop'));
+          })
+          .map((one) => one.textContent || one.className),
+      );
+      expect(cut, `${name} on ${shape}`).toEqual([]);
+    }
+    await page.getByRole('button', { name: 'Done' }).click();
+  }
+});
