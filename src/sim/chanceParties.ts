@@ -2,7 +2,7 @@
  * Parties laid out by chance: one for each day, which is the same for everyone, and one that never ends. Those for a week
  * are in `weeklyParties.ts`, and made of the same parts.
  */
-import { type GateRow, type GateSpec, type Level, WORLDS } from './level.ts';
+import type { GateRow, GateSpec, Level, WorldName } from './level.ts';
 import { next, type Rng } from './rng.ts';
 import { BOSS_STOP, type GuardKind, LANE_WIDTH, MOST_CREW, type WeaponName } from './rules.ts';
 
@@ -102,8 +102,11 @@ export function addSection(level: Level, rng: Rng, at: number, crew: number, hit
   else if (hazard === 'crate') level.crates.push({ at: there + 3, x: side * 2.4, health: whole(crew * 3.4), gives: { kind: 'add', value: whole(crew * 0.4 * gain, 3) } });
 }
 
+/** Where they can be. The moon is kept for those who get there. */
+const PLACES: readonly WorldName[] = ['backyard', 'club', 'yacht', 'mansion'];
+
 /** Every seed has its own place too. Only the look of it depends on that. */
-export const nothing = (name: string, crew: number, seed: number): Level => ({ name, world: WORLDS[(seed >>> 0) % WORLDS.length], crew, rows: [], hordes: [], hazards: [], crates: [], lights: [], boss: { kind: 'dad', at: 0, health: 1 } });
+export const nothing = (name: string, crew: number, seed: number): Level => ({ name, world: PLACES[(seed >>> 0) % PLACES.length], crew, rows: [], hordes: [], hazards: [], crates: [], lights: [], boss: { kind: 'dad', at: 0, health: 1 } });
 
 export function sortByPlace(level: Level): Level {
   for (const list of [level.hordes, level.hazards, level.crates]) list.sort((a, b) => a.at - b.at);

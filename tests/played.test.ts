@@ -54,12 +54,12 @@ describe('the economy', () => {
     expect(Math.max(...careers.map(({ upgrades }) => upgrades))).toBeLessThan(28);
   });
 
-  it('takes a beginner through all four worlds, without a wall anywhere', { timeout: PATIENCE }, async () => {
+  it('takes a beginner through all five worlds, without a wall anywhere', { timeout: PATIENCE }, async () => {
     const careers = await liveAll(Array.from({ length: 10 }, (_, seed): CareerJob => ({ player: 'beginner', seed: seed + 700 })));
-    // The exit criterion of M6. Nobody gives up a level, and on average none takes long.
+    // The exit criterion of M6, with the moon added to it. Nobody gives up a level, and on average none takes long.
     expect(Math.max(...careers.flatMap(({ tries }) => tries))).toBeLessThan(40);
     levels.forEach(({ name }, i) => expect(mean(careers.map(({ tries }) => tries[i])), name).toBeLessThan(8));
-    expect(mean(careers.map(({ runs }) => runs))).toBeLessThan(120);
+    expect(mean(careers.map(({ runs }) => runs))).toBeLessThan(140);
     // There is still something to buy by the third world.
     expect(mean(careers.map(({ bought }) => bought.length))).toBeGreaterThan(25);
   });

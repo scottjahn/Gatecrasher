@@ -25,6 +25,8 @@ export function throwShots(world: World): void {
     crew.dazzled -= STEP;
     return;
   }
+  // They hold on to their hats.
+  if (crew.air > 0) return;
   const weapon = WEAPONS[crew.weapon];
   const throwers = Math.min(crew.count, throwing.most);
   throwing.due += throwers * weapon.throws * crew.rate * (crew.lit ? LIGHT_RATE : 1) * perks.rate * STEP;
@@ -221,7 +223,7 @@ export function setOff(world: World): void {
     }
     // Only shots light these near a boss, and those that reach him have come far enough.
     if (world.phase === 'boss' && Math.hypot(boss.x - x, boss.at - at) < radius + BOSS_RADIUS) hitBoss(world, heavy, x);
-    if (takes > 0 && depth(world, burning, radius * 0.7) > 0) {
+    if (takes > 0 && crew.air <= 0 && depth(world, burning, radius * 0.7) > 0) {
       const before = crew.count;
       losePart(world, takes * world.perks.hazards);
       tell(world, 'tripped', x, at, null, before, crew.count);

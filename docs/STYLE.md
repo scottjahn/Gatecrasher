@@ -23,7 +23,7 @@ texture, a small detail or a face you could take seriously.
 The meaning of a colour is always said a second way too: a sign, a shape or a word. Good gates carry an arrow that points up. Bad ones
 carry an arrow that points down, and have the stripes of a barrier.
 
-## Four places
+## Five places
 
 | World | Light | Lane | Beside it |
 |---|---|---|---|
@@ -31,6 +31,7 @@ carry an arrow that points down, and have the stripes of a barrier.
 | Nightclub | Night, violet, with coloured signs | Purple street | Shop fronts, taxis, a queue |
 | Yacht | Bright day over blue water | Brown planks | Jetties, boats, sails |
 | Mansion | Moonlight, blue and green | Pale stone | Clipped trees, statues, lamps |
+| Moon | Hard white light under a black sky | Blue-grey panels | Craters, domes, rockets, the Earth |
 
 Each has its own sky, and the haze has the colour of its lowest part. The crew, security and gates are the same everywhere, so the lane
 stays muted enough for all of them. Beams of light are added to what is behind them and never hide it.
@@ -50,7 +51,7 @@ stays muted enough for all of them. Beams of light are added to what is behind t
   13 centimetres stay sharp, because nobody can see the difference.
 - One warm sun, low and from the left behind the crew, and a violet sky that fills the shade.
 - Far things fade into the colour of the sunset, so a dark guard stands out most when he is far away.
-- Round shadows under everyone. No other shadows.
+- Round shadows under everyone. No other shadows. Whoever is in the air leaves theirs on the ground.
 
 ## Movement
 

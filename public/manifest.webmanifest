@@ -17,6 +17,7 @@
     { "src": "pictures/club.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "The DJ guards the door of the nightclub" },
     { "src": "pictures/yacht.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Two gates on the way to the yacht" },
     { "src": "pictures/mansion.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Guests and guards in a spotlight at the mansion" },
+    { "src": "pictures/moon.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "A trampoline throws the crew over trouble on the moon" },
     { "src": "pictures/map.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "The map of all parties" },
     { "src": "pictures/wide.jpg", "sizes": "1920x1080", "type": "image/jpeg", "form_factor": "wide", "label": "A windy day on the way to the yacht" }
   ],

@@ -79,6 +79,22 @@ const LOOKS: Record<WorldName, Look> = {
       rect(30, 58, 260, 82, '#a99fd0') + shape('M24 60l22-26h228l22 26z', '#4d4675') + shape('M104 60l56-44 56 44z', '#c9c1e6') + [112, 134, 178, 200].map((x) => rect(x, 60, 9, 80, '#efeaff')).join('') +
       rect(144, 82, 32, 58, '#5a3a94', 3) + dot(170, 112, 2.5, '#ffd23f') + [42, 72, 226, 256].map((x) => rect(x, 76, 20, 34, '#ffe9a8', 8)).join('') + dot(160, 42, 8, '#ffd23f'),
   },
+  moon: {
+    ground: '#474c7e',
+    way: '#9498c2',
+    edge: '#2b2f5c',
+    line: '#eef0ff',
+    // Craters, and every third time a rocket.
+    beside: (x, y, size, i) =>
+      i % 3 === 1
+        ? shape(`M${x - size * 0.5} ${y + size * 0.7}l${size * 0.24} ${-size * 0.6}h${size * 0.52}l${size * 0.24} ${size * 0.6}z`, '#ff8a3d') + rect(x - size * 0.26, y - size * 0.5, size * 0.52, size * 1.1, '#e9edf7', 4) + shape(`M${x - size * 0.26} ${y - size * 0.42}l${size * 0.26} ${-size * 0.55}l${size * 0.26} ${size * 0.55}z`, '#ff8a3d') + dot(x, y - size * 0.08, size * 0.14, '#6f9dff')
+        : `<ellipse cx="${x}" cy="${y}" rx="${size * 0.72}" ry="${size * 0.44}" fill="#5f6499"/><ellipse cx="${x}" cy="${y + size * 0.07}" rx="${size * 0.52}" ry="${size * 0.28}" fill="#343867"/>` + dot(x + size * 0.56, y + size * 0.6, size * 0.13, '#5f6499'),
+    building:
+      dot(54, 32, 24, '#4f8fe0') + shape('M36 22q14-12 22 0q-4 12-14 10z', '#5fb886') + shape('M56 40q12-8 16 0q-4 10-14 8z', '#5fb886') + [[112, 14], [212, 10], [286, 30], [14, 72], [246, 44]].map(([x, y]) => dot(x, y, 2, '#eef0ff')).join('') +
+      shape('M8 140a46 46 0 0 1 92 0z', '#6b77b8') + shape('M220 140a46 46 0 0 1 92 0z', '#6b77b8') + shape('M68 140a92 92 0 0 1 184 0z', '#7f8ccd') +
+      '<path d="M110 140q4-66 50-91q46 25 50 91" fill="none" stroke="#dfe3f2" stroke-width="3"/>' + rect(136, 76, 48, 64, '#dfe3f2', 8) + rect(144, 84, 32, 56, '#c77a3a', 3) + dot(170, 112, 2.5, '#ffd23f') +
+      [[40, 116], [68, 116], [252, 116], [280, 116], [112, 106], [208, 106]].map(([x, y]) => dot(x, y, 8, '#ffe2a0')).join('') + rect(194, 22, 3, 42, '#dfe3f2') + dot(195.5, 20, 5, '#ff8a3d'),
+  },
 };
 
 /** The way through one world, from the bottom to the door at the top. */

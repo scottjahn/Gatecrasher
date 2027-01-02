@@ -1,6 +1,6 @@
-/** What the later worlds bring: spotlights, wind, and guests who would rather come along. */
+/** What the later worlds bring: spotlights, wind, guests who would rather come along, and trampolines. */
 import { describe, expect, it } from 'vitest';
-import { GUEST_KNOWS, LIGHT_HALF_WIDTH, LIGHT_RATE, type WeaponName } from '../src/sim/rules.ts';
+import { FLIGHT, GUEST_KNOWS, LIGHT_HALF_WIDTH, LIGHT_RATE, MARCH_SPEED, TRAMPOLINE_RADIUS, type WeaponName } from '../src/sim/rules.ts';
 import { newWorld, type RunEvent } from '../src/sim/world.ts';
 import { after, guardsOf, horde, lane, quiet, run } from './lane.ts';
 
@@ -63,6 +63,63 @@ describe('the wind', () => {
     const calm = newWorld(lane(), 1);
     run(calm, 0, after(3));
     expect(calm.wind.now).toBe(0);
+  });
+});
+
+describe('a trampoline', () => {
+  const FAR = FLIGHT * MARCH_SPEED;
+  const at = 20;
+  const jump = (parts: Parameters<typeof lane>[0] = {}) => newWorld(lane({ crew: 20, trampolines: [{ at, x: 0 }], ...parts }), 1);
+
+  it('throws a crew that steps on it with its middle, and no other', () => {
+    for (const [x, times] of [[0, 1], [TRAMPOLINE_RADIUS - 0.1, 1], [-TRAMPOLINE_RADIUS - 0.1, 0]]) {
+      const events = run(quiet(jump()), x, (w) => w.walked > 40);
+      expect(count(events, 'bounced'), `at ${x}`).toBe(times);
+      expect(count(events, 'landed'), `at ${x}`).toBe(times);
+    }
+    const world = quiet(jump());
+    run(world, 0, (w) => w.crew.air > 0);
+    const from = world.walked;
+    run(world, 0, (w) => w.crew.air <= 0);
+    expect(world.walked - from).toBeCloseTo(FAR, 0);
+  });
+
+  it('takes the crew over guards, hazards and gates, good and bad', () => {
+    const on = (x: number) => {
+      const world = quiet(jump({
+        rows: [{ at: at + 5, gates: [{ kind: 'add', value: 50 }, { kind: 'add', value: 50 }] }],
+        hordes: [horde({ at: at + 4, kind: 'photographer', guards: 3, health: 1e6, width: 6 })],
+        hazards: [{ at: at + 4, kind: 'tower', x: 0, health: 1e6 }],
+      }));
+      run(world, x, (w) => w.walked > at + FAR - 0.5);
+      return world.crew.count;
+    };
+    expect(on(0)).toBe(20);
+    expect(on(2.4)).toBeGreaterThan(40);
+  });
+
+  it('leaves no hand free to throw anything on the way', () => {
+    const world = jump();
+    run(world, 0, (w) => w.crew.air > 0);
+    const before = world.throwing.next;
+    run(world, 0, (w) => w.crew.air <= 0);
+    expect(world.throwing.next).toBe(before);
+    run(world, 0, after(1));
+    expect(world.throwing.next).toBeGreaterThan(before);
+  });
+
+  it('brings the crew down on whoever stands there, and on nobody else', () => {
+    const world = quiet(jump({ hordes: [horde({ at: at + FAR, kind: 'photographer', guards: 3, health: 5, width: 1 }), horde({ at: at + FAR + 8, kind: 'photographer', guards: 2, health: 5, width: 1 })] }));
+    run(world, 0, (w) => w.walked > at + FAR + 1);
+    expect(world.knockedOut).toBe(3);
+  });
+
+  it('can slide from side to side', () => {
+    const world = quiet(jump({ trampolines: [{ at: 60, x: 0, reach: 2, seconds: 3 }] }));
+    const seen: number[] = [];
+    run(world, (w) => (seen.push(w.things[0].x), 0), (w) => w.walked > 50);
+    expect(Math.min(...seen)).toBeLessThan(-1.9);
+    expect(Math.max(...seen)).toBeGreaterThan(1.9);
   });
 });
 

@@ -1,0 +1,49 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Countdown",
+  "world": "moon",
+  "tip": "One after the other after the other.",
+  "stars": [40, 60],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "laser" }, { "kind": "weapon", "weapon": "popper" }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": -13, "cost": 13 }, { "kind": "add", "value": 7, "cost": 18 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": -13, "cost": 50 }, { "kind": "add", "value": -18, "cost": 50 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 10, "cost": 26 }, { "kind": "times", "value": 1, "cost": 544 }] },
+    { "at": 266, "gates": [{ "kind": "weapon", "weapon": "cake", "lock": 420 }, { "kind": "add", "value": 20, "cost": 28 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -26, "cost": 56 }, { "kind": "add", "value": -53, "cost": 56 }] },
+    { "at": 378, "gates": [{ "kind": "times", "value": 0, "cost": 462 }, { "kind": "add", "value": -73, "cost": 15 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 27, "health": 7, "x": 0, "width": 6.8 },
+    { "at": 127, "kind": "bouncer", "guards": 29, "health": 9, "x": 0, "width": 6.8 },
+    { "at": 183, "kind": "bouncer", "guards": 38, "health": 12, "x": -1.4, "width": 4.8 },
+    { "at": 237, "kind": "doorman", "guards": 4, "health": 17, "x": 0, "width": 3.4 },
+    { "at": 239, "kind": "bouncer", "guards": 31, "health": 11, "x": 0, "width": 3.4 },
+    { "at": 247, "kind": "runner", "guards": 18, "health": 10, "x": 0, "width": 6.8 },
+    { "at": 292, "kind": "guest", "guards": 13, "health": 11, "x": 2.4, "width": 1.8 },
+    { "at": 295, "kind": "bouncer", "guards": 62, "health": 16, "x": -2, "width": 2.8 },
+    { "at": 351, "kind": "bouncer", "guards": 79, "health": 18, "x": 0, "width": 6.8 },
+    { "at": 354, "kind": "pinata", "guards": 5, "health": 29, "x": 0, "width": 6.8 },
+    { "at": 407, "kind": "bouncer", "guards": 78, "health": 21, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 108, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 396, "kind": "speaker", "x": 0, "reach": 3, "seconds": 3.8 }
+  ],
+  "trampolines": [
+    { "at": 55, "x": 0 },
+    { "at": 102, "x": 0 },
+    { "at": 114, "x": 0, "reach": 1.4, "seconds": 4.4 },
+    { "at": 149, "x": 0 },
+    { "at": 161, "x": -1.2 },
+    { "at": 173, "x": 1.2 },
+    { "at": 205, "x": 2.4 },
+    { "at": 261, "x": 0, "reach": 2, "seconds": 3.8 },
+    { "at": 317, "x": 0, "reach": 1.6, "seconds": 4 },
+    { "at": 328, "x": 0, "reach": 1.6, "seconds": 4 },
+    { "at": 340, "x": 0 },
+    { "at": 391, "x": 0, "reach": 2, "seconds": 3.8 }
+  ],
+  "boss": { "kind": "host", "at": 464, "health": 5000 }
+}

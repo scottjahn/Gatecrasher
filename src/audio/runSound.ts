@@ -75,6 +75,7 @@ export class RunSound {
       else if (type === 'offended') player.play('offend');
       else if (type === 'lit') player.play('light');
       else if (type === 'whistle') player.play('whistle');
+      else if (type === 'bounced') player.play('bounce');
       else if (type === 'blow') player.play('blow', after < before ? 1 : 0.6);
       else if (type === 'won') {
         player.play('won');

@@ -1,6 +1,6 @@
-/** Hazards, crates and what the crew throws. */
+/** Hazards, crates, trampolines and what the crew throws. */
 import { type BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute } from 'three';
-import { CRATE_RADIUS, LIGHT_HALF_WIDTH, SPEAKER_RADIUS, TOWER_RADIUS, type WeaponName } from '../sim/rules.ts';
+import { CRATE_RADIUS, LIGHT_HALF_WIDTH, SPEAKER_RADIUS, TOWER_RADIUS, TRAMPOLINE_RADIUS, type WeaponName } from '../sim/rules.ts';
 import type { ThingKind } from '../sim/state.ts';
 import { block, box, join, type Three } from './shapes.ts';
 import { COLORS } from './style.ts';
@@ -47,6 +47,18 @@ export const THING_SHAPES: Record<ThingKind, () => BufferGeometry> = {
     ),
   sprinkler: () =>
     join([block('can', 0x3f73a0, [0.5, 0.3, 0.5], [0, 0.15, 0], { top: 0.8 }), box(silver, [0.74, 0.12, 0.14], [0, 0.36, 0]), block('ball', gold, [0.2, 0.2, 0.2], [0, 0.46, 0])], 0.4),
+  /** Three arrows on a dark mat say which way it throws. */
+  trampoline: () => {
+    const width = TRAMPOLINE_RADIUS * 2;
+    const arrow = (z: number) => [-1, 1].map((side) => box(gold, [0.82, 0.05, 0.2], [side * 0.28, 0.47, z], { turn: [0, side * 0.62, 0] }));
+    return join([
+      ...[0, 1, 2, 3, 4, 5].map((i) => box(silver, [0.13, 0.4, 0.13], [width * 0.44, 0.2, 0]).rotateY((i * Math.PI) / 3)),
+      block('can', sky, [width, 0.2, width], [0, 0.34, 0]),
+      block('can', cream, [width * 0.84, 0.22, width * 0.84], [0, 0.34, 0]),
+      block('can', 0x2c2752, [width * 0.78, 0.24, width * 0.78], [0, 0.34, 0]),
+      ...[0.62, 0.14, -0.34].flatMap(arrow),
+    ], 0.3);
+  },
 };
 
 /** Jets of water from the middle outwards, one metre long and then stretched to the size of the wet patch. */

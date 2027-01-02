@@ -1,6 +1,6 @@
 /** The only way a run moves on. Nothing here may touch the screen, a clock or `Math.random`. */
 import { moveBoss } from './boss.ts';
-import { receive, steer } from './crew.ts';
+import { fly, receive, steer } from './crew.ts';
 import { moveGuards, wakeGuards } from './guards.ts';
 import { moveLights } from './lights.ts';
 import { BOSS_STOP, MARCH_SPEED, STEP } from './rules.ts';
@@ -34,6 +34,7 @@ export function step(world: World, steering: Steering): void {
   blow(world);
   throwShots(world);
   moveShots(world);
+  fly(world);
   setOff(world);
   moveGuards(world);
   moveThings(world);
@@ -64,6 +65,8 @@ function march(world: World): void {
   world.walked += MARCH_SPEED * STEP;
   for (; world.nextGate < gates.length && gates[world.nextGate].at <= world.walked; world.nextGate++) {
     const gate = gates[world.nextGate];
+    // Over the top of it.
+    if (crew.air > 0) continue;
     // The middle of the crew decides which gate everyone takes.
     if (crew.x < gate.x - gate.half || crew.x >= gate.x + gate.half) continue;
     if (gate.lock > 0) tell(world, 'gateShut', gate.x, gate.at, gate);

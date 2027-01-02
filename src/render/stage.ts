@@ -1,4 +1,4 @@
-/** The canvas, and which of the four places the run happens in. */
+/** The canvas, and which of the five places the run happens in. */
 import { Fog, type Object3D, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Costume } from '../art/figure.ts';
 import { PLACES } from '../art/places.ts';

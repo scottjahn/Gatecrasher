@@ -25,8 +25,8 @@ You steer a crew of uninvited misfits up the driveway of a party they weren't in
 | Hordes | Bouncer (basic), runner on roller skates (fast), doorman with a serving tray (shield), piñata (explodes), photographer (flash from range) |
 | Gates | Guest-list arches, with the number on the banner |
 | Hazards | Rolling speakers, champagne towers, sprinklers |
-| Worlds and bosses | Backyard barbecue (Angry Dad, then the Head of Security), nightclub (the DJ), yacht (the Captain), mansion gala (the Host) |
-| New in each world | Nightclub: spotlights in which the crew throws faster. Yacht: wind that carries the shots. Mansion: guests in masks, who join a crew that does not hit them |
+| Worlds and bosses | Backyard barbecue (Angry Dad, then the Head of Security), nightclub (the DJ), yacht (the Captain), mansion gala (the Host), the moon (the Astronaut) |
+| New in each world | Nightclub: spotlights in which the crew throws faster. Yacht: wind that carries the shots. Mansion: guests in masks, who join a crew that does not hit them. Moon: trampolines, which throw the crew over whatever comes next |
 
 ## Technical approach
 
@@ -37,7 +37,7 @@ You steer a crew of uninvited misfits up the driveway of a party they weren't in
 | Art | Built in code from simple shapes | No model files, no licences, tiny download |
 | Crowds | One instanced mesh per character type; the vertex shader swings the limbs | One draw call per type, and no animation files |
 | Sound | Synthesised in code | Same as your other games |
-| Simulation | Fixed 60 Hz step, seeded random, no three.js imports | Tests, bots and any future server can run it without a screen |
+| Simulation | Fixed 60 Hz step, seeded random, no three.js imports | Tests and bots can run it without a screen |
 | UI | HTML/CSS over the canvas | Sharp text, accessible, easy to lay out for phones |
 | Levels | JSON files checked against a schema | Levels can be changed without touching code |
 | Saves | Local, versioned, with migrations | No account or server needed |
@@ -212,16 +212,11 @@ ended the game during a run.
 - [x] A party for each week, with one of ten twists, such as nothing but cake, wind that never stops, or gates that do not say what they do.
   It is the same for everyone from Monday to Sunday, and a year goes by before one comes back. Bots picked the layouts, so that no week
   is hopeless or won by standing still
-- [ ] Next: new worlds, translations, or either of the two below
+- [x] A fifth world of ten levels: the moon, with trampolines and the Astronaut. Parties for a day or a week never take place there, so
+  that it stays a surprise
 
-**Multiplayer.** A small server you host, set up like Accord, Frontline 1944 and Warstory: a Docker image published by GitHub Actions, running behind Caddy, with its address kept out of the repo. Because the rules run without a screen, the server can use the same code. Good first steps are a shared daily leaderboard, then two crews racing the same seed.
-
-**Google Play.** Not part of 1.0. If you want it later:
-
-- New apps must [target Android 16 (API 36)](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en).
-- Personal developer accounts created after 13 November 2023 need [12 testers opted in for 14 days straight](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) before applying for production.
-- Google signs the store version with its own key, so [that fingerprint](https://developer.chrome.com/docs/android/trusted-web-activity/android-for-web-devs) goes into `assetlinks.json` too.
-- Check the name first: Gatecrasher is also a British club brand.
+Multiplayer, translations and Google Play are not needed, which was settled on 2027-01-01. With the fifth world the game is complete: this
+is 1.0.0. What is still open above is for people with phones.
 
 ## Decisions
 
@@ -231,8 +226,9 @@ ended the game during a run.
 | Theme | Party crashers | Slapstick weapons, no gore |
 | Art | Built in code | Style sheet and character kit come first in M4 |
 | Monetisation | None, ever | No ads, purchases or tracking |
-| Multiplayer | Not in 1.0; self-hosted server if added | Simulation stays free of browser code |
-| Google Play | **Assumed no**; the app is an APK you install directly | Decide by M8; adds store listing and tester work |
+| Multiplayer | Not needed | No server, and nothing ever leaves the device |
+| Translations | Not needed | The game is in English |
+| Google Play | Not needed | The app is an APK you install directly |
 
 ## Main risks
 
@@ -243,4 +239,4 @@ ended the game during a run.
 | Code-built art looks plain or samey | Style sheet and character kit in M4, judged on one world |
 | It feels like every other gate runner | Shoot-the-gate trade-off in M1, positioning weapons in M3, theme in M4 |
 | Levels are unfair or trivial | Bots from M3, people in M4 and M6 |
-| Scope grows | Four worlds is the 1.0 limit; everything else goes to M9 |
+| Scope grows | Five worlds, and nothing after them that is not fun to make |

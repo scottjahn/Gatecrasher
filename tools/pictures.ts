@@ -29,6 +29,7 @@ const PICTURES: Picture[] = [
   { file: 'club.jpg', ...PHONE, spot: 'level=20&from=9999&crew=150&weapon=laser', after: 4300 },
   { file: 'yacht.jpg', ...PHONE, spot: 'level=26&from=85&crew=60&weapon=popper', after: 700 },
   { file: 'mansion.jpg', ...PHONE, spot: 'level=36&from=50&crew=80&weapon=cake', after: 1500 },
+  { file: 'moon.jpg', ...PHONE, spot: 'level=41&from=50&crew=60&weapon=confetti', after: 1700 },
   { file: 'map.jpg', ...PHONE, spot: '', after: 600 },
   { file: 'wide.jpg', width: 1280, height: 720, sharp: 1.5, spot: 'level=29&from=150&crew=90&weapon=cake', after: 700 },
 ];

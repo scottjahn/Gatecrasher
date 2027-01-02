@@ -10,6 +10,7 @@ const DECLARE = /* glsl */ `
   attribute vec4 pose;  // place in its stride, how much it swings, how far into a throw from 1 to 0, and how brightly it flashes
   attribute vec3 cloth;
   attribute vec3 skin;
+  uniform float lift;
 
   vec3 turned(vec3 v, float angle) {
     float c = cos(angle);
@@ -39,7 +40,8 @@ const PLACE = /* glsl */ `
     transformed = middle + turned(transformed - middle, toss * -10.0) * (1.0 - toss * toss * toss);
     transformed.y += toss * (1.0 - toss) * 9.0;
   }
-  transformed = transformed * place.z + vec3(place.x, 0.0, place.y);
+  // Whoever has been thrown off the lane is not in the air with the others.
+  transformed = transformed * place.z + vec3(place.x, place.w < 0.0 ? 0.0 : lift, place.y);
 `;
 
 const COLOR = /* glsl */ `
@@ -48,7 +50,7 @@ const COLOR = /* glsl */ `
 `;
 
 const SHADOW = /* glsl */ `
-  vec3 transformed = position * place.z * (1.0 - abs(place.w)) + vec3(place.x, 0.03, place.y);
+  vec3 transformed = position * place.z * (1.0 - abs(place.w)) * (1.0 - min(0.6, lift * 0.14)) + vec3(place.x, 0.03, place.y);
 `;
 
 function inTurn(colors: number[], most: number): InstancedBufferAttribute {
@@ -75,6 +77,7 @@ export class Figures {
   private readonly place: InstancedBufferAttribute;
   private readonly pose: InstancedBufferAttribute;
   private readonly most: number;
+  private readonly uniforms = { lift: { value: 0 } };
   private filled = 0;
 
   /** The colours of cloth go round in turn, and so do those of skin. Both stay with the place in the list. */
@@ -91,14 +94,16 @@ export class Figures {
         place: PLACE,
         normal: 'vec3 objectNormal = turned(normal, limbAngle());',
         color: COLOR,
+        uniforms: this.uniforms,
       }),
     );
     // Shadows use the same list of places, which is sent only once.
     this.shade = new Mesh(
       copiesOf(softCircle(shadow), { place: this.place }),
       patch(new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }), {
-        declare: 'attribute vec4 place;',
+        declare: 'attribute vec4 place;\nuniform float lift;',
         place: SHADOW,
+        uniforms: this.uniforms,
       }),
     );
     this.people.frustumCulled = false;
@@ -121,6 +126,11 @@ export class Figures {
   /** Lights them all up: how white and how red, from 0 to 1. */
   glow(white: number, red: number): void {
     this.people.material.emissive.setRGB(white + red, white + red * 0.12, white);
+  }
+
+  /** How high all of them are in the air. Their shadows stay on the ground. */
+  set lift(metres: number) {
+    this.uniforms.lift.value = metres;
   }
 
   set shadows(on: boolean) {

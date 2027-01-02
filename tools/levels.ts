@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import type { Plugin } from 'vite';
 import { idOf, levelFrom, type Level, type LevelFile } from '../src/sim/level.ts';
-import { BOSS_STOP, GUARDS, LANE_WIDTH, MARCH_SPEED, SPRINKLER_RADIUS } from '../src/sim/rules.ts';
+import { BOSS_STOP, FLIGHT, GUARDS, LANE_WIDTH, MARCH_SPEED, SPRINKLER_RADIUS, TRAMPOLINE_RADIUS } from '../src/sim/rules.ts';
 
 const FOLDER = join(import.meta.dirname, '../content/levels');
 /** From the performance targets in `docs/MILESTONES.md`, and how far ahead guards are drawn. */
@@ -28,12 +28,12 @@ export function problemsIn(data: unknown): string[] {
       return `${instancePath || 'the level'} ${message}${what ? `: ${what}` : ''}${params.allowedValues ? `: ${params.allowedValues.join(', ')}` : ''}`;
     });
   }
-  const { rows, hordes, hazards = [], crates = [], lights = [], boss, stars } = data as LevelFile;
+  const { rows, hordes, hazards = [], crates = [], lights = [], trampolines = [], boss, stars } = data as LevelFile;
   const problems: string[] = [];
   if (stars && stars[0] >= stars[1]) problems.push('three stars have to take more members than two');
   const door = boss.at - BOSS_STOP;
   if (door > LONGEST * MARCH_SPEED) problems.push(`the way to the boss takes ${Math.round(door / MARCH_SPEED)} seconds, and ${LONGEST} is the most`);
-  for (const [name, list] of Object.entries({ rows, hordes, hazards, crates, lights })) {
+  for (const [name, list] of Object.entries({ rows, hordes, hazards, crates, lights, trampolines })) {
     list.forEach(({ at }, i) => {
       if (at >= door) problems.push(`${name}[${i}] at ${at} is past the place where the crew stops for the boss, ${door}`);
       if (i > 0 && list[i - 1].at > at) problems.push(`${name}[${i}] at ${at} comes before the one above it`);
@@ -52,6 +52,10 @@ export function problemsIn(data: unknown): string[] {
   });
   lights.forEach(({ x, reach }, i) => {
     if (Math.abs(x) + reach > LANE_WIDTH / 2) problems.push(`lights[${i}] wanders off the lane`);
+  });
+  trampolines.forEach(({ at, x, reach = 0 }, i) => {
+    if (Math.abs(x) + reach + TRAMPOLINE_RADIUS > LANE_WIDTH / 2) problems.push(`trampolines[${i}] sticks out of the lane`);
+    if (at < door && at + FLIGHT * MARCH_SPEED >= door) problems.push(`trampolines[${i}] throws the crew at the boss`);
   });
   for (const { at } of hordes) {
     const inSight = hordes.filter((horde) => horde.at >= at && horde.at < at + SIGHT).reduce((sum, { guards }) => sum + guards, 0);

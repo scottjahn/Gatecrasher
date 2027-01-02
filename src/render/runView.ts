@@ -21,6 +21,8 @@ export interface Moment {
   world: World;
   walked: number;
   crewX: number;
+  /** How high the crew is in the air. */
+  up: number;
   /** From 0, at the last step but one, to 1, at the last. */
   between: number;
 }
@@ -126,6 +128,10 @@ export class RunView {
       } else if (type === 'blow') {
         this.shake = 0.35;
         if (boss.kind === 'captain') this.confetti.burst(x, at, 26, 'splash');
+        else if (boss.kind === 'astronaut') this.confetti.burst(x, at, 20, 'dust');
+      } else if (type === 'landed') {
+        this.confetti.burst(x, at, 30, 'dust');
+        this.shake = Math.max(this.shake, 0.18);
       } else if (type === 'crate') {
         this.confetti.burst(x, at, 30, 'gold');
       } else if (type === 'topple') {

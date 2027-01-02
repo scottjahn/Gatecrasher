@@ -11,8 +11,8 @@ it('there are ten in each world, all with a name of their own', () => {
 
 it('end with the boss of their world, who is new there', () => {
   const last = levels.filter((_, i) => i % 10 === 9).map(({ boss }) => boss.kind);
-  expect(last).toEqual(['security', 'dj', 'captain', 'host']);
-  for (const [i, kind] of (['dj', 'captain', 'host'] as const).entries()) expect(levels.findIndex(({ boss }) => boss.kind === kind)).toBeGreaterThanOrEqual((i + 1) * 10);
+  expect(last).toEqual(['security', 'dj', 'captain', 'host', 'astronaut']);
+  for (const [i, kind] of (['dj', 'captain', 'host', 'astronaut'] as const).entries()) expect(levels.findIndex(({ boss }) => boss.kind === kind)).toBeGreaterThanOrEqual((i + 1) * 10);
 });
 
 it('bring one new thing in each world, right at its start', () => {
@@ -20,6 +20,7 @@ it('bring one new thing in each world, right at its start', () => {
   expect(first(({ lights }) => lights.length > 0)).toBe(11);
   expect(first(({ wind }) => !!wind)).toBe(21);
   expect(first(({ hordes }) => hordes.some(({ kind }) => kind === 'guest'))).toBe(31);
+  expect(first(({ trampolines = [] }) => trampolines.length > 0)).toBe(41);
 });
 
 it('use everything there is between them', () => {
@@ -30,7 +31,7 @@ it('use everything there is between them', () => {
       ...crates.map(() => 'crate'),
     ]),
   );
-  const all = 'add times rate weapon slides lock hidden popper cake laser bouncer runner doorman pinata photographer speaker tower sprinkler crate dad security dj captain host guest';
+  const all = 'add times rate weapon slides lock hidden popper cake laser bouncer runner doorman pinata photographer speaker tower sprinkler crate dad security dj captain host guest astronaut';
   expect(all.split(' ').filter((name) => !used.has(name))).toEqual([]);
 });
 
@@ -59,6 +60,8 @@ describe('the check', () => {
     ['things out of order', (level) => level.hordes.push({ ...level.hordes[0], at: 50 }), /hordes\[1\] at 50 comes before/],
     ['more guards than a phone can draw', (level) => level.hordes.push({ ...level.hordes[0], guards: 200 }, { ...level.hordes[0], guards: 200 }), /404 guards/],
     ['a light beside the lane', (level) => (level.lights = [{ at: 50, long: 20, x: 3, reach: 2, seconds: 8 }]), /lights\[0\] wanders off/],
+    ['a trampoline beside the lane', (level) => (level.trampolines = [{ at: 50, x: 2, reach: 1, seconds: 4 }]), /trampolines\[0\] sticks out/],
+    ['a trampoline right in front of the boss', (level) => (level.trampolines = [{ at: 90, x: 0 }]), /trampolines\[0\] throws the crew at the boss/],
     ['stars the wrong way round', (level) => (level.stars = [20, 10]), /three stars/],
     ['a way that is too long', (level) => (level.boss.at = 900), /146 seconds/],
   ])('finds %s', (_, spoil, says) => {

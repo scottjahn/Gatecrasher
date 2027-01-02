@@ -119,6 +119,8 @@ export class Hud {
         this.say(RUN.offended, false, 1700);
       } else if (type === 'whistle') {
         this.say(RUN.whistle, false);
+      } else if (type === 'bounced') {
+        this.say(RUN.bounced, true);
       } else if (type === 'flash') {
         this.flash.animate([{ opacity: 0.4 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' });
         if (after > 0) this.say(RUN.dazzled, false);

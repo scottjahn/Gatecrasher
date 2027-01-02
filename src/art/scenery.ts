@@ -1,4 +1,4 @@
-/** What the places of all four worlds are made of, and what each of them has to bring. */
+/** What the places of all five worlds are made of, and what each of them has to bring. */
 import { type BufferGeometry, Color, PlaneGeometry } from 'three';
 import { LANE_WIDTH } from '../sim/rules.ts';
 import { block, box, fill, type Three } from './shapes.ts';

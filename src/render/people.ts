@@ -43,6 +43,11 @@ const TOSS = 0.8;
 const FLASH = 0.12;
 const FLASH_GAP = 0.55;
 
+/** How hard a crew in the air is pulled down again, in metres for a second and a second. That is for show: the rules only count the time. */
+const PULL = 13.5;
+/** How high a crew is that lands in `air` seconds, out of `flight`. */
+export const heightOf = (air: number, flight: number): number => (PULL / 2) * Math.max(0, air) * Math.max(0, flight - air);
+
 /** Guards who take more along are drawn bigger. */
 const sizeOf = (strong: number): number => 1 + Math.min(0.5, Math.log2(strong) * 0.09);
 
@@ -133,7 +138,7 @@ export class People {
     this.drawBoss(moment.world, moment.walked, seconds);
   }
 
-  private drawCrew({ world, walked, crewX }: Moment, seconds: number): void {
+  private drawCrew({ world, walked, crewX, up }: Moment, seconds: number): void {
     const { count } = world.crew;
     const { crew, members, time, wears } = this;
     const many = shown(count);
@@ -143,7 +148,10 @@ export class People {
     if (many > 0) for (let turn = Math.max(this.threw, world.throwing.next - many); turn < world.throwing.next; turn++) members[(turn % many) * 4 + 3] = 1;
     this.threw = world.throwing.next;
 
-    for (const costume of WORN) crew[costume].begin();
+    for (const costume of WORN) {
+      crew[costume].lift = up;
+      crew[costume].begin();
+    }
     for (let i = many; i < this.membersShown; i++) this.toss(i, crewX + members[i * 4], walked - members[i * 4 + 1]);
     for (let i = 0; i < many; i++) {
       const m = i * 4;
@@ -162,6 +170,8 @@ export class People {
       const figures = crew[wears[i]];
       // A crew that is in jumps up and down with an arm in the air.
       if (cheering) figures.put(crewX + members[m], members[m + 1], members[m + 2], time * 9 + i * 1.7, 2.6, 0.85);
+      // In the air they wave and kick.
+      else if (up > 0) figures.put(crewX + members[m], members[m + 1], members[m + 2], time * 14 + i * 1.7, 1.5, 0.85);
       else figures.put(crewX + members[m], members[m + 1], members[m + 2], time * 10 + i * 1.7, 0.75, members[m + 3]);
     }
     this.membersShown = many;

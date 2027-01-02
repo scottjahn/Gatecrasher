@@ -1,0 +1,45 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Rocket fuel",
+  "world": "moon",
+  "tip": "What goes up comes down on somebody.",
+  "stars": [110, 175],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 6, "cost": 18 }, { "kind": "weapon", "weapon": "cake" }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 7, "cost": 18 }, { "kind": "add", "value": -13, "cost": 13 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 44, "lock": 504 }, { "kind": "add", "value": -22, "cost": 19 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": -48, "cost": 56 }, { "kind": "add", "value": -34, "cost": 56 }] },
+    { "at": 266, "gates": [{ "kind": "times", "value": 1, "cost": 588 }, { "kind": "add", "value": 26, "cost": 28, "rise": 2 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": 48, "cost": 28, "rise": 3 }, { "kind": "add", "value": -136, "cost": 19, "rise": 3 }] },
+    { "at": 378, "gates": [{ "kind": "times", "value": 0, "cost": 462 }, { "kind": "add", "value": -194, "cost": 15, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 27, "health": 8, "x": 0, "width": 3.4 },
+    { "at": 74, "kind": "pinata", "guards": 2, "health": 14, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 29, "health": 10, "x": 0, "width": 6.8 },
+    { "at": 130, "kind": "pinata", "guards": 2, "health": 15, "x": 0, "width": 6.8 },
+    { "at": 181, "kind": "doorman", "guards": 6, "health": 23, "x": -2, "width": 2.8 },
+    { "at": 183, "kind": "bouncer", "guards": 52, "health": 12, "x": -2, "width": 2.8 },
+    { "at": 239, "kind": "bouncer", "guards": 86, "health": 17, "x": -1.4, "width": 4.8 },
+    { "at": 295, "kind": "bouncer", "guards": 65, "health": 17, "x": 0, "width": 3.4 },
+    { "at": 298, "kind": "pinata", "guards": 7, "health": 28, "x": 0, "width": 6.8 },
+    { "at": 303, "kind": "runner", "guards": 41, "health": 16, "x": 0, "width": 6.8 },
+    { "at": 349, "kind": "doorman", "guards": 14, "health": 36, "x": 2, "width": 2.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 23, "x": 1.4, "width": 4.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 40, "x": 0, "width": 6.8 },
+    { "at": 410, "kind": "pinata", "guards": 8, "health": 86, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 232, "kind": "tower", "x": -1.8, "health": 384 }
+  ],
+  "trampolines": [
+    { "at": 112, "x": 0 },
+    { "at": 149, "x": 1, "reach": 1, "seconds": 4.6 },
+    { "at": 205, "x": 0, "reach": 2, "seconds": 4 },
+    { "at": 317, "x": -2.4 },
+    { "at": 336, "x": 1.2 },
+    { "at": 391, "x": 0, "reach": 2, "seconds": 4 }
+  ],
+  "boss": { "kind": "captain", "at": 464, "health": 16700, "calls": { "guards": 12, "health": 31 } }
+}

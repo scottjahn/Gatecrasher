@@ -8,7 +8,7 @@
   "properties": {
     "$schema": { "type": "string" },
     "name": { "type": "string", "minLength": 1, "maxLength": 24 },
-    "world": { "description": "Where the party is. Ten levels in a row have the same.", "enum": ["backyard", "club", "yacht", "mansion"] },
+    "world": { "description": "Where the party is. Ten levels in a row have the same.", "enum": ["backyard", "club", "yacht", "mansion", "moon"] },
     "tip": { "description": "Shown before the start, when there is something new to know.", "type": "string", "maxLength": 60 },
     "stars": {
       "description": "Members that have to get in for two stars, and for three. Getting in at all is worth one.",
@@ -24,6 +24,7 @@
     "hazards": { "type": "array", "items": { "$ref": "#/$defs/hazard" } },
     "crates": { "type": "array", "items": { "$ref": "#/$defs/crate" } },
     "lights": { "type": "array", "items": { "$ref": "#/$defs/light" } },
+    "trampolines": { "type": "array", "items": { "$ref": "#/$defs/trampoline" } },
     "wind": {
       "description": "Blows shots to the side, first one way and then the other.",
       "type": "object",
@@ -142,6 +143,19 @@
         "seconds": { "description": "There and back.", "type": "number", "minimum": 3 }
       }
     },
+    "trampoline": {
+      "description": "Throws a crew that steps on it over the next nine metres: guards, hazards and gates. It throws nothing on the way, and lands on whoever is there.",
+      "type": "object",
+      "required": ["at", "x"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/at" },
+        "x": { "$ref": "#/$defs/x" },
+        "reach": { "description": "How far it slides to either side of x.", "type": "number", "minimum": 0, "maximum": 4 },
+        "seconds": { "description": "There and back.", "type": "number", "minimum": 2 }
+      },
+      "dependentRequired": { "reach": ["seconds"], "seconds": ["reach"] }
+    },
     "crate": {
       "type": "object",
       "required": ["at", "x", "health", "gives"],
@@ -158,7 +172,7 @@
       "required": ["kind", "at", "health"],
       "additionalProperties": false,
       "properties": {
-        "kind": { "enum": ["dad", "security", "dj", "captain", "host"] },
+        "kind": { "enum": ["dad", "security", "dj", "captain", "host", "astronaut"] },
         "at": { "$ref": "#/$defs/at" },
         "health": { "type": "number", "exclusiveMinimum": 0 },
         "calls": {

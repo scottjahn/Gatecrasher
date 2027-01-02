@@ -1,0 +1,37 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Moon bounce",
+  "world": "moon",
+  "tip": "A good gate is no use from above. Go around!",
+  "stars": [55, 110],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 7, "cost": 22 }, { "kind": "add", "value": 4, "cost": 11 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": -26, "cost": 19 }, { "kind": "add", "value": 14, "cost": 27 }] },
+    { "at": 154, "gates": [{ "kind": "times", "value": 1, "cost": 530 }, { "kind": "add", "value": 23, "cost": 27 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": -33, "cost": 54 }, { "kind": "add", "value": -53, "cost": 54 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 37, "cost": 27, "rise": 2 }, { "kind": "weapon", "weapon": "cake", "lock": 326 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -113, "cost": 15, "rise": 2 }, { "kind": "times", "value": 0, "cost": 449 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 27, "health": 7, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 50, "health": 11, "x": -1.4, "width": 4.8 },
+    { "at": 183, "kind": "bouncer", "guards": 76, "health": 13, "x": 0, "width": 6.8 },
+    { "at": 239, "kind": "bouncer", "guards": 115, "health": 16, "x": 1.4, "width": 4.8 },
+    { "at": 295, "kind": "bouncer", "guards": 107, "health": 17, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 122, "health": 20, "x": -1.4, "width": 4.8 }
+  ],
+  "hazards": [
+    { "at": 226, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4.4 }
+  ],
+  "trampolines": [
+    { "at": 93, "x": 2.5 },
+    { "at": 149, "x": -2.4 },
+    { "at": 168, "x": 0 },
+    { "at": 205, "x": 0 },
+    { "at": 261, "x": -2 },
+    { "at": 317, "x": 2.4 },
+    { "at": 336, "x": -1.2 }
+  ],
+  "boss": { "kind": "astronaut", "at": 408, "health": 8500 }
+}

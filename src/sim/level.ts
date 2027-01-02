@@ -68,6 +68,14 @@ export interface LightSpec {
   seconds: number;
 }
 
+/** Throws a crew that steps on it over the next nine metres. It can slide from side to side like a speaker. */
+export interface TrampolineSpec {
+  at: number;
+  x: number;
+  reach?: number;
+  seconds?: number;
+}
+
 export interface CrateSpec {
   at: number;
   x: number;
@@ -85,7 +93,7 @@ export interface BossSpec {
 }
 
 /** Where the party is. It decides what everything around the lane looks like. */
-export const WORLDS = ['backyard', 'club', 'yacht', 'mansion'] as const;
+export const WORLDS = ['backyard', 'club', 'yacht', 'mansion', 'moon'] as const;
 export type WorldName = (typeof WORLDS)[number];
 
 export interface Level {
@@ -104,6 +112,7 @@ export interface Level {
   hazards: HazardSpec[];
   crates: CrateSpec[];
   lights: LightSpec[];
+  trampolines?: TrampolineSpec[];
   /** Blows shots to the side, first one way and then the other: metres a second at its strongest, and seconds for both. */
   wind?: { reach: number; seconds: number };
   boss: BossSpec;

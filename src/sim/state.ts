@@ -62,9 +62,9 @@ export interface Gate extends Prize, Turning {
   rise: number;
 }
 
-export type ThingKind = 'speaker' | 'tower' | 'sprinkler' | 'crate';
+export type ThingKind = 'speaker' | 'tower' | 'sprinkler' | 'crate' | 'trampoline';
 
-/** Hazards and crates. */
+/** Hazards, crates and trampolines. */
 export interface Thing extends Turning {
   kind: ThingKind;
   x: number;
@@ -109,6 +109,8 @@ export interface Boss {
   /** Whether the move has been shown, and will land. */
   warning: boolean;
   strips: [Strip, Strip];
+  /** The middle of the last gap he left. */
+  gap: number;
   /** Runners that come when he whistles. */
   calls: { guards: number; health: number };
 }
@@ -147,6 +149,8 @@ export interface RunEvent {
     | 'blast'
     | 'topple'
     | 'tripped'
+    | 'bounced'
+    | 'landed'
     | 'flash'
     | 'whistle'
     | 'blow'
@@ -170,8 +174,11 @@ export interface World {
   perks: Perks;
   /** Metres the crew has come up the lane. */
   walked: number;
-  /** `rate` is how fast it throws, with 1 as usual, and `dazzled` how many seconds it cannot. `lit` is whether it is in a spotlight. */
-  crew: { x: number; count: number; weapon: WeaponName; rate: number; dazzled: number; lit: boolean };
+  /**
+   * `rate` is how fast it throws, with 1 as usual, and `dazzled` how many seconds it cannot. `lit` is whether it is in a spotlight.
+   * `air` is how many seconds it still flies, out of `flight`.
+   */
+  crew: { x: number; count: number; weapon: WeaponName; rate: number; dazzled: number; lit: boolean; air: number; flight: number };
   /** Throws owed, as a fraction of one, whose turn it is, and how many throw one by one. */
   throwing: { due: number; next: number; most: number };
   /** Only the first `flying` are in the air. */

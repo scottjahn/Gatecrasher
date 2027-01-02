@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isIn, moveOf } from '../src/sim/boss.ts';
 import { steerLimit } from '../src/sim/formation.ts';
-import { BOSS_STOP, BOSSES, type BossKind, type BossMove, LANE_WIDTH, MOVES, OVER_THE_LINE, QUICK_HALF_WIDTH, STEER_SPEED, STEPS_PER_SECOND, STRIKE_HALF_WIDTH, WAVE_FARTHEST, WAVE_GAP } from '../src/sim/rules.ts';
+import { BOSS_STOP, BOSSES, type BossKind, type BossMove, HOP, LANE_WIDTH, MIDDLE_HALF_WIDTH, MOVES, OVER_THE_LINE, QUICK_HALF_WIDTH, SIDES_LEAVE, STEER_SPEED, STEPS_PER_SECOND, STRIKE_HALF_WIDTH, WAVE_FARTHEST, WAVE_GAP } from '../src/sim/rules.ts';
 import { isOver, newWorld, type World } from '../src/sim/world.ts';
 import { happened, lane, quiet, run } from './lane.ts';
 
@@ -52,6 +52,9 @@ const FARTHEST: Record<BossMove, number> = {
   offbeat: LANE_WIDTH / 8 + OVER_THE_LINE,
   wave: LANE_WIDTH / 2 + WAVE_FARTHEST - WAVE_GAP,
   quick: QUICK_HALF_WIDTH,
+  sides: LANE_WIDTH / 2 - SIDES_LEAVE,
+  middle: MIDDLE_HALF_WIDTH,
+  quake: LANE_WIDTH / 2 + WAVE_FARTHEST - WAVE_GAP,
 };
 
 describe.each(Object.keys(BOSSES) as BossKind[])('%s', (kind) => {
@@ -87,6 +90,18 @@ it('strikes, tongs and halves each catch the crew that does the wrong thing', ()
   expect(meet('dad', 'strike', () => 0.01)).toBe(20);
   expect(meet('dad', 'tongs', ({ boss }) => boss.strips[1].x)).toBeGreaterThan(0);
   expect(meet('security', 'half', ({ boss }) => boss.strips[0].x)).toBeGreaterThan(0);
+});
+
+it('the astronaut shakes the whole lane, and only the trampoline in the gap takes the crew over it', () => {
+  const world = quiet(newWorld(door('astronaut', 1e9), 1));
+  const quakes = (w: World) => w.boss.warning && moveOf(w.boss) === 'quake';
+  run(world, dodge, quakes);
+  const events = run(world, ({ boss }) => boss.gap, (w) => w.crew.air > 0);
+  expect(events.filter(({ type }) => type === 'bounced')).toHaveLength(1);
+  expect(world.crew.flight).toBe(HOP);
+  expect(world.crew.count).toBe(100);
+  expect(run(world, 0, (w) => w.crew.air <= 0).some(({ type }) => type === 'landed')).toBe(true);
+  expect(meet('astronaut', 'quake', ({ boss }) => -Math.sign(boss.gap) * 2)).toBeGreaterThan(20);
 });
 
 it('the head of security whistles for runners, who come after a moment', () => {

@@ -123,6 +123,18 @@ export const CRATE_RADIUS = 0.6;
 /** Members that trip over a crate nobody has opened. */
 export const CRATE_TRIPS = 3;
 
+/**
+ * A crew whose middle steps on a trampoline flies for so many seconds, over guards, hazards and gates alike. Nobody throws
+ * anything on the way, or has their picture taken.
+ */
+export const TRAMPOLINE_RADIUS = 1.3;
+export const FLIGHT = 1.5;
+/** A shorter one, over what a boss does to the ground. */
+export const HOP = 0.9;
+/** Where it comes down, everyone this near to its edge is hit this hard for each member. */
+export const LANDING_REACH = 0.8;
+export const LANDING_POWER = 0.6;
+
 /** Half the width of a gate that slides from side to side. Others fill half the lane. */
 export const SLIDING_HALF_WIDTH = 1.4;
 
@@ -146,8 +158,11 @@ export const BLOW_LEAST = 3;
  * - `beat` and `offbeat`: every other quarter of the lane, with the one the crew is in, so step to the next in time
  * - `wave`: the whole lane but for one gap, so get into it
  * - `quick`: a narrow strip where the crew is, with hardly a moment until the next
+ * - `sides`: everything but the middle of the lane, so get in
+ * - `middle`: the middle, so get out again
+ * - `quake`: the whole lane, and only a trampoline takes the crew over it
  */
-export type BossMove = 'strike' | 'tongs' | 'half' | 'other' | 'call' | 'beat' | 'offbeat' | 'wave' | 'quick';
+export type BossMove = 'strike' | 'tongs' | 'half' | 'other' | 'call' | 'beat' | 'offbeat' | 'wave' | 'quick' | 'sides' | 'middle' | 'quake';
 
 export interface MoveRules {
   /** Seconds before he starts, and from the first sign until it lands. */
@@ -167,6 +182,9 @@ export const MOVES: Record<BossMove, MoveRules> = {
   offbeat: { rest: 0.3, warning: 0.95, share: 0.2 },
   wave: { rest: 2, warning: 1.5, share: 0.3 },
   quick: { rest: 0.35, warning: 0.85, share: 0.13 },
+  sides: { rest: 1.8, warning: 1.2, share: 0.2 },
+  middle: { rest: 0.3, warning: 0.95, share: 0.2 },
+  quake: { rest: 2, warning: 1.5, share: 0.3 },
 };
 export const STRIKE_HALF_WIDTH = 1.3;
 /** Middle of each strip of the tongs, measured from the crew, and half its width. */
@@ -175,12 +193,16 @@ export const TONGS_HALF_WIDTH = 1.15;
 export const QUICK_HALF_WIDTH = 1.05;
 /** How far strips that split the lane reach over the line between them, so that nobody can hide on it. */
 export const OVER_THE_LINE = 0.12;
-/** Half the width of the gap in a wave, and how far from the middle it can be. */
+/** Half the width of what the sides leave free, and of the middle. Nobody can stand in both. */
+export const SIDES_LEAVE = 0.8;
+export const MIDDLE_HALF_WIDTH = 1;
+/** Half the width of the gap in a wave or a quake, and how far from the middle it can be. That of a quake is never in the middle. */
 export const WAVE_GAP = 0.95;
 export const WAVE_NEAREST = 0.4;
+export const QUAKE_NEAREST = 1.05;
 export const WAVE_FARTHEST = 1.4;
 
-export type BossKind = 'dad' | 'security' | 'dj' | 'captain' | 'host';
+export type BossKind = 'dad' | 'security' | 'dj' | 'captain' | 'host' | 'astronaut';
 
 export interface BossRules {
   /** How far he walks to either side, how fast he turns, and how fast he comes nearer. */
@@ -200,6 +222,7 @@ export const BOSSES: Record<BossKind, BossRules> = {
   dj: { sway: 2.3, turns: 0.7, speed: 0.55, grabs: 15, calm: ['beat', 'offbeat', 'strike'], angry: ['beat', 'offbeat', 'beat', 'offbeat', 'tongs'] },
   captain: { sway: 1.8, turns: 0.5, speed: 0.5, grabs: 16, calm: ['wave', 'strike', 'tongs'], angry: ['wave', 'strike', 'wave', 'call'] },
   host: { sway: 2, turns: 0.8, speed: 0.55, grabs: 18, calm: ['quick', 'quick', 'quick', 'tongs'], angry: ['quick', 'quick', 'quick', 'half', 'other', 'wave'] },
+  astronaut: { sway: 2.1, turns: 0.5, speed: 0.5, grabs: 18, calm: ['sides', 'middle', 'quake'], angry: ['sides', 'middle', 'sides', 'middle', 'quake', 'tongs'] },
 };
 /** Guards kept ready for a boss to call. */
 export const MOST_CALLED = 48;

@@ -20,6 +20,7 @@ import { costOf, perksOf } from './progress/upgrades.ts';
 import { starsIn } from './progress/save.ts';
 import { nextLevel, timeToOffer } from './progress/way.ts';
 import { HIGHEST, QUALITIES, QualityGovernor } from './quality.ts';
+import { heightOf } from './render/people.ts';
 import { RunView, type Moment } from './render/runView.ts';
 import { Stage } from './render/stage.ts';
 import { halfLength, steerLimit } from './sim/formation.ts';
@@ -99,7 +100,7 @@ export class Game {
   private graphicsLost = false;
   private last = performance.now();
   /** Filled in anew for every frame. */
-  private readonly moment: Moment = { world: this.world, walked: 0, crewX: 0, between: 1 };
+  private readonly moment: Moment = { world: this.world, walked: 0, crewX: 0, up: 0, between: 1 };
 
   /** Throws if the browser cannot draw in 3D. */
   constructor(root: HTMLElement, canvas: HTMLCanvasElement, install: Install) {
@@ -456,6 +457,9 @@ export class Game {
     moment.between = between;
     moment.walked = this.walkedBefore + (world.walked - this.walkedBefore) * between;
     moment.crewX = this.crewBefore + (world.crew.x - this.crewBefore) * between;
+    const { air, flight } = world.crew;
+    // Time stands still once a run is over, but nobody hangs in the air.
+    moment.up = air > 0 ? heightOf(air + (1 - between) / STEPS_PER_SECOND - this.sinceEnd, flight) : 0;
     this.runSound.draw(world, this.playing);
     // Nothing of the lane can be seen from there, so the device can rest.
     if (this.home.open) {
@@ -465,7 +469,7 @@ export class Game {
     view.draw(moment, seconds);
     if (world.phase === 'won') stage.door = Math.min(1, this.sinceEnd * 1.6);
     stage.draw(moment.walked, this.calm ? 0 : view.shake, seconds);
-    hud.draw(world, stage.onScreen(moment.crewX, 1.5, -halfLength(world.crew.count)));
+    hud.draw(world, stage.onScreen(moment.crewX, 1.5 + moment.up, -halfLength(world.crew.count)));
     if (stress) {
       const left = stress.minutes * 60 - stress.log.elapsed / 1000;
       if (left > 0) this.stressPanel.running(left);

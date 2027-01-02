@@ -28,6 +28,8 @@ export const BURSTS = {
   steam: burst([0xffffff, 0xf4dfe6], 0.5, 4.2, 0.5),
   /** What a wave leaves behind. */
   splash: burst([0xffffff, 0xbfe6ff, 0x7fc4f0], 1.9, 0.5, 1.5),
+  /** What comes up where the crew comes down, or an astronaut stamps his foot. */
+  dust: burst([0xd9dbee, 0xb4b6d2, 0xc9cbe2], 2, 0.3, 1.3),
   cannon: burst([gold, pink, mint, sky, orange, cream], 0.3, 1, 2.6),
 };
 export type BurstName = keyof typeof BURSTS;

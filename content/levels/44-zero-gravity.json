@@ -1,0 +1,39 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Zero gravity",
+  "world": "moon",
+  "tip": "Some of them will not stand still.",
+  "stars": [65, 120],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 6, "cost": 18 }, { "kind": "add", "value": -9, "cost": 13 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 17, "cost": 28 }, { "kind": "weapon", "weapon": "laser", "lock": 294 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": -32, "cost": 56 }, { "kind": "add", "value": -20, "cost": 56 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": 21, "cost": 28 }, { "kind": "add", "value": -50, "cost": 19 }], "slides": 7 },
+    { "at": 266, "gates": [{ "kind": "times", "value": 1, "cost": 588 }, { "kind": "add", "value": 31, "cost": 28, "rise": 2 }] },
+    { "at": 322, "gates": [{ "kind": "times", "value": 0, "cost": 462 }, { "kind": "add", "value": -141, "cost": 15, "rise": 3 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 27, "health": 6, "x": 0, "width": 6.8 },
+    { "at": 115, "kind": "guest", "guards": 11, "health": 9, "x": 0, "width": 3.4 },
+    { "at": 127, "kind": "bouncer", "guards": 30, "health": 8, "x": -2.4, "width": 1.8 },
+    { "at": 127, "kind": "bouncer", "guards": 30, "health": 8, "x": 2.4, "width": 1.8 },
+    { "at": 181, "kind": "doorman", "guards": 7, "health": 16, "x": 0, "width": 3.4 },
+    { "at": 183, "kind": "bouncer", "guards": 72, "health": 10, "x": 0, "width": 3.4 },
+    { "at": 239, "kind": "bouncer", "guards": 66, "health": 12, "x": 0, "width": 6.8 },
+    { "at": 295, "kind": "bouncer", "guards": 86, "health": 12, "x": 0, "width": 3.4 },
+    { "at": 303, "kind": "runner", "guards": 42, "health": 12, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 19, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 228, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 }
+  ],
+  "trampolines": [
+    { "at": 56, "x": 0, "reach": 1.6, "seconds": 4.6 },
+    { "at": 149, "x": 0, "reach": 1.6, "seconds": 4.4 },
+    { "at": 223, "x": 0, "reach": 2, "seconds": 4 },
+    { "at": 261, "x": 0, "reach": 2, "seconds": 4.2 },
+    { "at": 336, "x": 0, "reach": 2, "seconds": 3.8 }
+  ],
+  "boss": { "kind": "dj", "at": 408, "health": 8500 }
+}

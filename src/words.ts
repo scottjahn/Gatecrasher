@@ -17,9 +17,9 @@ export const WEAPON_NAMES: Record<WeaponName, string> = {
 /** Short enough for a gate, and for the line over the run. */
 export const WEAPON_WORDS: Record<WeaponName, string> = { confetti: 'Confetti', popper: 'Popper', cake: 'Cake', laser: 'Laser' };
 
-export const BOSS_NAMES: Record<BossKind, string> = { dad: 'Angry Dad', security: 'Head of Security', dj: 'The DJ', captain: 'The Captain', host: 'The Host' };
+export const BOSS_NAMES: Record<BossKind, string> = { dad: 'Angry Dad', security: 'Head of Security', dj: 'The DJ', captain: 'The Captain', host: 'The Host', astronaut: 'The Astronaut' };
 
-export const WORLD_NAMES: Record<WorldName, string> = { backyard: 'The backyard', club: 'The nightclub', yacht: 'The yacht', mansion: 'The mansion' };
+export const WORLD_NAMES: Record<WorldName, string> = { backyard: 'The backyard', club: 'The nightclub', yacht: 'The yacht', mansion: 'The mansion', moon: 'The moon' };
 
 export const LEADER_WORDS: Record<LeaderName, string> = { hat: 'Party hat', banana: 'Banana', cone: 'Traffic cone', duck: 'Rubber duck', shark: 'Shark', robot: 'Robot' };
 
@@ -97,6 +97,7 @@ export const RUN = {
   lit: 'Faster throws!',
   offended: 'Don’t hit the guests!',
   whistle: 'Tweeeet!',
+  bounced: 'Boing!',
   dazzled: 'Dazzled!',
   slower: 'slower',
   faster: 'faster',
@@ -172,7 +173,7 @@ export const RESULT = {
   coins: 'Coins',
   joined: (leader: string) => `${leader} wants to lead your crew!`,
   firstTip: 'Shoot a gate to make it better.',
-  lastLevel: 'That was the last party for now. Try the endless one!',
+  lastLevel: 'That was the last party. Try the endless one!',
   forStars: (crew: number, stars: number) => `Get ${crew} in for ${stars} stars.`,
   next: 'Next party',
   again: 'Go again',

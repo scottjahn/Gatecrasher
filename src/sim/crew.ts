@@ -1,14 +1,31 @@
 /** What happens to the crew itself. */
 import { halfLength, halfWidth, steerLimit } from './formation.ts';
 import { through, type Prize } from './gates.ts';
-import { FASTEST_RATE, SLOWEST_RATE, STEER_SPEED, STEP } from './rules.ts';
-import { tell, type RunEvent, type World } from './state.ts';
+import { FASTEST_RATE, LANDING_POWER, LANDING_REACH, SLOWEST_RATE, STEER_SPEED, STEP } from './rules.ts';
+import { light, tell, type RunEvent, type World } from './state.ts';
 
 export function steer({ crew }: World, wanted: number): void {
   const limit = steerLimit(crew.count);
   const goal = Math.min(limit, Math.max(-limit, wanted));
   const most = STEER_SPEED * STEP;
   crew.x += Math.min(most, Math.max(-most, goal - crew.x));
+}
+
+/** A trampoline throws the crew into the air for so many seconds. */
+export function bounce(world: World, seconds: number): void {
+  world.crew.air = world.crew.flight = seconds;
+  tell(world, 'bounced', world.crew.x, world.walked);
+}
+
+/** Brings a crew that is in the air down again, on top of whoever stands there. */
+export function fly(world: World): void {
+  const { crew, walked, perks } = world;
+  if (crew.air <= 0) return;
+  crew.air = Math.max(0, crew.air - STEP);
+  if (crew.air > 0) return;
+  const power = crew.count * LANDING_POWER * perks.power;
+  light(world, crew.x, walked, halfLength(crew.count) + LANDING_REACH, power, power, 0);
+  tell(world, 'landed', crew.x, walked);
 }
 
 /** Gives the crew what is on a gate or in a crate. */

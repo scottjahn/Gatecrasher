@@ -1,0 +1,54 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "The after-party",
+  "world": "moon",
+  "tip": "The last party there is. Bring everybody.",
+  "stars": [105, 190],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "weapon", "weapon": "popper" }, { "kind": "weapon", "weapon": "cake" }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 7, "cost": 18 }, { "kind": "add", "value": -13, "cost": 13 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 16, "cost": 28 }, { "kind": "times", "value": 2, "lock": 588 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": -46, "cost": 56 }, { "kind": "add", "value": -32, "cost": 56 }] },
+    { "at": 266, "gates": [{ "kind": "weapon", "weapon": "laser" }, { "kind": "weapon", "weapon": "popper" }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": -78, "cost": 19, "rise": 2 }, { "kind": "add", "value": 29, "cost": 28, "rise": 2 }], "slides": 6.6 },
+    { "at": 378, "gates": [{ "kind": "add", "value": 135, "lock": 588 }, { "kind": "add", "value": -85, "cost": 19, "rise": 3 }] },
+    { "at": 434, "gates": [{ "kind": "add", "value": -156, "cost": 56 }, { "kind": "add", "value": -78, "cost": 56 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 27, "health": 8, "x": 0, "width": 6.8 },
+    { "at": 125, "kind": "doorman", "guards": 4, "health": 11, "x": -2, "width": 2.8 },
+    { "at": 127, "kind": "bouncer", "guards": 29, "health": 9, "x": -1.4, "width": 4.8 },
+    { "at": 183, "kind": "bouncer", "guards": 45, "health": 12, "x": 0, "width": 3.4 },
+    { "at": 191, "kind": "runner", "guards": 27, "health": 11, "x": 0, "width": 6.8 },
+    { "at": 236, "kind": "guest", "guards": 11, "health": 15, "x": 2, "width": 2.8, "strong": 2 },
+    { "at": 239, "kind": "bouncer", "guards": 83, "health": 16, "x": -2, "width": 2.8 },
+    { "at": 295, "kind": "bouncer", "guards": 89, "health": 18, "x": 0, "width": 3.4 },
+    { "at": 298, "kind": "pinata", "guards": 5, "health": 25, "x": 0, "width": 3.4 },
+    { "at": 351, "kind": "bouncer", "guards": 87, "health": 19, "x": 0, "width": 6.8 },
+    { "at": 358, "kind": "photographer", "guards": 2, "health": 42, "x": 0, "width": 6 },
+    { "at": 404, "kind": "guest", "guards": 11, "health": 26, "x": 2.4, "width": 1.8, "strong": 3 },
+    { "at": 405, "kind": "doorman", "guards": 16, "health": 36, "x": 0, "width": 6.8 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 23, "x": -2, "width": 2.8 },
+    { "at": 463, "kind": "bouncer", "guards": 130, "health": 41, "x": 0, "width": 6.8 },
+    { "at": 471, "kind": "runner", "guards": 65, "health": 20, "x": 0, "width": 6.8 }
+  ],
+  "hazards": [
+    { "at": 168, "kind": "speaker", "x": 0, "reach": 3, "seconds": 4 },
+    { "at": 288, "kind": "tower", "x": -1.8, "health": 400 }
+  ],
+  "lights": [
+    { "at": 48, "long": 46, "x": 0, "reach": 2.4, "seconds": 8 },
+    { "at": 440, "long": 46, "x": 0, "reach": 2.6, "seconds": 6.4 }
+  ],
+  "trampolines": [
+    { "at": 112, "x": 0 },
+    { "at": 149, "x": 2.5 },
+    { "at": 205, "x": 0, "reach": 1.8, "seconds": 4 },
+    { "at": 280, "x": 1.2 },
+    { "at": 337, "x": 0, "reach": 1.6, "seconds": 4 },
+    { "at": 429, "x": 0, "reach": 2, "seconds": 3.8 },
+    { "at": 448, "x": 0, "reach": 2, "seconds": 3.8 }
+  ],
+  "boss": { "kind": "astronaut", "at": 520, "health": 16200 }
+}

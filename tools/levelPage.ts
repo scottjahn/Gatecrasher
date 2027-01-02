@@ -3,7 +3,7 @@ import { BOSS_NAMES, WEAPON_WORDS, WORLD_NAMES } from '../src/words.ts';
 import { FILES, LEVELS, onLevelChange } from '../src/levels.ts';
 import { gateLabel, gateMood } from '../src/sim/gates.ts';
 import type { Level } from '../src/sim/level.ts';
-import { BOSS_STOP, type GuardKind, GUARDS, LANE_WIDTH, LIGHT_HALF_WIDTH, STEPS_PER_SECOND, TOWER_FALLS, TOWER_HALF_WIDTH, type WeaponName } from '../src/sim/rules.ts';
+import { BOSS_STOP, FLIGHT, type GuardKind, GUARDS, LANE_WIDTH, LIGHT_HALF_WIDTH, MARCH_SPEED, STEPS_PER_SECOND, TOWER_FALLS, TOWER_HALF_WIDTH, type WeaponName } from '../src/sim/rules.ts';
 import { isOver, newWorld, step, type ThingKind, type World } from '../src/sim/world.ts';
 import { casual, greedy, play } from './bots.ts';
 import { usualPerks } from './usual.ts';
@@ -18,7 +18,7 @@ const SEED = 1;
 const CASUAL_RUNS = 40;
 
 const GUARD_COLORS: Record<GuardKind, string> = { bouncer: '#a99fc4', runner: '#ff4d6a', doorman: '#b06bff', pinata: '#ff9d2e', photographer: '#ffe9a8', guest: '#7dffde' };
-const THING_COLORS: Record<ThingKind, string> = { speaker: '#ff5d8f', tower: '#ffe08a', sprinkler: '#5fb8ff', crate: '#c98a4b' };
+const THING_COLORS: Record<ThingKind, string> = { speaker: '#ff5d8f', tower: '#ffe08a', sprinkler: '#5fb8ff', crate: '#c98a4b', trampoline: '#6f9dff' };
 const MOODS = { good: '#12a594', bad: '#d6336c', nothing: '#6b6880', weapon: '#e08a00' };
 
 interface Stop {
@@ -84,6 +84,11 @@ function draw(canvas: HTMLCanvasElement, level: Level, world: World, stops: Stop
     if (kind === 'tower') {
       pen.fillStyle = 'rgb(255 224 138 / 0.18)';
       pen.fillRect(at * ALONG, across(x - TOWER_HALF_WIDTH), TOWER_FALLS * ALONG, TOWER_HALF_WIDTH * 2 * ACROSS);
+    }
+    if (kind === 'trampoline') {
+      // As far as it throws the crew.
+      pen.fillStyle = 'rgb(111 157 255 / 0.25)';
+      pen.fillRect(at * ALONG, across(middle - reach - radius), FLIGHT * MARCH_SPEED * ALONG, (reach + radius) * 2 * ACROSS);
     }
     spot(at, x, radius, THING_COLORS[kind]);
   }

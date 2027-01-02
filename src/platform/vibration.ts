@@ -25,6 +25,8 @@ export class Vibration {
       else if (type === 'crate' || type === 'topple' || type === 'gateOpened') this.shake(20);
       else if (type === 'bump' || type === 'tripped' || type === 'offended') this.shake(14);
       else if (type === 'blast' && after > 0) this.shake(50);
+      else if (type === 'bounced') this.shake(30, true);
+      else if (type === 'landed') this.shake(60, true);
     }
   }
 

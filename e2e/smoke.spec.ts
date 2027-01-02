@@ -125,7 +125,7 @@ test('every world has its own boss at the door', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(String(error)));
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
-  for (const [level, boss] of [[10, 'Head of Security'], [20, 'The DJ'], [30, 'The Captain'], [40, 'The Host']] as const) {
+  for (const [level, boss] of [[10, 'Head of Security'], [20, 'The DJ'], [30, 'The Captain'], [40, 'The Host'], [50, 'The Astronaut']] as const) {
     // Further than there is, so the crew starts right in front of him.
     await page.goto(`./#level=${level}&from=9999&crew=90&weapon=cake`);
     await expect(page.getByRole('heading', { name: `${level}. ` })).toBeVisible();
@@ -180,7 +180,7 @@ test('a win brings stars and coins, opens the next level for good, and is the mo
   await expect(page.getByRole('button', { name: `3. Pop!, ${label}` })).toBeEnabled();
   await expect(page.getByRole('heading', { name: '4. Members only' })).toBeVisible();
   await expect(page.getByRole('button', { name: '5. Lawn care, locked' })).toBeDisabled();
-  await expect(page.getByLabel(`${4 + stars} of 120 stars`, { exact: true })).toBeVisible();
+  await expect(page.getByLabel(`${4 + stars} of 150 stars`, { exact: true })).toBeVisible();
   expect(Number((await page.getByLabel(/^\d+ coins$/).textContent())!)).toBeGreaterThan(40);
 });
 

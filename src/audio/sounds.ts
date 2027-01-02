@@ -139,6 +139,13 @@ export const SOUNDS = {
         hiss(out, at, { seconds, volume: 0.1, above: 3000 });
       }
     }),
+  /** A trampoline, and everybody on it. */
+  bounce: () =>
+    made(0.75, 0.6, (out) => {
+      tone(out, 0, { wave: 'triangle', pitch: [hertz(45), hertz(69)], seconds: 0.5, volume: 1, fall: 0.2, wobble: [17, 0.09] });
+      tone(out, 0, { wave: 'sine', pitch: [hertz(57), hertz(81)], seconds: 0.5, volume: 0.4, fall: 0.14, wobble: [17, 0.09] });
+      tone(out, 0.12, { wave: 'triangle', pitch: [520, 1150], seconds: 0.6, volume: 0.22, rise: 0.16, fall: 0.3, wobble: [7, 0.03] });
+    }),
   /** The ground is marked: get out of there. */
   warning: () =>
     made(0.9, 0.4, (out) => {

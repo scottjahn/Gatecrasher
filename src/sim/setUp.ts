@@ -15,6 +15,7 @@ import {
   SPEAKER_RADIUS,
   SPRINKLER_RADIUS,
   TOWER_RADIUS,
+  TRAMPOLINE_RADIUS,
   type WeaponName,
 } from './rules.ts';
 import { inLane, type Blast, type Gate, type Guard, type Light, type RunEvent, type Shot, type Thing, type World } from './state.ts';
@@ -84,6 +85,10 @@ export function newWorld(level: Level, seed: number, perks: Readonly<Perks> = NO
       const middle = x * sideAt(at);
       return { kind: 'crate', x: middle, at, radius: CRATE_RADIUS, health, full: health, turn: 0, gone: false, prize: prizeOf(gives), middle, reach: 0, seconds: 0, phase: 0 };
     }),
+    ...(level.trampolines ?? []).map(({ at, x, reach = 0, seconds = 0 }): Thing => {
+      const middle = x * sideAt(at);
+      return { kind: 'trampoline', x: middle, at, radius: TRAMPOLINE_RADIUS, health: 0, full: 0, turn: 0, gone: false, prize: null, middle, reach, seconds, phase: next(rng) };
+    }),
   ].sort((a, b) => a.at - b.at);
 
   const lights = level.lights
@@ -100,7 +105,7 @@ export function newWorld(level: Level, seed: number, perks: Readonly<Perks> = NO
     rng,
     perks: { ...perks },
     walked: 0,
-    crew: { x: 0, count: level.crew + perks.crew, weapon: level.weapon ?? 'confetti', rate: 1, dazzled: 0, lit: false },
+    crew: { x: 0, count: level.crew + perks.crew, weapon: level.weapon ?? 'confetti', rate: 1, dazzled: 0, lit: false, air: 0, flight: 0 },
     throwing: { due: 0, next: 0, most: level.throwers ?? MOST_THROWERS },
     shots: Array.from({ length: MOST_SHOTS }, (): Shot => ({ weapon: 'confetti', x: 0, at: 0, until: 0, strength: 0, aside: 0 })),
     flying: 0,
@@ -126,6 +131,7 @@ export function newWorld(level: Level, seed: number, perks: Readonly<Perks> = NO
       angry: false,
       warning: false,
       strips: [{ x: 0, half: 0 }, { x: 0, half: 0 }],
+      gap: 0,
       calls: { ...(boss.calls ?? { guards: 0, health: 1 }) },
     },
     blasts: Array.from({ length: MOST_BLASTS }, (): Blast => ({ x: 0, at: 0, radius: 0, power: 0, heavy: 0, takes: 0 })),

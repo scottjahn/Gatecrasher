@@ -1,0 +1,48 @@
+{
+  "$schema": "../level.schema.json",
+  "name": "Dark side disco",
+  "world": "moon",
+  "tip": "Whoever is in the air is not in the picture.",
+  "stars": [95, 165],
+  "crew": 12,
+  "rows": [
+    { "at": 42, "gates": [{ "kind": "add", "value": 7, "cost": 22 }, { "kind": "add", "value": 4, "cost": 11 }] },
+    { "at": 98, "gates": [{ "kind": "add", "value": 15, "cost": 28 }, { "kind": "weapon", "weapon": "laser", "lock": 336 }] },
+    { "at": 154, "gates": [{ "kind": "add", "value": 15, "cost": 28 }, { "kind": "add", "value": -27, "cost": 19 }] },
+    { "at": 210, "gates": [{ "kind": "add", "value": -25, "cost": 56 }, { "kind": "add", "value": -42, "cost": 56 }] },
+    { "at": 266, "gates": [{ "kind": "add", "value": 23, "cost": 28 }, { "kind": "times", "value": 2, "lock": 588 }] },
+    { "at": 322, "gates": [{ "kind": "add", "value": 46, "cost": 28, "rise": 3 }, { "kind": "add", "value": -132, "cost": 19, "rise": 3 }], "slides": 6.8 },
+    { "at": 378, "gates": [{ "kind": "times", "value": 0, "cost": 462 }, { "kind": "add", "value": -216, "cost": 15, "rise": 4 }] }
+  ],
+  "hordes": [
+    { "at": 71, "kind": "bouncer", "guards": 27, "health": 7, "x": 0, "width": 6.8 },
+    { "at": 78, "kind": "photographer", "guards": 1, "health": 10, "x": 0, "width": 6 },
+    { "at": 127, "kind": "bouncer", "guards": 50, "health": 10, "x": 0, "width": 3.4 },
+    { "at": 134, "kind": "photographer", "guards": 2, "health": 13, "x": 0, "width": 6 },
+    { "at": 183, "kind": "bouncer", "guards": 52, "health": 12, "x": 1.4, "width": 4.8 },
+    { "at": 185, "kind": "photographer", "guards": 2, "health": 16, "x": -2, "width": 2.8 },
+    { "at": 239, "kind": "bouncer", "guards": 66, "health": 12, "x": 0, "width": 3.4 },
+    { "at": 247, "kind": "runner", "guards": 32, "health": 12, "x": 0, "width": 6.8 },
+    { "at": 292, "kind": "guest", "guards": 10, "health": 14, "x": -2, "width": 2.8, "strong": 2 },
+    { "at": 295, "kind": "bouncer", "guards": 77, "health": 15, "x": 2, "width": 2.8 },
+    { "at": 349, "kind": "doorman", "guards": 12, "health": 30, "x": 0, "width": 6.8 },
+    { "at": 351, "kind": "bouncer", "guards": 130, "health": 18, "x": 0, "width": 6.8 },
+    { "at": 358, "kind": "photographer", "guards": 3, "health": 43, "x": 0, "width": 6 },
+    { "at": 407, "kind": "bouncer", "guards": 130, "health": 37, "x": 0, "width": 6.8 },
+    { "at": 414, "kind": "photographer", "guards": 2, "health": 108, "x": 0, "width": 6 }
+  ],
+  "lights": [
+    { "at": 48, "long": 46, "x": 0, "reach": 2.4, "seconds": 8 },
+    { "at": 160, "long": 46, "x": 1.6, "reach": 0.8, "seconds": 7 },
+    { "at": 272, "long": 46, "x": 1.8, "reach": 0.6, "seconds": 7 },
+    { "at": 384, "long": 46, "x": 0, "reach": 2.6, "seconds": 6.4 }
+  ],
+  "trampolines": [
+    { "at": 114, "x": 0 },
+    { "at": 149, "x": -2.4 },
+    { "at": 205, "x": 0, "reach": 1.8, "seconds": 4 },
+    { "at": 338, "x": 0, "reach": 1.6, "seconds": 4.2 },
+    { "at": 392, "x": -1 }
+  ],
+  "boss": { "kind": "astronaut", "at": 464, "health": 14800 }
+}

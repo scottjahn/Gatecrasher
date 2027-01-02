@@ -12,6 +12,7 @@ It runs in the browser on phones and computers, and it is free, without ads or a
 | | | |
 |---|---|---|
 | ![Two gates on the way to the yacht](public/pictures/yacht.jpg) | ![The DJ guards the door of the nightclub](public/pictures/club.jpg) | ![Guests and guards in a spotlight at the mansion](public/pictures/mansion.jpg) |
+| ![A trampoline throws the crew over trouble on the moon](public/pictures/moon.jpg) | ![A crew of misfits on the way to a barbecue](public/pictures/backyard.jpg) | ![The map of all parties](public/pictures/map.jpg) |
 
 ## How to play
 
@@ -21,7 +22,7 @@ It runs in the browser on phones and computers, and it is free, without ads or a
 - **The boss** at the door has to go down before anyone gets in.
 - The more of you get in, the more stars. Stars bring new leaders for the crew, and coins buy upgrades.
 
-There are forty parties in four places, a new one every day, one with a twist every week, and one that never ends. Those of the day
+There are fifty parties in five places, a new one every day, one with a twist every week, and one that never ends. Those of the day
 and the week are the same for everyone.
 
 On a computer, Escape or P pauses. On Android the back button does.

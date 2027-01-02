@@ -1,5 +1,5 @@
 /** The fight at the end. Every move is shown first, so that it can always be dodged. */
-import { lose, wearDown } from './crew.ts';
+import { bounce, lose, wearDown } from './crew.ts';
 import { halfLength } from './formation.ts';
 import { next } from './rng.ts';
 import {
@@ -9,11 +9,15 @@ import {
   BOSS_RADIUS,
   BOSSES,
   type BossMove,
+  HOP,
   LANE_WIDTH,
+  MIDDLE_HALF_WIDTH,
   MOST_AWAKE,
   MOVES,
   OVER_THE_LINE,
+  QUAKE_NEAREST,
   QUICK_HALF_WIDTH,
+  SIDES_LEAVE,
   STEP,
   STRIKE_HALF_WIDTH,
   TONGS_HALF_WIDTH,
@@ -63,6 +67,15 @@ function mark(strip: Strip, x: number, half: number): void {
   strip.half = half;
 }
 
+/** Marks everything on either side of a gap. */
+function markAround(boss: Boss, gap: number, half: number): void {
+  const left = gap - half + LANE_WIDTH / 2;
+  const right = LANE_WIDTH / 2 - gap - half;
+  mark(boss.strips[0], -LANE_WIDTH / 2 + left / 2, left / 2);
+  mark(boss.strips[1], LANE_WIDTH / 2 - right / 2, right / 2);
+  boss.gap = gap;
+}
+
 /** Marks the ground he is about to hit. */
 function show(world: World): void {
   const { boss, crew } = world;
@@ -85,13 +98,14 @@ function show(world: World): void {
     const left = Math.min(3, Math.floor((crew.x + LANE_WIDTH / 2) / quarter)) % 2;
     mark(first, (left - 1.5) * quarter, quarter / 2 + OVER_THE_LINE);
     mark(second, (left + 0.5) * quarter, quarter / 2 + OVER_THE_LINE);
-  } else if (move === 'wave') {
+  } else if (move === 'wave' || move === 'quake') {
     // The gap is always on the other side, so that nobody can just stay where they are.
-    const gap = (crew.x < 0 ? 1 : -1) * (WAVE_NEAREST + next(world.rng) * (WAVE_FARTHEST - WAVE_NEAREST));
-    const left = gap - WAVE_GAP + LANE_WIDTH / 2;
-    const right = LANE_WIDTH / 2 - gap - WAVE_GAP;
-    mark(first, -LANE_WIDTH / 2 + left / 2, left / 2);
-    mark(second, LANE_WIDTH / 2 - right / 2, right / 2);
+    const nearest = move === 'quake' ? QUAKE_NEAREST : WAVE_NEAREST;
+    markAround(boss, (crew.x < 0 ? 1 : -1) * (nearest + next(world.rng) * (WAVE_FARTHEST - nearest)), WAVE_GAP);
+  } else if (move === 'sides') {
+    markAround(boss, 0, SIDES_LEAVE);
+  } else if (move === 'middle') {
+    mark(first, 0, MIDDLE_HALF_WIDTH);
   } else {
     tell(world, 'whistle', boss.x, boss.at);
   }
@@ -110,6 +124,8 @@ function land(world: World): void {
   const before = crew.count;
   const [first, second] = boss.strips;
   if (isIn(first, crew.x) || isIn(second, crew.x)) lose(world, Math.max(BLOW_LEAST, Math.round(before * MOVES[move].share * world.perks.blows)));
+  // In the gap of a quake stands a trampoline.
+  else if (move === 'quake') bounce(world, HOP);
   for (const strip of boss.strips) {
     if (strip.half > 0) tell(world, 'blow', strip.x, world.walked, null, before, crew.count);
     strip.half = 0;

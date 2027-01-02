@@ -67,7 +67,8 @@ function photograph(world: World, guard: Guard): void {
   if (!aimed && isAiming(guard)) guard.aim = crew.x;
   if (guard.clock < PHOTO_EVERY) return;
   guard.clock = 0;
-  const caught = Math.abs(crew.x - guard.aim) < PHOTO_HALF_WIDTH;
+  // A crew in the air is not in the picture.
+  const caught = crew.air <= 0 && Math.abs(crew.x - guard.aim) < PHOTO_HALF_WIDTH;
   if (caught) crew.dazzled = DAZZLED;
   tell(world, 'flash', guard.aim, guard.at, null, 0, caught ? 1 : 0);
 }
@@ -95,7 +96,7 @@ export function moveGuards(world: World): void {
     guard.x = inLane(x, radius);
     const across = (guard.x - crew.x) / (wide + radius);
     const along = (guard.at - walked) / (long + radius);
-    if (crew.count > 0 && across * across + along * along < 1) {
+    if (crew.count > 0 && crew.air <= 0 && across * across + along * along < 1) {
       // The guard drags someone off the premises, and goes along. A piñata just bursts.
       if (kind === 'pinata') {
         hurt(world, guard, guard.health);

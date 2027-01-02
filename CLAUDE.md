@@ -30,7 +30,7 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   upgrades. From level 11 on the bots have what people have bought by then (`tools/usual.ts`): each world starts at about 90% and
   ends at about 60%. Real people are worse than `casual`. No place in front of a boss may be safe to stand still in.
 - **A change to coins, prices or leaders needs `npm run economy`.** A `beginner` has to get through the first world without playing a level
-  again for coins, in about 14 runs, and through all four in about 80. No timers, no energy, nothing to buy with money.
+  again for coins, in about 14 runs, and through all five in about 105. No timers, no energy, nothing to buy with money.
 - **Everything that hurts is shown before it lands,** and nothing large flashes more than twice a second, because that can cause seizures.
 - **The browser allows sound and vibration only after the first touch.** Nothing may ask for them earlier.
 - **Every word the player sees is in `src/words.ts`,** except names and tips of levels. Words over a run have about 20 letters at most.
@@ -48,12 +48,12 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
 - `npm test`: unit tests
 - `npm run build`, then `npm run smoke`: opens the finished build in Chrome at phone and desktop size, offline, and with a new
   version coming out during a run. `BROWSER_CHANNEL=msedge` before it uses Edge
-- `npm run bots`: players made of code play every level and report wins and crew sizes (about five minutes). `npm run bots -- 3 7` does two
+- `npm run bots`: players made of code play every level and report wins and crew sizes (about seven minutes). `npm run bots -- 3 7` does two
 - `npm run bots -- week`: the same for the parties for a week, one line for each twist (under a minute)
 - `npm run weeks`: looks for fair layouts for those, after a change to a twist or to `src/sim/rules.ts` (about four minutes).
   `npm run weeks -- 8` does one twist, with more tries
 - `npm run economy`: whole careers from an empty save: runs for each level, with and without buying, and after which run each upgrade
-  comes (about three minutes)
+  comes (about four minutes)
 - `npm run bench`, after a build: the cost of the rules, and the stress scene in Chrome at full and at a sixth of the processor's speed.
   On a phone: tap the version in the menu, then the frame rate, then "Stress test". Any level can be picked there too
 - `npm run preview`: serves the finished build at http://localhost:4173/Gatecrasher/
@@ -64,7 +64,7 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
 
 - `content/levels/`: the levels, in order of their file names, and `content/level.schema.json`, which must say the same as `src/sim/level.ts`
 - `src/sim/`: `rules.ts` the numbers, with tables for weapons, guards and bosses; `state.ts` what a run is at any moment; `setUp.ts` a level
-  laid out for a run; `world.ts` `step`; `crew.ts`, `guards.ts`, `shots.ts`, `things.ts` (hazards and crates), `lights.ts` (spotlights) and `boss.ts`
+  laid out for a run; `world.ts` `step`; `crew.ts`, `guards.ts`, `shots.ts`, `things.ts` (hazards, crates and trampolines), `lights.ts` (spotlights) and `boss.ts`
   what each does in a step; `level.ts` the level format, `gates.ts` gate sums, `formation.ts` who stands where, `grid.ts` finding guards near a shot,
   `rng.ts` repeatable chance, `stress.ts` the stress test's lane, `perks.ts` what upgrades and leaders change, `chanceParties.ts` today's
   party and the endless one, `weeklyParties.ts` this week's with its twists
@@ -75,7 +75,7 @@ Read `docs/MILESTONES.md` for the game, the technical choices and what to build 
   ground, `signs.ts` what is painted on gates, `instances.ts` what those share, `camera.ts` framing,
   `portraits.ts` pictures of the crew for the screens
 - `src/art/`: `style.ts` the colours, `shapes.ts` soft boxes and what is made of them, `figure.ts` the character kit, `things.ts` hazards, crates
-  and shots, `scenery.ts` what a place is made of, `backyard.ts`, `club.ts`, `yacht.ts` and `mansion.ts` the four places, `places.ts` which
+  and shots, `scenery.ts` what a place is made of, `backyard.ts`, `club.ts`, `yacht.ts`, `mansion.ts` and `moon.ts` the five places, `places.ts` which
   world has which
 - `src/audio/`: `synth.ts` tones and noise, `sounds.ts` and `music.ts` the recipes, `kitchen.ts` the worker that makes them all at the start,
   `speaker.ts` plays them, `runSound.ts` which sound goes with what happened and how clearly the party is heard

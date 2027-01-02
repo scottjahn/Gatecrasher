@@ -5,9 +5,9 @@ import { isAiming } from '../src/sim/guards.ts';
 import type { Level } from '../src/sim/level.ts';
 import type { Perks } from '../src/sim/perks.ts';
 import { next, type Rng } from '../src/sim/rng.ts';
-import { LANE_WIDTH, LIGHT_HALF_WIDTH, MARCH_SPEED, PHOTO_HALF_WIDTH, STEPS_PER_SECOND, WEAPONS } from '../src/sim/rules.ts';
+import { FLIGHT, LANE_WIDTH, LIGHT_HALF_WIDTH, MARCH_SPEED, PHOTO_HALF_WIDTH, STEPS_PER_SECOND, TRAMPOLINE_RADIUS, WEAPONS } from '../src/sim/rules.ts';
 import { isHarmful } from '../src/sim/things.ts';
-import { isOver, newWorld, step, type Gate, type World } from '../src/sim/world.ts';
+import { isOver, newWorld, step, type Gate, type Thing, type World } from '../src/sim/world.ts';
 
 /** Says where the middle of the crew should be. */
 export type Bot = (world: World) => number;
@@ -55,6 +55,40 @@ function around({ things, nextThing, walked, crew }: World, x: number): number {
     return x < thing.x ? left : right;
   }
   return x;
+}
+
+/** A player looks at the next trampoline from so far away, and makes for it from here. */
+const SEES_TRAMPOLINE = 16;
+const RUNS_UP = 8;
+
+function trampolineAhead({ things, nextThing, walked }: World): Thing | null {
+  for (let i = nextThing; i < things.length && things[i].at - walked < SEES_TRAMPOLINE; i++) if (things[i].kind === 'trampoline' && !things[i].gone) return things[i];
+  return null;
+}
+
+/** Whether what a trampoline throws the crew over is worth missing. Above 0 it is, and below 0 it is better to go around. */
+function worthJumping(world: World, { at }: Thing): number {
+  const { gates, nextGate, guards, awake, crew, things, nextThing } = world;
+  const down = at + FLIGHT * MARCH_SPEED;
+  const row = gates.slice(nextGate, nextGate + 4).filter((gate) => gate.at > at && gate.at <= down);
+  if (row.length) {
+    const free = row.length === 1 ? crew.count : 0;
+    const best = Math.max(free, ...row.map((gate) => worth(gate, world)));
+    if (best !== crew.count) return crew.count - best;
+  }
+  let met = 0;
+  for (let i = 0; i < awake; i++) if (guards[i].at > at && guards[i].at < down + 3) met += guards[i].kind === 'guest' ? -2 : 1;
+  for (let i = nextThing; i < things.length && things[i].at < down; i++) if (things[i].at > at && !things[i].gone && things[i].kind !== 'crate' && things[i].kind !== 'trampoline') met += 6;
+  return met > 3 || met < 0 ? met : 0;
+}
+
+/** Steps aside from a trampoline, on the side where the gate is that it wants. */
+function beside({ crew }: World, x: number, thing: Thing, goal: Gate | null): number {
+  const room = TRAMPOLINE_RADIUS + 0.45;
+  if (Math.abs(x - thing.x) >= room) return x;
+  const limit = steerLimit(crew.count);
+  const places = [thing.x - room, thing.x + room].filter((place) => Math.abs(place) <= limit).sort((a, b) => Math.abs(a - x) - Math.abs(b - x));
+  return places.find((place) => goal && Math.abs(place - goal.x) < goal.half) ?? places[0] ?? x;
 }
 
 /** The nearest place to `x` that is outside of everything marked on the ground. */
@@ -106,7 +140,7 @@ function sparing({ guards, awake, walked, crew }: World, x: number): number {
   return Math.min(limit, Math.max(-limit, guest > 0 ? guest - 3.4 : guest + 3.4));
 }
 
-/** Takes the gate that is best right now, shoots what is in front of it on that side, and steps out of harm's way. */
+/** Takes the gate that is best right now, shoots what is in front of it on that side, and steps out of harm's way. Trampolines it takes when they are worth it. */
 export const greedy = (): Bot => (world) => {
   const { gates, nextGate, guards, awake, crew, walked, boss, phase } = world;
   const { range } = WEAPONS[crew.weapon];
@@ -131,6 +165,12 @@ export const greedy = (): Bot => (world) => {
     // A row with one gate leaves the rest of the lane free.
     else open = row[0].x > 0 ? -1 : 1;
   }
+  const trampoline = trampolineAhead(world);
+  const jumps = trampoline && crew.air <= 0 ? worthJumping(world, trampoline) : 0;
+  if (trampoline && jumps > 0 && trampoline.at - walked < RUNS_UP) return outOfMarks(world, trampoline.x);
+  const clear = (x: number) => (trampoline && jumps < 0 ? beside(world, x, trampoline, goal) : x);
+  // In the air it looks for somebody to land on.
+  const landing = crew.air * MARCH_SPEED - 2;
   // Keeps well clear of the edge, as people do.
   const near = goal ? goal.half - 1.1 : 0;
   // In the last moments only the gate counts.
@@ -139,9 +179,9 @@ export const greedy = (): Bot => (world) => {
     for (let i = 0; i < awake; i++) {
       const { x, at, kind } = guards[i];
       const ahead = at - walked;
-      if (ahead <= front || ahead >= range || kind === 'guest') continue;
+      if (ahead <= Math.max(front, landing) || ahead >= range || kind === 'guest') continue;
       if (goal ? Math.abs(x - goal.x) > goal.half : open !== 0 && Math.sign(x) !== open) continue;
-      return outOfMarks(world, around(world, sparing(world, intoLight(world, aimAt(world, x, ahead), STRAYS))));
+      return outOfMarks(world, clear(around(world, sparing(world, intoLight(world, aimAt(world, x, ahead), STRAYS)))));
     }
     for (let i = world.nextThing; i < world.things.length && world.things[i].at - walked < range; i++) {
       const { kind, gone, x, at } = world.things[i];
@@ -149,7 +189,7 @@ export const greedy = (): Bot => (world) => {
     }
   }
   const x = goal ? Math.min(goal.x + near, Math.max(goal.x - near, crew.x)) : open * 2;
-  return outOfMarks(world, hurry ? x : around(world, sparing(world, intoLight(world, x, goal ? goal.half : LANE_WIDTH))));
+  return outOfMarks(world, clear(hurry ? x : around(world, sparing(world, intoLight(world, x, goal ? goal.half : LANE_WIDTH)))));
 };
 
 /** The greedy player with human hands: it looks up only now and then, and never lands quite where it meant to. */
